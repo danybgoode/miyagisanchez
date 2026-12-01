@@ -23,6 +23,8 @@ type App = {
   id: string; at: string; lang: Lang; program: string; variant: string;
   giro: string; otro: string; anos: string; sucursales: number; ventas: string; canales: string[]; dolor: string[];
   nombre: string; negocio: string; phone: string; email: string; treinta: boolean; utm: Record<string, string>;
+  website: string; instagram: string; phone_code: string;
+  country: string; region: string; city: string; tz: string; browser_lang: string; device: string; referrer: string; landing: string; secs: number;
 };
 type D1 = { prepare(q: string): { bind(...v: unknown[]): { run(): Promise<unknown> } } };
 type KV = { put(k: string, v: string, o?: object): Promise<void> };
@@ -34,6 +36,19 @@ type Env = {
 
 const str = (v: unknown, n: number) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
 const list = (v: unknown, n: number) => (Array.isArray(v) ? v : []).slice(0, n).map(x => str(x, 40)).filter(Boolean);
+// The business field takes a name, a website or an @handle: keep the raw text and pull out what helps us find it.
+function findable(raw: string) {
+  const t = raw.trim();
+  const ig = t.match(/^@([A-Za-z0-9._]{2,30})$/) || t.match(/instagram\.com\/([A-Za-z0-9._]{2,30})/i);
+  if (ig) return { website: '', instagram: `https://instagram.com/${ig[1]}` };
+  const url = t.match(/^(https?:\/\/)?((?:[a-z0-9-]+\.)+[a-z]{2,})(\/\S*)?$/i);
+  return url ? { website: `https://${url[2].toLowerCase()}${url[3] ?? ''}`, instagram: '' } : { website: '', instagram: '' };
+}
+function deviceOf(ua: string, sw: number) {
+  const os = /iphone|ipad/i.test(ua) ? 'iOS' : /android/i.test(ua) ? 'Android' : /mac os/i.test(ua) ? 'macOS' : /windows/i.test(ua) ? 'Windows' : /linux/i.test(ua) ? 'Linux' : '';
+  const kind = /ipad|tablet/i.test(ua) ? 'tablet' : /mobi|iphone|android/i.test(ua) || (sw > 0 && sw < 700) ? 'mobile' : 'desktop';
+  return [kind, os].filter(Boolean).join(' · ');
+}
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 
 // Words the alert needs, per language. Option labels come from the form itself (src/data/socios.ts).
@@ -41,11 +56,13 @@ const L = {
   es: { title: 'Nueva aplicación', program: 'Socios Bonsai · CDMX', business: 'Negocio', type: 'Giro', years: 'Años abierto', locations: 'Sucursales',
         revenue: 'Ventas al mes', channels: 'Pedidos por', pains: 'Le quita tiempo', wants30: '30 días de números', yes: 'Sí', no: 'No',
         contact: 'Contacto', name: 'Nombre', phone: 'WhatsApp', email: 'Correo', source: 'Llegó por', direct: 'directo',
-        reply: 'Responder por WhatsApp', replyMail: 'Responder por correo', record: 'Registro', noName: '(sin nombre)' },
+        reply: 'Responder por WhatsApp', replyMail: 'Responder por correo', record: 'Registro', noName: '(sin nombre)',
+        website: 'Sitio / Instagram', where: 'Desde', device: 'Dispositivo', maps: 'Buscar en Maps', site: 'Abrir sitio', formTime: 'Llenó el formulario en' },
   en: { title: 'New application', program: 'Bonsai Portfolio · US', business: 'Business', type: 'Type', years: 'Years open', locations: 'Locations',
         revenue: 'Yearly revenue', channels: 'Orders via', pains: 'Eats their time', wants30: '30 days of numbers', yes: 'Yes', no: 'No',
         contact: 'Contact', name: 'Name', phone: 'Phone', email: 'Email', source: 'Came from', direct: 'direct',
-        reply: 'Reply on WhatsApp', replyMail: 'Reply by email', record: 'Record', noName: '(no name)' },
+        reply: 'Reply on WhatsApp', replyMail: 'Reply by email', record: 'Record', noName: '(no name)',
+        website: 'Website / Instagram', where: 'From', device: 'Device', maps: 'Find on Maps', site: 'Open website', formTime: 'Filled the form in' },
 } as const;
 
 function describe(a: App) {
@@ -54,18 +71,24 @@ function describe(a: App) {
   const many = (opts: readonly { k: string; label: string }[], ks: string[]) => ks.map(k => lab(opts, k)).join(', ') || '—';
   const giro = a.giro === 'otro' || a.giro === 'other' ? `${lab(F.giros, a.giro)}: ${a.otro || '—'}` : lab(F.giros, a.giro);
   const src = [a.variant ? `ad ${a.variant}` : W.direct, a.utm.utm_source, a.utm.utm_campaign].filter(Boolean).join(' · ');
-  const digits = a.phone.replace(/\D/g, '');
-  const wa = digits ? `https://wa.me/${digits.length === 10 ? (a.lang === 'es' ? '52' : '1') + digits : digits}` : '';   // 10 digits = national number
+  const digits = a.phone.replace(/\D/g, '');   // stored as +E.164 (country code picked in the form)
+  const wa = digits ? `https://wa.me/${digits}` : '';
+  const who = a.negocio.replace(/^@/, '').replace(/^https?:\/\//i, '').replace(/\/.*$/, '');   // name, domain or handle
+  const q = encodeURIComponent([who, a.city].filter(Boolean).join(' '));
+  const maps = q ? `https://www.google.com/maps/search/?api=1&query=${q}` : '';
+  const where = [a.city, a.region, a.country].filter(Boolean).join(', ');
   const rows: [string, string][] = [
     [W.business, a.negocio || W.noName], [W.type, giro], [W.years, lab(F.anosOpts, a.anos)], [W.locations, String(a.sucursales)],
     [W.revenue, lab(F.ventasOpts, a.ventas)], [W.channels, many(F.canalesOpts, a.canales)], [W.pains, many(F.dolorOpts, a.dolor)],
-    [W.wants30, a.treinta ? W.yes : W.no], [W.name, a.nombre], [W.phone, a.phone || '—'], [W.email, a.email || '—'], [W.source, src],
+    [W.wants30, a.treinta ? W.yes : W.no], [W.website, a.website || a.instagram || '—'], [W.name, a.nombre], [W.phone, a.phone || '—'], [W.email, a.email || '—'],
+    [W.where, [where, a.tz].filter(Boolean).join(' · ') || '—'], [W.device, a.device || '—'], [W.source, src],
+    [W.formTime, a.secs ? `${Math.floor(a.secs / 60)}m ${a.secs % 60}s` : '—'],
   ];
-  return { W, giro, rows, wa };
+  return { W, giro, rows, wa, maps, where };
 }
 
 function telegramText(a: App) {
-  const { W, giro, rows, wa } = describe(a);
+  const { W, giro, rows, wa, maps, where } = describe(a);
   const pick = (k: string) => rows.find(r => r[0] === k)?.[1] ?? '';
   return [
     `🌱 Despacho Bonsai · ${W.title} · ${W.program}`,
@@ -75,16 +98,20 @@ function telegramText(a: App) {
     `${W.pains}: ${pick(W.pains)}`,
     `${W.wants30}: ${pick(W.wants30)}`,
     `${a.nombre} · ${a.phone || '—'} · ${a.email || '—'}`,
+    a.website || a.instagram ? `${W.website}: ${a.website || a.instagram}` : '',
+    `${W.where}: ${where || '—'} · ${a.device || '—'}`,
     `${W.source}: ${pick(W.source)} · #${a.id}`,
     wa || (a.email ? `mailto:${a.email}` : ''),
+    maps ? `Maps: ${maps}` : '',
   ].filter(Boolean).join('\n');
 }
 
 function emailHtml(a: App) {
-  const { W, rows, wa } = describe(a);
+  const { W, rows, wa, maps } = describe(a);
   const tr = rows.map(([k, v]) => `<tr><td style="padding:8px 12px 8px 0;border-bottom:1px solid #E1DED4;color:#6A685F;font:12px/1.4 ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;vertical-align:top">${esc(k)}</td><td style="padding:8px 0;border-bottom:1px solid #E1DED4;font:15px/1.45 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#0E0E0E">${esc(v)}</td></tr>`).join('');
   const btn = (href: string, label: string, bg: string) => `<a href="${esc(href)}" style="display:inline-block;background:${bg};color:#0E0E0E;font:700 14px/1 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;text-transform:uppercase;letter-spacing:.04em;text-decoration:none;padding:12px 16px;margin:0 8px 8px 0;border:1.5px solid #0E0E0E">${esc(label)}</a>`;
-  const buttons = [wa && btn(wa, W.reply, '#25D366'), a.email && btn(`mailto:${a.email}`, W.replyMail, '#CDE030')].filter(Boolean).join('');
+  const buttons = [wa && btn(wa, W.reply, '#25D366'), a.email && btn(`mailto:${a.email}`, W.replyMail, '#CDE030'),
+    (a.website || a.instagram) && btn(a.website || a.instagram, W.site, '#FFFFFF'), maps && btn(maps, W.maps, '#FFFFFF')].filter(Boolean).join('');
   return `<!doctype html><html lang="${a.lang}"><body style="margin:0;background:#ECEAE3;padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#FFFDF6;border:1.5px solid #0E0E0E">
 <tr><td style="background:#0E0E0E;padding:16px 20px"><span style="display:inline-block;background:#CDE030;color:#0E0E0E;font:900 14px/1 Arial,sans-serif;padding:5px 6px;margin-right:10px">DB</span><span style="color:#ECEAE3;font:700 12px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase">${esc(W.program)}</span></td></tr>
@@ -125,11 +152,20 @@ export const POST: APIRoute = async ({ request, locals }) => {
     variant: str(b.variant, 16),
     giro: str(b.giro, 40), otro: str(b.otro, 80), anos: str(b.anos, 10), sucursales: Math.max(1, Math.min(50, Number(b.sucursales) || 1)),
     ventas: str(b.ventas, 16), canales: list(b.canales, 8), dolor: list(b.dolor, 3),
-    nombre: str(b.nombre, 80), negocio: str(b.negocio, 120), phone: str(b.phone, 30), email: str(b.email, 120).toLowerCase(),
+    nombre: str(b.nombre, 80), negocio: str(b.negocio, 160), phone: str(b.phone, 20).replace(/[^\d+]/g, ''), email: str(b.email, 120).toLowerCase(),
     treinta: b.treinta !== false,
+    ...findable(str(b.negocio, 160)), phone_code: str(b.phone_code, 4).replace(/\D/g, ''),
+    country: '', region: '', city: '', tz: '', browser_lang: '', device: '', referrer: '', landing: '', secs: 0,
     utm: Object.fromEntries(Object.entries((b.utm && typeof b.utm === 'object') ? b.utm as Record<string, unknown> : {}).slice(0, 6).map(([k, v]) => [str(k, 20), str(v, 100)])),
   };
-  const phoneOk = a.phone.replace(/\D/g, '').length >= 10;
+  const m = (b.meta && typeof b.meta === 'object') ? b.meta as Record<string, unknown> : {};
+  const cf = ((request as unknown as { cf?: Record<string, unknown> }).cf ?? {}) as Record<string, unknown>;
+  a.country = str(cf.country, 4); a.region = str(cf.region, 60); a.city = str(cf.city, 60);
+  a.tz = str(m.tz, 60) || str(cf.timezone, 60); a.browser_lang = str(m.lang, 20);
+  a.device = deviceOf(request.headers.get('user-agent') ?? '', Number(m.sw) || 0);
+  a.referrer = str(m.ref, 200); a.landing = str(m.landing, 300); a.secs = Math.max(0, Math.min(86400, Math.round(Number(m.secs) || 0)));
+  const nd = a.phone.replace(/\D/g, '').length;
+  const phoneOk = nd >= 8 && nd <= 15;
   const emailOk = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(a.email);
   if (!a.giro || !a.anos || !a.ventas || !a.nombre || !(lang === 'es' ? phoneOk : emailOk)) return Response.json({ ok: false, error: 'fields' }, { status: 422 });
 
@@ -138,11 +174,13 @@ export const POST: APIRoute = async ({ request, locals }) => {
   const test = /smoke|test/i.test(a.utm.utm_source ?? '') || /^test/i.test(a.variant);
   const saved = await Promise.allSettled([
     e.DB?.prepare(`INSERT INTO applications (id, created_at, program, lang, variant, business, giro, giro_other, years, locations, revenue,
-      channels, pains, name, phone, email, wants_30d, utm_source, utm_medium, utm_campaign, utm_content, status)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(a.id, a.at, a.program, a.lang, a.variant || null, a.negocio || null, a.giro,
+      channels, pains, name, phone, email, wants_30d, utm_source, utm_medium, utm_campaign, utm_content, status,
+      website, instagram, phone_code, country, region, city, timezone, browser_lang, device, referrer, landing, form_secs)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(a.id, a.at, a.program, a.lang, a.variant || null, a.negocio || null, a.giro,
       a.otro || null, a.anos, a.sucursales, a.ventas, a.canales.join(','), a.dolor.join(','), a.nombre, a.phone || null, a.email || null,
       a.treinta ? 1 : 0, a.utm.utm_source ?? null, a.utm.utm_medium ?? null, a.utm.utm_campaign ?? null, a.utm.utm_content ?? null,
-      test ? 'test' : 'new').run(),
+      test ? 'test' : 'new', a.website || null, a.instagram || null, a.phone_code || null, a.country || null, a.region || null,
+      a.city || null, a.tz || null, a.browser_lang || null, a.device || null, a.referrer || null, a.landing || null, a.secs || null).run(),
     e.SOCIOS_APPLICATIONS?.put(`${lang}:${a.at}:${a.id}`, JSON.stringify(a), { expirationTtl: ONE_YEAR, metadata: { giro: a.giro, ventas: a.ventas, negocio: a.negocio.slice(0, 60) } }),
   ]);
   saved.forEach(x => { if (x.status === 'rejected') console.error('socios save failed:', String(x.reason).slice(0, 200)); });

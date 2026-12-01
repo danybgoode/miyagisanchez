@@ -9,6 +9,19 @@ export type Lang = 'es' | 'en';
 export type Variant = { eyebrow: string; h1: string; dot: string; sub: string };
 export type Opt = { k: string; label: string; icon?: string };
 
+/** Country codes for the phone field. 10-digit national numbers for MX and US/CA; others accept 7–12 digits. */
+export const PHONE_CODES = [
+  { code: '52', label: 'MX +52', len: [10, 10], fmt: 'mx' },
+  { code: '1', label: 'US/CA +1', len: [10, 10], fmt: 'us' },
+  { code: '57', label: 'CO +57', len: [10, 10], fmt: '' },
+  { code: '34', label: 'ES +34', len: [9, 9], fmt: '' },
+  { code: '54', label: 'AR +54', len: [10, 11], fmt: '' },
+  { code: '56', label: 'CL +56', len: [9, 9], fmt: '' },
+  { code: '51', label: 'PE +51', len: [9, 9], fmt: '' },
+  { code: '502', label: 'GT +502', len: [8, 8], fmt: '' },
+  { code: '', label: '+ otro / other', len: [7, 15], fmt: '' },
+] as const;
+
 export const SOCIOS = {
   es: {
     path: '/socios',
@@ -47,9 +60,9 @@ export const SOCIOS = {
       dolor: '¿Qué te quita más tiempo?', dolorHint: 'Hasta 3.',
       dolorOpts: [{ k: 'pedidos', label: 'Tomar pedidos' }, { k: 'citas', label: 'Agendar citas' }, { k: 'cobrar', label: 'Cobrar' }, { k: 'inventario', label: 'Inventario' }, { k: 'caja', label: 'Cuadrar la caja' }, { k: 'equipo', label: 'Mi equipo' }, { k: 'cotizar', label: 'Cotizar' }, { k: 'redes', label: 'Redes sociales' }] as Opt[],
       nombre: 'Tu nombre', nombrePh: 'Ej. Rosa',
-      negocio: 'Nombre del negocio', negocioPh: 'Ej. Tortillería La Esperanza',
-      phone: 'WhatsApp', phoneHint: 'Te escribimos aquí en menos de 24 horas.', phonePrefix: 'MX +52', phonePh: '55 1234 5678', phoneRequired: true,
-      email: 'Correo', emailHint: 'Opcional: ahí te mandamos las bases y, después, tu diagnóstico.', emailPh: 'tu@correo.com', emailRequired: false,
+      negocio: 'Tu negocio o su sitio web', negocioHint: 'El nombre, tu página o tu Instagram: lo que nos ayude a encontrarlo.', negocioPh: 'Ej. Tortillería La Esperanza o @laesperanza',
+      phone: 'WhatsApp', phoneHint: 'Te escribimos aquí en menos de 24 horas.', phoneCode: '52', phonePh: '55 1234 5678', phoneRequired: true, phoneErr: 'Revisa el número: son 10 dígitos.',
+      email: 'Correo', emailHint: 'Opcional: ahí te mandamos las bases y, después, tu diagnóstico.', emailPh: 'tu@correo.com', emailRequired: false, emailErr: 'Revisa el correo.', emailDomains: ['gmail.com', 'hotmail.com', 'outlook.com', 'yahoo.com.mx', 'icloud.com'],
       treinta: 'Sí, quiero mis 30 días de números.', treintaHint: 'Instalamos tu propio tablero, sin costo y sin compromiso. Te lo quedas aunque no seamos socios.',
       consent: 'Al enviar aceptas el', privacy: 'aviso de privacidad', consentTail: '. No compartimos tus datos.',
       next: 'Siguiente →', back: '← Atrás', send: 'Enviar aplicación', sending: 'Enviando…',
@@ -141,9 +154,9 @@ export const SOCIOS = {
       dolor: 'What eats most of your time?', dolorHint: 'Up to 3.',
       dolorOpts: [{ k: 'orders', label: 'Taking orders' }, { k: 'scheduling', label: 'Scheduling' }, { k: 'getting-paid', label: 'Getting paid' }, { k: 'inventory', label: 'Inventory' }, { k: 'cash', label: 'Closing the till' }, { k: 'team', label: 'My team' }, { k: 'quotes', label: 'Quotes' }, { k: 'social', label: 'Social media' }] as Opt[],
       nombre: 'Your name', nombrePh: 'e.g. Rosa',
-      negocio: 'Business name', negocioPh: 'e.g. Acme Comfort Heating & Air',
-      phone: 'Phone', phoneHint: 'Optional: if you prefer a call or a text.', phonePrefix: 'US +1', phonePh: '(713) 555-0100', phoneRequired: false,
-      email: 'Email', emailHint: 'We reply here within a day, with the full terms.', emailPh: 'you@business.com', emailRequired: true,
+      negocio: 'Your business or its website', negocioHint: 'Its name, website or Instagram: whatever helps us find it.', negocioPh: 'e.g. Acme Comfort Heating & Air or acmecomfort.com',
+      phone: 'Phone', phoneHint: 'Optional: if you prefer a call or a text.', phoneCode: '1', phonePh: '(713) 555-0100', phoneRequired: false, phoneErr: 'Check the number: 10 digits.',
+      email: 'Email', emailHint: 'We reply here within a day, with the full terms.', emailPh: 'you@business.com', emailRequired: true, emailErr: 'Check the email address.', emailDomains: ['gmail.com', 'outlook.com', 'yahoo.com', 'icloud.com', 'hotmail.com'],
       treinta: 'Yes, I want my 30 days of numbers.', treintaHint: 'We set up your own dashboard, free and with no commitment. You keep it even if we don’t partner.',
       consent: 'By sending this you accept our', privacy: 'privacy policy', consentTail: '. We never share your details.',
       next: 'Next →', back: '← Back', send: 'Send application', sending: 'Sending…',

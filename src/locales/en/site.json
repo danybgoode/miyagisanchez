@@ -272,7 +272,7 @@
     },
     {
       "h": "Socios Bonsai and Bonsai Portfolio applications",
-      "p": "When you apply at /socios or /portfolio, we keep what you send (your answers, name, business name, phone and email) on Cloudflare, our hosting provider, for up to one year, only to review your application and contact you. Your IP address is not stored with it. Ask us at any time and we delete it."
+      "p": "When you apply at /socios or /portfolio, we keep what you send (your answers, name, business or website, phone and email) together with the context needed to review it: the ad or page you came from, your browser’s language and timezone, the kind of device, and the city and country our hosting provider (Cloudflare) infers from its network. Your IP address is not stored. We keep it for up to one year, only to review your application and contact you, and we delete it whenever you ask."
     },
     {
       "h": "How we use it",
