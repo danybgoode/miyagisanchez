@@ -1,17 +1,34 @@
 // /llms.txt: what Despacho Bonsai sells, as one markdown file, built from src/data/offer.ts on every deploy so it
-// never drifts from the homepage. Read by AI assistants and crawlers. No prices and no founder name, by design.
+// never drifts from the pages. Read by AI assistants and crawlers. No prices and no founder name, by design.
+// It covers all three ways in: product engineering (/product-engineering, homepage B), embedded product management
+// (homepage A) and automation for Mexico City businesses (/negocios, Spanish), so an assistant can route each asker.
 import type { APIRoute } from 'astro';
-import { ORG, LOOP, MODES, STEPS, WORK, FAQ, VARIANTS, waLink } from '../data/offer';
+import { ORG, LOOP, MODES, STEPS, WORK, FAQ, VARIANTS, PE, NEGOCIOS, waLink } from '../data/offer';
 
 export const GET: APIRoute = () => {
   const out = [
     `# ${ORG.name}`,
     '',
-    `> ${ORG.oneLiner}`,
+    '> Product engineering and product management, on demand: senior people who decide what is worth building, ship it with AI agents inside your team and prove whether it worked. Mexico City, on US time.',
     '',
-    `${ORG.name} is an ${ORG.descriptor} based in ${ORG.location}, serving ${ORG.serves}. A senior product manager runs the whole product loop inside the client's team; AI agents do the legwork (code, tests, drafts) and a human makes every decision and reviews every change. We speak as "we".`,
+    `${ORG.name} is a product engineering and product management studio based in ${ORG.location}, serving ${ORG.serves} on US Central time. Senior people who talk to users, decide what is worth building and ship it inside the client's team; AI agents do the legwork (code, tests, drafts) and a human makes every decision and reviews every change. We speak as "we".`,
     '',
-    '## The loop we run',
+    'Three ways in:',
+    '',
+    `- **Product engineering on demand** (US teams): senior product engineers, forward deployed into your team. ${ORG.url}/product-engineering`,
+    `- **Embedded product management** (US teams): a full-stack product manager who runs the whole loop, or pairs with your PMs. ${ORG.url}/`,
+    `- **Automatización para negocios** (Ciudad de México, in Spanish): WhatsApp, agenda, cobros y seguimiento for clinics, doctors, training studios and accounting firms. ${ORG.url}/negocios`,
+    '',
+    '## Product engineering on demand',
+    '',
+    'For a founder or engineering lead with a senior product engineer role open, or a roadmap stuck waiting on one. We start right away, usually on your customer calls the same week.',
+    '',
+    ...PE.do.map(s => `- **${s.h}.** ${s.p}`),
+    '',
+    ...PE.principles.map(s => `- **${s.h}.** ${s.p}`),
+    '',
+    ...PE.faq.flatMap(f => [`### ${f.q}`, '', f.a, '']),
+    '## Embedded product management: the loop we run',
     '',
     ...LOOP.map(s => `${s.n.replace(/^0/, '')}. **${s.h}.** ${s.p}`),
     '',
@@ -34,6 +51,15 @@ export const GET: APIRoute = () => {
     '## Frequently asked questions',
     '',
     ...FAQ.flatMap(f => [`### ${f.q}`, '', f.a, '']),
+    '## Automatización para negocios en la Ciudad de México (en español)',
+    '',
+    'Automatizamos lo que le quita el día a un negocio, conectado a su WhatsApp y a su agenda, con una persona detrás. No es un sistema nuevo.',
+    '',
+    ...NEGOCIOS.verticals.map(v => `- **${v.h}.** ${v.first}`),
+    '',
+    ...NEGOCIOS.faq.flatMap(f => [`### ${f.q}`, '', f.a, '']),
+    `WhatsApp: ${waLink(NEGOCIOS.wa)}`,
+    '',
     '## Get in touch',
     '',
     `- Book a 20-minute call: ${ORG.booking}`,
