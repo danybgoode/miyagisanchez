@@ -5,7 +5,8 @@ import cloudflare from '@astrojs/cloudflare';
 const MIYAGI_SELL = 'https://miyagisanchez.com/mx/vende';
 
 // Static site: the forward-deployed-product homepage plus legal pages, English only (it serves US teams).
-// Redirects cover every URL the old sites served (including the retired /es twin, /work, /academy, /hire),
+// Redirects cover every URL the old sites served (including the retired /es twin, /academy, /hire; /work is live again
+// since 2026-12-01 as the ship logs),
 // each pointing at its final destination in one hop; the adapter turns them into 301s.
 // Hosted on Cloudflare Workers (static assets only), deployed by .github/workflows/deploy.yml.
 // No sessions and no Images binding: nothing here uses either, and each would make the deploy provision one.
@@ -38,7 +39,6 @@ export default defineConfig({
     '/executive-agent': '/',
     '/screencast.html': '/',
     '/screencast': '/',
-    '/work': '/',
     '/academy': '/',
     '/hire': '/',
     '/es': '/',

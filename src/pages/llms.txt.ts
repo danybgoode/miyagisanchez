@@ -3,6 +3,7 @@
 // It covers all three ways in: product engineering (/product-engineering, homepage B), embedded product management
 // (homepage A) and automation for Mexico City businesses (/negocios, Spanish), so an assistant can route each asker.
 import type { APIRoute } from 'astro';
+import { CASES } from '../data/work';
 import { ORG, LOOP, MODES, STEPS, WORK, FAQ, VARIANTS, PE, NEGOCIOS, waLink } from '../data/offer';
 
 export const GET: APIRoute = () => {
@@ -47,6 +48,10 @@ export const GET: APIRoute = () => {
     '## Products we have run end to end',
     '',
     ...WORK.map(w => `- [${w.name}](${w.url}) (${w.kind}): ${w.p}`),
+    '',
+    'Ship logs (the problem, the bet, what shipped and how we know):',
+    '',
+    ...CASES.map(c => `- [${c.name}](${ORG.url}/work/${c.slug}): ${c.answer}`),
     '',
     '## Frequently asked questions',
     '',

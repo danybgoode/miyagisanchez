@@ -1,0 +1,87 @@
+---
+// /work/<slug>: one ship log per product we've run end to end. Data and rules: src/data/work.ts.
+// Each page answers "what is it" in its first sentence (for search and AI answers), then the bet, what shipped, the
+// proof and the lesson. One action at the end: book a call (these readers are US product teams).
+import Landing from '../../layouts/Landing.astro';
+import { ORG } from '../../data/offer';
+import { CASES, type Case } from '../../data/work';
+
+export function getStaticPaths() {
+  return CASES.map(c => ({ params: { slug: c.slug }, props: { c } }));
+}
+const { c } = Astro.props as { c: Case };
+const path = `/work/${c.slug}`;
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: `${c.name}: how we run it end to end`,
+    description: c.answer,
+    dateModified: c.updated,
+    url: ORG.url + path,
+    author: { '@id': `${ORG.url}/#org` },
+    publisher: { '@id': `${ORG.url}/#org` },
+    about: { '@type': 'WebApplication', name: c.name, url: c.url },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Despacho Bonsai', item: ORG.url + '/' },
+      { '@type': 'ListItem', position: 2, name: 'Work', item: ORG.url + '/work' },
+      { '@type': 'ListItem', position: 3, name: c.name, item: ORG.url + path },
+    ],
+  },
+];
+const blocks = [
+  { h: 'The problem', body: [c.problem], list: false },
+  { h: 'The bet', body: [c.bet], list: false },
+  { h: 'What shipped', body: c.shipped, list: true },
+  { h: 'How we know', body: c.proof, list: true },
+  { h: 'What we learned', body: [c.learned], list: false },
+];
+---
+<Landing title={`${c.name} · ${c.kind} · Work · Despacho Bonsai`} description={c.answer} path={path} schema={schema} tag="Product engineering on demand">
+  <main class="legal case">
+    <div class="code"><a href="/work">Work</a> / {c.kind} · Updated {c.updated}</div>
+    <h1 class="cond grit">{c.name}</h1>
+    <p class="intro">{c.answer}</p>
+    <p class="links code"><a href={c.url} target="_blank" rel="noopener" data-proj={c.name}>Open {c.name} ↗</a>{c.repo && <> · <a href={c.repo} target="_blank" rel="noopener">Code on GitHub ↗</a></>}</p>
+    {blocks.map((b, i) => (
+      <section>
+        <h2><span class="num">{String(i + 1).padStart(2, '0')}</span>{b.h}</h2>
+        {b.list ? <ul>{b.body.map(x => <li>{x}</li>)}</ul> : b.body.map(x => <p>{x}</p>)}
+      </section>
+    ))}
+    <section class="case-end">
+      <h2>Want this loop on your product?</h2>
+      <p>Senior product engineers, forward deployed into your team: on your customer calls, shipping behind a switch, and showing you whether it moved the number.</p>
+      <div class="actions"><button type="button" class="cta book-link" data-src={`work-${c.slug}`}>Book a 20-min call <span aria-hidden="true">→</span></button> <a class="fine" href="/product-engineering">How we work →</a></div>
+    </section>
+  </main>
+</Landing>
+
+<script is:inline>
+  document.querySelectorAll('.book-link').forEach(function (b) { b.addEventListener('click', function () { window.dbTrack && window.dbTrack('book_click', { source: b.dataset.src }); window.openBookingModal({ source: b.dataset.src }); }); });
+  document.querySelectorAll('[data-proj]').forEach(function (a) { a.addEventListener('click', function () { window.dbTrack && window.dbTrack('project_open', { project: a.dataset.proj }); }); });
+</script>
+
+<style is:global>
+.case{max-width:820px;padding:48px 0 64px}
+.case h1{font-family:var(--cond);font-weight:900;font-stretch:62%;text-transform:uppercase;font-size:clamp(52px,9vw,112px);line-height:.88;margin:14px 0 18px}
+.case .intro{font:450 20px/1.5 var(--cond);color:var(--ink2);margin-bottom:26px;max-width:760px}
+.case section{border-top:1.5px solid var(--ink);padding:16px 0 18px}
+.case h2{display:flex;gap:12px;align-items:center;font:800 24px/1.1 var(--cond);font-stretch:75%;text-transform:uppercase;margin-bottom:8px}
+.case h2 .num{width:40px;height:28px;font-size:16px}
+.case p{font:450 17px/1.55 var(--cond);color:var(--ink2)}
+.case ul{padding-left:20px;display:grid;gap:8px}
+.case li{font:450 17px/1.5 var(--cond);color:var(--ink2)}
+.case .links{margin:-8px 0 26px}
+.case .links a{text-decoration:underline}
+.case .code a{text-decoration:none}
+.case h2 a{text-decoration:none}
+.case h2 a:hover{background:var(--acid)}
+.case-end{border-top:2px solid var(--ink)!important;margin-top:18px}
+.case-end h2{font-size:clamp(30px,4vw,44px)!important}
+.case-end .actions{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:16px}
+</style>
