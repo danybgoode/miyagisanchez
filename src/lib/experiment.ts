@@ -7,7 +7,9 @@
 // - visitors who arrived through a LinkedIn ad page (/product-engineering sets `db_pe=1`): they keep B, so nobody is
 //   switched from "engineering" to "management" mid-visit
 // - links to the old product management ad variants (/?v=founder etc.): they keep A
-// - bots and uptime checks: A
+// - bots and uptime checks: A. Matched by user agent, and anything that is not a browser navigation
+//   (no `Sec-Fetch-Mode: navigate`) is not counted either: tally's own uptime probes (`tally-uptime/1`, one a minute
+//   from the VM and one from the edge) slipped past the user-agent list and were ~all of v1's exposures.
 import { env } from 'cloudflare:workers';
 import { createFlagProvider, createGrowthEngineClient, experimentForResolution, type FlagProvider } from '@golden-frijoles/sdk';
 import { VARIANTS } from '../data/offer';
@@ -16,7 +18,7 @@ export const FLAG = 'landing.pe_home_enabled';
 export const VID = 'db_vid';
 export const AD_PAGE = 'db_pe';
 const ENVIRONMENT = 'production' as const;
-const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|linkedin|whatsapp|curl|wget|python|headless|lighthouse|monitor/i;
+const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|linkedin|whatsapp|curl|wget|python|headless|lighthouse|monitor|uptime|tally|probe|check|http-client|okhttp|axios|node-fetch|undici|go-http|java\//i;
 
 type Cfg = { url?: string; readKey?: string; ingestKey?: string };
 const cfg = (): Cfg => {
@@ -58,6 +60,7 @@ export async function homeVersion(Astro: AstroLike): Promise<'A' | 'B'> {
   const v = Astro.url.searchParams.get('v');
   if (v && v in VARIANTS && v !== 'default') return 'A';
   if (Astro.cookies.get(AD_PAGE)?.value === '1') return 'B';
+  if (Astro.request.headers.get('sec-fetch-mode') !== 'navigate') return 'A';
 
   let visitor = Astro.cookies.get(VID)?.value;
   if (!visitor || !/^[0-9a-f-]{36}$/.test(visitor)) visitor = crypto.randomUUID();
