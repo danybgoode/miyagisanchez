@@ -5,6 +5,7 @@
 import Landing from '../layouts/Landing.astro';
 import { ORG } from '../data/offer';
 import { SOCIOS, type Lang } from '../data/socios';
+import SocIcon from '../components/SocIcon.astro';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -53,7 +54,7 @@ const client = {
         <legend class="ph">{F.s1}</legend>
         <div class="q"><span class="ql" id="q-giro">{F.giro}</span>
           <div class="chips" data-name="giro" data-mode="one" role="radiogroup" aria-labelledby="q-giro">
-            {F.giros.map(o => <button type="button" role="radio" aria-checked="false" data-k={o.k} data-l={o.label}><span aria-hidden="true">{o.icon}</span> {o.label}</button>)}
+            {F.giros.map(o => <button type="button" role="radio" aria-checked="false" data-k={o.k} data-l={o.label} class="ic"><SocIcon name={o.icon ?? 'plus'} /> {o.label}</button>)}
           </div>
           <input class="txt" id="otro" placeholder={F.otro} aria-label={F.otro} hidden maxlength="80">
         </div>
@@ -321,6 +322,7 @@ const client = {
 .soc .chips{display:flex;flex-wrap:wrap;gap:8px}
 .soc .chips button,.soc .seg button{font:600 15px/1.1 var(--cond);background:#fff;color:var(--ink);border:1.5px solid var(--ink);border-radius:999px;padding:11px 14px;cursor:pointer;transition:transform .12s,background .12s;min-height:44px}
 .soc .chips button:hover,.soc .seg button:hover{transform:translateY(-2px)}
+.soc .chips button.ic{display:inline-flex;align-items:center;gap:8px}
 .soc .chips button[aria-checked="true"],.soc .chips button[aria-pressed="true"]{background:var(--ink);color:var(--acid)}
 .soc .chips button[aria-checked="true"]::after,.soc .chips button[aria-pressed="true"]::after{content:" ✓"}
 .soc .seg{display:flex;flex-wrap:wrap;border:1.5px solid var(--ink);background:#fff;width:fit-content;max-width:100%}
