@@ -1,5 +1,14 @@
 ---
-// English homepage: the embedded product management landing (campaign 2026-11, v2). /es still serves its own view.
+// Homepage A/B (Golden Frijoles experiment pe_home_copy_test, flag landing.pe_home_enabled, 50/50):
+// A = embedded product management (Studio), B = product engineering on demand (Engineering). Rendered on the server so
+// the visitor sees one version with no flicker. Who is counted and who isn't: src/lib/experiment.ts.
 import Studio from '../views/Studio.astro';
+import Engineering from '../views/Engineering.astro';
+import { homeVersion } from '../lib/experiment';
+
+export const prerender = false;
+const version = await homeVersion(Astro);
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+Astro.response.headers.set('Vary', 'Cookie');
 ---
-<Studio />
+{version === 'B' ? <Engineering home="B" /> : <Studio home="A" />}

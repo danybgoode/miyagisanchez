@@ -6,6 +6,8 @@ import Landing from '../layouts/Landing.astro';
 import BonsaiArt from '../components/BonsaiArt.astro';
 import { ORG, SOCIAL, LOOP, MODES, STEPS, WORK, FAQ, STAGES, NEEDS, TOOLS, WHEN, VARIANTS, FDE, waLink } from '../data/offer';
 
+interface Props { home?: 'A' | 'B' }
+const { home } = Astro.props;
 const D = VARIANTS.default;
 const [hlPre, hlPost] = D.h1.split(D.dot);
 const schema = [
@@ -36,6 +38,7 @@ const schema = [
 const BRIEF = { STAGES, NEEDS, WHEN, VARIANTS, wa: ORG.whatsapp, email: ORG.email, booking: ORG.booking };
 ---
 <Landing
+  home={home}
   title="Despacho Bonsai · Full-stack product managers, embedded in your team"
   description="We embed a senior product manager who runs the whole loop: user feedback, decisions, specs, builds with AI agents, tests, releases and the report. In your tools, under your method. Mexico City, on US time."
   schema={schema}>

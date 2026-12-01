@@ -1,0 +1,84 @@
+// Homepage A/B (Golden Frijoles project `despachobonsai`, experiment `pe_home_copy_test`, flag `landing.pe_home_enabled`).
+// A = product management homepage (Studio), B = product engineering homepage (Engineering). Split 50/50 by the experiment.
+// Kept deliberately small: one flag read on the server, one exposure event, one first-party visitor cookie. No keys reach
+// the browser; the browser reports contacts through /api/e, which forwards them here.
+//
+// Who is NOT counted (they get a fixed version and no exposure):
+// - visitors who arrived through a LinkedIn ad page (/product-engineering sets `db_pe=1`): they keep B, so nobody is
+//   switched from "engineering" to "management" mid-visit
+// - links to the old product management ad variants (/?v=founder etc.): they keep A
+// - bots and uptime checks: A
+import { env } from 'cloudflare:workers';
+import { createFlagProvider, createGrowthEngineClient, experimentForResolution, type FlagProvider } from '@golden-frijoles/sdk';
+import { VARIANTS } from '../data/offer';
+
+export const FLAG = 'landing.pe_home_enabled';
+export const VID = 'db_vid';
+export const AD_PAGE = 'db_pe';
+const ENVIRONMENT = 'production' as const;
+const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|linkedin|whatsapp|curl|wget|python|headless|lighthouse|monitor/i;
+
+type Cfg = { url?: string; readKey?: string; ingestKey?: string };
+const cfg = (): Cfg => {
+  const e = env as unknown as Record<string, string | undefined>;
+  return { url: e.GOLDEN_FRIJOLES_URL || undefined, readKey: e.GOLDEN_FRIJOLES_FLAG_READ_KEY, ingestKey: e.GROWTH_ENGINE_API_KEY };
+};
+
+// One provider per isolate, refreshed on demand (Workers can't keep a background timer). A failed or slow refresh
+// falls back to A, never to an error page.
+let provider: FlagProvider | undefined;
+let lastRefresh = 0;
+async function flags(): Promise<FlagProvider | undefined> {
+  const c = cfg();
+  if (!c.readKey) return undefined;
+  provider ??= createFlagProvider({ baseUrl: c.url, flagReadKey: c.readKey, refreshIntervalMs: 0, refreshTimeoutMs: 1500, environment: ENVIRONMENT });
+  if (Date.now() - lastRefresh > 60_000 || provider.getStatus().state !== 'READY') {
+    lastRefresh = Date.now();
+    await provider.refresh();
+  }
+  return provider;
+}
+
+export const growth = (visitor: string) => {
+  const c = cfg();
+  return c.ingestKey ? createGrowthEngineClient({ apiKey: c.ingestKey, baseUrl: c.url, userId: visitor }) : undefined;
+};
+
+type AstroLike = {
+  request: Request;
+  url: URL;
+  cookies: { get(n: string): { value: string } | undefined; set(n: string, v: string, o: Record<string, unknown>): void };
+  locals: { cfContext?: { waitUntil(p: Promise<unknown>): void } };
+};
+
+/** Decides which homepage this visitor sees, sets the visitor cookie, and records the exposure in the background. */
+export async function homeVersion(Astro: AstroLike): Promise<'A' | 'B'> {
+  const ua = Astro.request.headers.get('user-agent') || '';
+  if (BOT.test(ua)) return 'A';
+  const v = Astro.url.searchParams.get('v');
+  if (v && v in VARIANTS && v !== 'default') return 'A';
+  if (Astro.cookies.get(AD_PAGE)?.value === '1') return 'B';
+
+  let visitor = Astro.cookies.get(VID)?.value;
+  if (!visitor || !/^[0-9a-f-]{36}$/.test(visitor)) visitor = crypto.randomUUID();
+  Astro.cookies.set(VID, visitor, { path: '/', maxAge: 60 * 60 * 24 * 365, sameSite: 'lax', secure: true, httpOnly: true });
+
+  try {
+    const p = await flags();
+    if (!p) return 'A';
+    const d = p.resolveBooleanEvaluation(FLAG, false, { targetingKey: visitor });
+    const experiment = experimentForResolution(d);
+    const g = growth(visitor);
+    const snapshotVersion = p.getStatus().snapshotVersion;
+    if (g && experiment && d.flagVersion !== undefined && d.variant && snapshotVersion !== undefined) {
+      const sent = g.trackFlagEvaluation({
+        flagKey: FLAG, flagVersion: d.flagVersion, variant: d.variant, reason: d.reason ?? 'unknown', snapshotVersion,
+        environment: ENVIRONMENT, subject: { type: 'visitor', id: visitor }, experiment,
+      });
+      Astro.locals.cfContext?.waitUntil(sent);
+    }
+    return d.value ? 'B' : 'A';
+  } catch {
+    return 'A';
+  }
+}
