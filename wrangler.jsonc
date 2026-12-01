@@ -10,6 +10,8 @@
   "assets": { "binding": "ASSETS", "html_handling": "drop-trailing-slash" },
   // Socios Bonsai / Bonsai Portfolio applications (src/pages/api/apply.ts). Read: npx wrangler kv key list --binding SOCIOS_APPLICATIONS --remote
   "kv_namespaces": [{ "binding": "SOCIOS_APPLICATIONS", "id": "184f11c52a5345b49f6deab251436cd1" }],
+  // Applications, browsable: Cloudflare dashboard → D1 → socios. Schema: migrations/. Apply: npx wrangler d1 migrations apply socios --remote
+  "d1_databases": [{ "binding": "DB", "database_name": "socios", "database_id": "ac209480-b059-4c16-b3e4-f483b6b8065b", "migrations_dir": "migrations" }],
   // New-application email alerts (Cloudflare Email Sending on notify.despachobonsai.com). Telegram secrets: TELEGRAM_REPORTS_BOT_TOKEN/_CHAT_ID.
   "send_email": [{ "name": "MAIL", "allowed_sender_addresses": ["socios@notify.despachobonsai.com"] }],
   "routes": [
