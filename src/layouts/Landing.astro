@@ -105,6 +105,8 @@ const CAL = { link: 'despachobonsai/bonsaidiscovery', ns: 'bonsaidiscovery', url
           if (!(navigator.sendBeacon && navigator.sendBeacon('/api/e', new Blob([body], { type: 'application/json' })))) fetch('/api/e', { method: 'POST', body: body, headers: { 'Content-Type': 'application/json' }, keepalive: true });
         }
       } catch (e) {}
+      // tally counts the same contacts against the campaign that brought the visit (tally.goldenfrijoles.com/campaigns).
+      try { if (GF[event] && window.tally) window.tally(GF[event], { source: (props && props.source) || '', variant: variant, home: HOME || '' }); } catch (e) {}
     };
     window.dbAttribution = function () {
       var a = { v: variant };
