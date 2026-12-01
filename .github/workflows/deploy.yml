@@ -40,7 +40,9 @@ jobs:
             [ "$code" = 200 ] && break; sleep 10
           done
           echo "/ → $code"; [ "$code" = 200 ]
-          curl -s https://despachobonsai.com/ | grep -q 'id="brief"'
+          curl -s https://despachobonsai.com/ | grep -q 'id="brief"'   # curl is treated as a bot: always version A
+          test "$(curl -s -o /dev/null -w '%{http_code}' https://despachobonsai.com/product-engineering)" = 200
+          curl -s -A 'Mozilla/5.0' -b 'db_pe=1' https://despachobonsai.com/ | grep -q 'class="pe"'   # ad visitors get version B
           curl -s https://despachobonsai.com/llms.txt | grep -qi 'full-stack product managers'
           test "$(curl -s -o /dev/null -w '%{http_code}' https://despachobonsai.com/privacy)" = 200
           test "$(curl -s -o /dev/null -w '%{http_code}' https://despachobonsai.com/es)" = 301

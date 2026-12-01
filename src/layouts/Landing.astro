@@ -14,13 +14,18 @@ interface Props {
   schema?: object[];
   /** 'es' for the Spanish /negocios page (Mexico City owner-operators); everything else is English. */
   lang?: 'en' | 'es';
+  /** Homepage A/B version this page belongs to (A = product management, B = product engineering), tagged on every event. */
+  home?: 'A' | 'B';
+  /** Header tag line override (the product engineering pages say "Product engineering on demand"). */
+  tag?: string;
 }
-const { title, description, path = '/', noindex = false, schema = [], lang = 'en' } = Astro.props;
+const { title, description, path = '/', noindex = false, schema = [], lang = 'en', home, tag } = Astro.props;
 const T = lang === 'es'
   ? { locale: 'es_MX', tag: 'Automatización para negocios', where: 'Ciudad de México', when: 'Vamos a verte', alt: 'Despacho Bonsai: automatización para negocios en la Ciudad de México.',
       blurb: 'Despacho Bonsai automatiza lo que le quita el día a los negocios de la Ciudad de México: WhatsApp, agenda, cobros y seguimiento. Con una persona detrás.' }
   : { locale: 'en_US', tag: 'Full-stack product managers', where: 'Mexico City', when: 'On US Central time', alt: 'Despacho Bonsai: product management that ships. Full-stack product managers, embedded in your team.',
       blurb: 'Despacho Bonsai embeds full-stack product managers in US startups and product teams: from user feedback to shipped, measured releases. From Mexico City, on US time.' };
+if (tag) T.tag = tag;
 const canonical = ORG.url + (path === '/' ? '/' : path);
 const ogImage = `${ORG.url}/assets/brand/og-studio-1200x630.png`;
 const CAL = { link: 'despachobonsai/bonsaidiscovery', ns: 'bonsaidiscovery', url: ORG.booking };
@@ -86,12 +91,20 @@ const CAL = { link: 'despachobonsai/bonsaidiscovery', ns: 'bonsaidiscovery', url
     </footer>
   </div>
 
-  <script is:inline define:vars={{ CAL }}>
+  <script is:inline define:vars={{ CAL, HOME: home || '' }}>
     // Analytics: everything goes to GTM's dataLayer, tagged with the ad variant that brought the visitor.
     var params = new URLSearchParams(location.search);
     var variant = params.get('v') || 'default';
+    // Contacts also go to Golden Frijoles (homepage A/B metric) through /api/e; the worker knows the visitor from its cookie.
+    var GF = { book_click: 'contact_started', whatsapp_click: 'contact_started', email_click: 'contact_started', booking_completed: 'booking_completed' };
     window.dbTrack = function (event, props) {
-      try { (window.dataLayer = window.dataLayer || []).push(Object.assign({ event: event, variant: variant }, props || {})); } catch (e) {}
+      try { (window.dataLayer = window.dataLayer || []).push(Object.assign({ event: event, variant: variant }, HOME ? { home_version: HOME } : {}, props || {})); } catch (e) {}
+      try {
+        if (GF[event]) {
+          var body = JSON.stringify({ e: GF[event], s: (props && props.source) || '' });
+          if (!(navigator.sendBeacon && navigator.sendBeacon('/api/e', new Blob([body], { type: 'application/json' })))) fetch('/api/e', { method: 'POST', body: body, headers: { 'Content-Type': 'application/json' }, keepalive: true });
+        }
+      } catch (e) {}
     };
     window.dbAttribution = function () {
       var a = { v: variant };

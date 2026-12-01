@@ -160,3 +160,43 @@ export const NEGOCIOS = {
     { q: '¿Dónde están?', a: 'En la Ciudad de México. Podemos platicar por llamada o ir a verte.' },
   ],
 } as const;
+
+/* ---------- Product engineering (LinkedIn round, 2026-11-30): homepage version B and the ad pages ---------- */
+// Same practice, sold under the title US founders already hire for. Short lines on purpose: the page shows, it doesn't explain.
+// Ad pages: /product-engineering?v=<id>, where the headline matches the ad (a2, a3, f1, p2). Root `/` serves this as version B.
+
+export const PE = {
+  tag: 'Product engineering on demand',
+  wa: 'Hi Despacho Bonsai, I’d like to talk about product engineering for my team.',
+  do: [
+    { icon: 'talk', h: 'Sit with customers', p: 'On your calls, not working from tickets.' },
+    { icon: 'target', h: 'Decide the bet', p: 'One number to move, written down first.' },
+    { icon: 'agent', h: 'Ship with agents', p: 'In your repo, behind a switch.' },
+    { icon: 'proof', h: 'Prove it', p: 'Keep it, change it or kill it.' },
+  ],
+  week: [
+    { d: 'Mon', h: 'On your customer calls' },
+    { d: 'Wed', h: 'The fix ships, behind a switch' },
+    { d: 'Fri', h: 'Live for everyone' },
+  ],
+  principles: [
+    { h: 'Bet before you build', p: 'The number it should move, and the day we read it.' },
+    { h: 'Build with agents, behind a switch', p: 'A human reviews every change. Every release can be turned off.' },
+    { h: 'Prove, don’t announce', p: 'Every bet ends with a verdict: it paid off, it didn’t, or not yet.' },
+  ],
+  faq: [
+    { q: 'Who will I work with?', a: 'A senior product engineer: someone who talks to your users, decides what to build and builds it. The person on the first call runs your work.' },
+    { q: 'How fast can you start?', a: 'Right away. Tell us what’s stuck and we’re on your customer calls within days, usually the same week.' },
+    { q: 'How is this different from hiring, or an agency?', a: 'A hire takes months. An agency builds what you ask for. We decide what’s worth building with you, ship it inside your team and show you whether it worked.' },
+    { q: 'Do you replace our engineers?', a: 'No. We work alongside them, in your repo and your tools. If you don’t have engineers yet, we build with AI agents and a human reviews every change.' },
+    { q: 'How do you price?', a: 'A fixed price per milestone, or a monthly price for an ongoing embed. Agreed on the call, before we start.' },
+  ],
+} as const;
+
+export const PE_VARIANTS: Record<string, { eyebrow: string; h1: string; dot: string; sub: string; wa: string }> = {
+  default: { eyebrow: 'Product engineering on demand · Mexico City, on US time', h1: 'Your product engineering team, on demand.', dot: 'on demand.', sub: 'Senior product engineers, forward deployed into your team.', wa: PE.wa },
+  a2: { eyebrow: 'Product engineering on demand', h1: 'Code is cheap. Judgment isn’t.', dot: 'Judgment', sub: 'Product engineers who decide what’s worth shipping, then ship it.', wa: 'Hi Despacho Bonsai, I saw "Code is cheap. Judgment isn’t." and want to talk.' },
+  a3: { eyebrow: 'For teams hiring a senior product engineer', h1: 'Keep shipping while you hire.', dot: 'hire.', sub: 'Forward deployed engineers, on demand.', wa: 'Hi Despacho Bonsai, we’re hiring a product engineer and want to keep shipping meanwhile.' },
+  f1: { eyebrow: 'Our take on forward deployed engineering', h1: 'Your product engineering team, on demand.', dot: 'on demand.', sub: 'Sit with customers. Decide scope. Ship. Measure.', wa: 'Hi Despacho Bonsai, we’re looking at forward deployed engineers and want to talk.' },
+  p2: { eyebrow: 'Skip the months-long search', h1: 'Have a product engineer shipping today.', dot: 'today.', sub: 'Forward deployed engineers, on demand.', wa: 'Hi Despacho Bonsai, we need a product engineer shipping now. Can we talk?' },
+};
