@@ -3,7 +3,10 @@
 // Read them: npx wrangler kv key list --binding SOCIOS_APPLICATIONS --remote, then kv key get <key> --remote.
 // Every new application also alerts the owner, after the response (never blocks the applicant):
 // - Telegram @sissyfoobot, the Product stream (oracle-edge notify/README.md): secrets TELEGRAM_REPORTS_BOT_TOKEN / _CHAT_ID
-// - Email to daniel@despachobonsai.com through Cloudflare Email Sending (binding MAIL, sender socios@notify.despachobonsai.com)
+// - Email to daniel@despachobonsai.com through Cloudflare Email Sending (binding MAIL, sender socios@notify.despachobonsai.com).
+//   Email Sending only delivers to Email Routing *verified* addresses on this plan (error recipient_plan_restricted), and
+//   daniel@ is a forwarding alias, so the worker sends to the verified inbox daniel@ forwards to: secret ALERT_EMAIL_TO
+//   (kept out of the public repo). Unset → daniel@ (which Cloudflare would refuse, logged).
 // A missing secret or binding just skips that channel; the application is already saved.
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
@@ -13,7 +16,7 @@ const ALERT_TO = 'daniel@despachobonsai.com';
 const ALERT_FROM = { name: 'Socios Bonsai', email: 'socios@notify.despachobonsai.com' };
 type App = Record<string, unknown> & { lang: 'es' | 'en' };
 type Env = Record<string, unknown> & {
-  TELEGRAM_REPORTS_BOT_TOKEN?: string; TELEGRAM_REPORTS_CHAT_ID?: string;
+  TELEGRAM_REPORTS_BOT_TOKEN?: string; TELEGRAM_REPORTS_CHAT_ID?: string; ALERT_EMAIL_TO?: string;
   MAIL?: { send(m: { from: { name: string; email: string }; to: string; subject: string; text: string }): Promise<unknown> };
 };
 
@@ -48,7 +51,7 @@ async function alert(e: Env, a: App, id: string) {
     }));
   }
   if (e.MAIL) {
-    jobs.push(e.MAIL.send({ from: ALERT_FROM, to: ALERT_TO, subject: `Nueva aplicación · ${a.negocio || d.giro} (${d.program})`,
+    jobs.push(e.MAIL.send({ from: ALERT_FROM, to: e.ALERT_EMAIL_TO || ALERT_TO, subject: `Nueva aplicación · ${a.negocio || d.giro} (${d.program})`,
       text: `${text}\n\nKV: ${id}\nnpx wrangler kv key get "${id}" --binding SOCIOS_APPLICATIONS --remote\n` }));
   }
   const r = await Promise.allSettled(jobs);
