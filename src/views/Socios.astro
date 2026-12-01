@@ -4,7 +4,7 @@
 // /api/apply (KV) and then offers WhatsApp. tally events: application_step (1→2→3, for drop-off) and application_submitted.
 import Landing from '../layouts/Landing.astro';
 import { ORG } from '../data/offer';
-import { SOCIOS, type Lang } from '../data/socios';
+import { SOCIOS, PHONE_CODES, type Lang } from '../data/socios';
 import SocIcon from '../components/SocIcon.astro';
 
 interface Props { lang: Lang }
@@ -24,7 +24,7 @@ const schema = [
 ];
 const client = {
   lang, path: S.path, variants: S.variants, wa: ORG.whatsapp,
-  f: { stepOf: F.stepOf, send: F.send, sending: F.sending, next: F.next, doneH: F.doneH, waIntro: F.waIntro, phoneRequired: F.phoneRequired, emailRequired: F.emailRequired },
+  codes: PHONE_CODES, f: { stepOf: F.stepOf, send: F.send, sending: F.sending, next: F.next, doneH: F.doneH, waIntro: F.waIntro, phoneRequired: F.phoneRequired, emailRequired: F.emailRequired },
   t: { free: T.free, no: T.no },
 };
 ---
@@ -91,17 +91,17 @@ const client = {
         <legend class="ph">{F.s3}</legend>
         <div class="grid2">
           <div class="q"><label class="ql" for="fNombre">{F.nombre}</label><input class="txt" id="fNombre" autocomplete="name" placeholder={F.nombrePh} maxlength="80"></div>
-          <div class="q"><label class="ql" for="fNeg">{F.negocio}</label><input class="txt" id="fNeg" autocomplete="organization" placeholder={F.negocioPh} maxlength="120"></div>
+          <div class="q"><label class="ql" for="fNeg">{F.negocio}<small>{F.negocioHint}</small></label><input class="txt" id="fNeg" autocomplete="organization" autocapitalize="words" placeholder={F.negocioPh} maxlength="160"></div>
         </div>
         {lang === 'es' ? (
           <>
-            <div class="q"><label class="ql" for="fPhone">{F.phone}<small>{F.phoneHint}</small></label><div class="phone"><span>{F.phonePrefix}</span><input class="txt" id="fPhone" inputmode="tel" autocomplete="tel-national" placeholder={F.phonePh} maxlength="20"></div></div>
-            <div class="q"><label class="ql" for="fMail">{F.email}<small>{F.emailHint}</small></label><input class="txt" id="fMail" type="email" autocomplete="email" placeholder={F.emailPh} maxlength="120"></div>
+            <div class="q"><label class="ql" for="fPhone">{F.phone}<small>{F.phoneHint}</small></label><div class="phone"><select id="fCode" aria-label="Country code">{PHONE_CODES.map(c => <option value={c.code} selected={c.code === F.phoneCode}>{c.label}</option>)}</select><input class="txt" id="fPhone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder={F.phonePh} maxlength="22"></div><p class="ferr" id="ePhone" hidden>{F.phoneErr}</p></div>
+            <div class="q"><label class="ql" for="fMail">{F.email}<small>{F.emailHint}</small></label><input class="txt" id="fMail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder={F.emailPh} maxlength="120"><div class="doms" aria-label="Email domains">{F.emailDomains.map(d => <button type="button" data-dom={d}>@{d}</button>)}</div><p class="ferr" id="eMail" hidden>{F.emailErr}</p></div>
           </>
         ) : (
           <>
-            <div class="q"><label class="ql" for="fMail">{F.email}<small>{F.emailHint}</small></label><input class="txt" id="fMail" type="email" autocomplete="email" placeholder={F.emailPh} maxlength="120"></div>
-            <div class="q"><label class="ql" for="fPhone">{F.phone}<small>{F.phoneHint}</small></label><div class="phone"><span>{F.phonePrefix}</span><input class="txt" id="fPhone" inputmode="tel" autocomplete="tel-national" placeholder={F.phonePh} maxlength="20"></div></div>
+            <div class="q"><label class="ql" for="fMail">{F.email}<small>{F.emailHint}</small></label><input class="txt" id="fMail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder={F.emailPh} maxlength="120"><div class="doms" aria-label="Email domains">{F.emailDomains.map(d => <button type="button" data-dom={d}>@{d}</button>)}</div><p class="ferr" id="eMail" hidden>{F.emailErr}</p></div>
+            <div class="q"><label class="ql" for="fPhone">{F.phone}<small>{F.phoneHint}</small></label><div class="phone"><select id="fCode" aria-label="Country code">{PHONE_CODES.map(c => <option value={c.code} selected={c.code === F.phoneCode}>{c.label}</option>)}</select><input class="txt" id="fPhone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder={F.phonePh} maxlength="22"></div><p class="ferr" id="ePhone" hidden>{F.phoneErr}</p></div>
           </>
         )}
         <label class="switch"><input type="checkbox" id="f30" checked><i aria-hidden="true"></i><span><b>{F.treinta}</b> {F.treintaHint}</span></label>
@@ -207,6 +207,7 @@ const client = {
   var tally = function (e, p) { try { if (window.tally) window.tally(e, Object.assign({ variant: vid || 'default', lang: C.lang }, p || {})); } catch (x) {} };
   var dl = function (e, p) { try { (window.dataLayer = window.dataLayer || []).push(Object.assign({ event: e, variant: vid || 'default', program: C.path }, p || {})); } catch (x) {} };
 
+  var T0 = Date.now();
   var f = $('appform'), st = { giro: '', giroLabel: '', anos: '', anosLabel: '', ventas: '', ventasLabel: '', canales: [], dolor: [], suc: 1 }, step = 1, seen = {};
   var flash = function (el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); };
   var set = function (id, val) { var el = $(id); el.textContent = val || '—'; flash(el); };
@@ -238,15 +239,39 @@ const client = {
   var suc = function (d) { st.suc = Math.max(1, Math.min(50, st.suc + d)); $('sucVal').textContent = st.suc; set('tkSuc', st.suc); };
   $('sMinus').onclick = function () { suc(-1); }; $('sPlus').onclick = function () { suc(1); };
   $('f30').addEventListener('change', function (e) { set('tk30', e.target.checked ? C.t.free : C.t.no); });
-  ['fNombre', 'fPhone', 'fMail'].forEach(function (id) { $(id).addEventListener('input', check); });
-  var digits = function () { return $('fPhone').value.replace(/\D/g, '').length; };
-  var mailOk = function () { return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('fMail').value.trim()); };
+  // Phone: country code picker (MX on /socios, US on /portfolio), formats as you type, checks the length for that country.
+  var codeOf = function () { var c = $('fCode').value; for (var i = 0; i < C.codes.length; i++) if (C.codes[i].code === c) return C.codes[i]; return C.codes[C.codes.length - 1]; };
+  var national = function () { return $('fPhone').value.replace(/\D/g, ''); };
+  var fmtPhone = function () {
+    var c = codeOf(), d = national().slice(0, c.len[1] + (c.code ? 0 : 3));
+    if (c.fmt === 'mx' && d.length > 2) d = d.length <= 6 ? d.slice(0, 2) + ' ' + d.slice(2) : d.slice(0, 2) + ' ' + d.slice(2, 6) + ' ' + d.slice(6);
+    else if (c.fmt === 'us' && d.length > 3) d = d.length <= 6 ? '(' + d.slice(0, 3) + ') ' + d.slice(3) : '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6);
+    $('fPhone').value = d;
+  };
+  var phoneOk = function () { var n = national().length, c = codeOf(); return n >= c.len[0] && n <= c.len[1]; };
+  var e164 = function () { var n = national(); return n ? '+' + (codeOf().code || '') + n : ''; };
+  $('fPhone').addEventListener('input', function () { fmtPhone(); flag('fPhone', 'ePhone', false); check(); });
+  $('fPhone').addEventListener('blur', function () { flag('fPhone', 'ePhone', national().length > 0 && !phoneOk()); });
+  $('fCode').addEventListener('change', function () { fmtPhone(); check(); });
+  // Email: quick domains, format check on blur.
+  var mailOk = function () { return /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test($('fMail').value.trim()); };
+  document.querySelectorAll('.doms button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var m = $('fMail'), local = m.value.trim().split('@')[0]; m.value = local + '@' + b.dataset.dom; flag('fMail', 'eMail', false);
+      if (!local) { m.focus(); m.setSelectionRange(0, 0); } check();
+    });
+  });
+  $('fMail').addEventListener('input', function () { flag('fMail', 'eMail', false); check(); });
+  $('fMail').addEventListener('blur', function () { var v = $('fMail').value.trim(); flag('fMail', 'eMail', !!v && !mailOk()); });
+  $('fNombre').addEventListener('input', check);
+  function flag(inp, err, on) { $(inp).classList.toggle('bad', on); $(err).hidden = !on; }
   function ok() {
     if (step === 1) return st.giro && st.anos;
     if (step === 2) return st.ventas && st.canales.length;
     if (step === 3) {
       if (!$('fNombre').value.trim()) return false;
-      if (C.f.phoneRequired && digits() < 10) return false;
+      if (C.f.phoneRequired && !phoneOk()) return false;
+      if (national().length && !phoneOk()) return false;
       if (C.f.emailRequired && !mailOk()) return false;
       if ($('fMail').value.trim() && !mailOk()) return false;
       return true;
@@ -272,7 +297,8 @@ const client = {
     if (step < 3) { step++; show(); f.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
     var btn = $('bNext'); btn.disabled = true; btn.textContent = C.f.sending;
     var body = { lang: C.lang, variant: vid, hp: $('hp').value, giro: st.giro, otro: $('otro').value, anos: st.anos, sucursales: st.suc, ventas: st.ventas,
-      canales: st.canales, dolor: st.dolor, nombre: $('fNombre').value, negocio: $('fNeg').value, phone: $('fPhone').value, email: $('fMail').value, treinta: $('f30').checked, utm: utm };
+      canales: st.canales, dolor: st.dolor, nombre: $('fNombre').value, negocio: $('fNeg').value, phone: e164(), phone_code: $('fCode').value, email: $('fMail').value.trim(),
+      meta: { tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || ''), lang: navigator.language || '', sw: screen.width, ref: document.referrer.slice(0, 200), landing: (location.pathname + location.search).slice(0, 300), secs: Math.round((Date.now() - T0) / 1000) }, treinta: $('f30').checked, utm: utm };
     var wa = 'https://wa.me/' + C.wa + '?text=' + encodeURIComponent(waText());
     fetch('/api/apply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) throw new Error('x'); return j; }); })
@@ -337,7 +363,9 @@ const client = {
 .soc .txt{width:100%;font:500 16px/1.3 var(--cond);padding:12px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);border-radius:0}
 .soc #otro{margin-top:10px}
 .soc .txt:focus{outline:3px solid var(--acid);outline-offset:1px}
-.soc .phone{display:flex}.soc .phone span{border:1.5px solid var(--ink);border-right:0;background:var(--paper2);padding:12px 10px;font:600 15px/1.3 var(--cond);white-space:nowrap}
+.soc .phone{display:flex}.soc .phone select{border:1.5px solid var(--ink);border-right:0;background:var(--paper2);padding:0 8px;font:600 15px/1.3 var(--cond);color:var(--ink);border-radius:0;-webkit-appearance:none;appearance:none;min-width:92px;cursor:pointer}
+.soc .doms{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.soc .doms button{font:600 13px/1 var(--mono);background:#fff;border:1.5px solid var(--ink);border-radius:999px;padding:7px 10px;cursor:pointer;color:var(--ink)}.soc .doms button:hover{background:var(--acid)}
+.soc .ferr{font:600 13px/1.3 var(--cond);color:#C2410C;margin-top:6px}.soc .txt.bad{border-color:#C2410C;outline:2px solid #C2410C33}
 .soc .grid2{display:grid;gap:0 12px}@media(min-width:600px){.soc .grid2{grid-template-columns:1fr 1fr}}
 .soc .switch{display:flex;gap:12px;align-items:flex-start;background:var(--acid);border:1.5px solid var(--ink);padding:12px 14px;cursor:pointer;font:450 15px/1.4 var(--cond);position:relative}
 .soc .switch input{position:absolute;opacity:0;width:1px;height:1px}
