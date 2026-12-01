@@ -43,8 +43,15 @@ jobs:
           curl -s https://despachobonsai.com/ | grep -q 'id="brief"'   # curl is treated as a bot: always version A
           test "$(curl -s -o /dev/null -w '%{http_code}' https://despachobonsai.com/product-engineering)" = 200
           curl -s -A 'Mozilla/5.0' -b 'db_pe=1' https://despachobonsai.com/ | grep -q 'class="pe"'   # ad visitors get version B
-          curl -s https://despachobonsai.com/llms.txt | grep -qi 'full-stack product managers'
+          curl -s https://despachobonsai.com/llms.txt | grep -qi 'product engineering on demand'
           test "$(curl -s -o /dev/null -w '%{http_code}' https://despachobonsai.com/privacy)" = 200
           test "$(curl -s -o /dev/null -w '%{http_code}' https://despachobonsai.com/es)" = 301
-          test "$(curl -s -o /dev/null -w '%{http_code}' https://despachobonsai.com/work)" = 301
+          test "$(curl -s -o /dev/null -w '%{http_code}' https://despachobonsai.com/work)" = 200
+          test "$(curl -s -o /dev/null -w '%{http_code}' https://despachobonsai.com/work/dineros)" = 200
           test "$(curl -s -o /dev/null -w '%{http_code}' https://despachobonsai.com/bonsai-os)" = 301
+      - name: "Tell search engines what changed (IndexNow: Bing, Yandex, Seznam, Naver; ChatGPT search reads Bing)"
+        continue-on-error: true
+        run: |
+          urls=$(curl -s https://despachobonsai.com/sitemap.xml | grep -o '<loc>[^<]*' | sed 's/<loc>//' | python3 -c 'import sys,json; print(json.dumps([l.strip() for l in sys.stdin if l.strip()]))')
+          curl -s -o /dev/null -w 'IndexNow → %{http_code}\n' -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' \
+            -d "{\"host\":\"despachobonsai.com\",\"key\":\"$(cat public/indexnow-key.txt)\",\"keyLocation\":\"https://despachobonsai.com/$(cat public/indexnow-key.txt).txt\",\"urlList\":$urls}"
