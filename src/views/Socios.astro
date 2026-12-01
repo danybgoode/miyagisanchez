@@ -1,0 +1,403 @@
+---
+// Socios Bonsai (/socios, es) and The Bonsai Portfolio (/portfolio, en): one view, two languages. Ads land on ?v=<id> and
+// the headline matches the ad (variants in src/data/socios.ts). One action: the 3-step application, which posts to
+// /api/apply (KV) and then offers WhatsApp. tally events: application_step (1→2→3, for drop-off) and application_submitted.
+import Landing from '../layouts/Landing.astro';
+import { ORG } from '../data/offer';
+import { SOCIOS, type Lang } from '../data/socios';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const S = SOCIOS[lang];
+const F = S.form;
+const T = S.ticket;
+const D = S.variants.default;
+const [hlPre, hlPost] = D.h1.split(D.dot);
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    inLanguage: lang === 'es' ? 'es-MX' : 'en-US',
+    mainEntity: S.faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+const client = {
+  lang, path: S.path, variants: S.variants, wa: ORG.whatsapp,
+  f: { stepOf: F.stepOf, send: F.send, sending: F.sending, next: F.next, doneH: F.doneH, waIntro: F.waIntro, phoneRequired: F.phoneRequired, emailRequired: F.emailRequired },
+  t: { free: T.free, no: T.no },
+};
+---
+<Landing lang={lang} path={S.path} title={S.title} description={S.description} schema={schema} tag={S.program}>
+<main class="soc">
+<section class="hero" aria-labelledby="hl">
+  <div class="ruler hero-ruler" aria-hidden="true"></div>
+  <div class="code eyebrow" id="eyebrow">{D.eyebrow}</div>
+  <h1 class="hl" id="hl">{hlPre}<span class="display dotword">{D.dot}</span>{hlPost}</h1>
+  <p class="lede" id="hlsub">{D.sub}</p>
+  <div class="actions">
+    <a class="cta" href="#aplicar" data-src="hero">{S.closerCta}</a>
+    <a class="code under" href="#bases">{S.bases.h} ↓</a>
+  </div>
+  <p class="fine closes">{S.closes}</p>
+</section>
+
+<section class="band" id="aplicar" aria-labelledby="app-h">
+  <div class="bandhd"><h2 class="code" id="app-h">01 — {lang === 'es' ? 'Aplica' : 'Apply'}</h2><span class="code">{S.spots} · {S.cap}</span></div>
+  <div class="app">
+    <form class="appform" id="appform" novalidate>
+      <div class="apphead"><span class="code" id="stepLabel">{F.stepOf.replace('{n}', '1')}</span><span class="code steps-names">{F.steps.join(' · ')}</span></div>
+      <div class="prog" aria-hidden="true"><i id="progBar"></i></div>
+      <input type="text" name="hp" id="hp" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+
+      <fieldset class="pane" data-step="1">
+        <legend class="ph">{F.s1}</legend>
+        <div class="q"><span class="ql" id="q-giro">{F.giro}</span>
+          <div class="chips" data-name="giro" data-mode="one" role="radiogroup" aria-labelledby="q-giro">
+            {F.giros.map(o => <button type="button" role="radio" aria-checked="false" data-k={o.k} data-l={o.label}><span aria-hidden="true">{o.icon}</span> {o.label}</button>)}
+          </div>
+          <input class="txt" id="otro" placeholder={F.otro} aria-label={F.otro} hidden maxlength="80">
+        </div>
+        <div class="q"><span class="ql" id="q-anos">{F.anos}</span>
+          <div class="seg" data-name="anos" data-mode="one" role="radiogroup" aria-labelledby="q-anos">
+            {F.anosOpts.map(o => <button type="button" role="radio" aria-checked="false" data-k={o.k} data-l={o.label}>{o.label}</button>)}
+          </div>
+        </div>
+        <div class="q"><span class="ql" id="q-suc">{F.suc}</span>
+          <div class="stepper" role="group" aria-labelledby="q-suc"><button type="button" id="sMinus" aria-label="−1">−</button><output id="sucVal" aria-live="polite">1</output><button type="button" id="sPlus" aria-label="+1">＋</button></div>
+        </div>
+      </fieldset>
+
+      <fieldset class="pane" data-step="2" hidden>
+        <legend class="ph">{F.s2}</legend>
+        <div class="q"><span class="ql" id="q-ventas">{F.ventas}<small>{F.ventasHint}</small></span>
+          <div class="seg" data-name="ventas" data-mode="one" role="radiogroup" aria-labelledby="q-ventas">
+            {F.ventasOpts.map(o => <button type="button" role="radio" aria-checked="false" data-k={o.k} data-l={o.label}>{o.label}</button>)}
+          </div>
+        </div>
+        <div class="q"><span class="ql" id="q-can">{F.canales}<small>{F.canalesHint}</small></span>
+          <div class="chips" data-name="canales" data-mode="many" role="group" aria-labelledby="q-can">
+            {F.canalesOpts.map(o => <button type="button" aria-pressed="false" data-k={o.k} data-l={o.label}>{o.label}</button>)}
+          </div>
+        </div>
+        <div class="q"><span class="ql" id="q-dolor">{F.dolor}<small>{F.dolorHint}</small></span>
+          <div class="chips" data-name="dolor" data-mode="many" data-max="3" role="group" aria-labelledby="q-dolor">
+            {F.dolorOpts.map(o => <button type="button" aria-pressed="false" data-k={o.k} data-l={o.label}>{o.label}</button>)}
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="pane" data-step="3" hidden>
+        <legend class="ph">{F.s3}</legend>
+        <div class="grid2">
+          <div class="q"><label class="ql" for="fNombre">{F.nombre}</label><input class="txt" id="fNombre" autocomplete="name" placeholder={F.nombrePh} maxlength="80"></div>
+          <div class="q"><label class="ql" for="fNeg">{F.negocio}</label><input class="txt" id="fNeg" autocomplete="organization" placeholder={F.negocioPh} maxlength="120"></div>
+        </div>
+        {lang === 'es' ? (
+          <>
+            <div class="q"><label class="ql" for="fPhone">{F.phone}<small>{F.phoneHint}</small></label><div class="phone"><span>{F.phonePrefix}</span><input class="txt" id="fPhone" inputmode="tel" autocomplete="tel-national" placeholder={F.phonePh} maxlength="20"></div></div>
+            <div class="q"><label class="ql" for="fMail">{F.email}<small>{F.emailHint}</small></label><input class="txt" id="fMail" type="email" autocomplete="email" placeholder={F.emailPh} maxlength="120"></div>
+          </>
+        ) : (
+          <>
+            <div class="q"><label class="ql" for="fMail">{F.email}<small>{F.emailHint}</small></label><input class="txt" id="fMail" type="email" autocomplete="email" placeholder={F.emailPh} maxlength="120"></div>
+            <div class="q"><label class="ql" for="fPhone">{F.phone}<small>{F.phoneHint}</small></label><div class="phone"><span>{F.phonePrefix}</span><input class="txt" id="fPhone" inputmode="tel" autocomplete="tel-national" placeholder={F.phonePh} maxlength="20"></div></div>
+          </>
+        )}
+        <label class="switch"><input type="checkbox" id="f30" checked><i aria-hidden="true"></i><span><b>{F.treinta}</b> {F.treintaHint}</span></label>
+        <p class="fine consent">{F.consent} <a href="/privacy">{F.privacy}</a>{F.consentTail}</p>
+      </fieldset>
+
+      <div class="pane done" data-step="4" hidden>
+        <div class="stampok">{F.doneStamp}</div>
+        <h3 class="ph" id="doneH">{F.doneH.replace('{name}', '')}</h3>
+        <p class="donep" id="doneP">{F.doneP}</p>
+        <a class="cta cta-wa" id="waLink" href={`https://wa.me/${ORG.whatsapp}`} target="_blank" rel="noopener" data-src="application">{F.doneWa}</a>
+        <p class="fine">{S.closes}</p>
+      </div>
+      <p class="err" id="err" hidden>{F.error} <a id="errWa" href={`https://wa.me/${ORG.whatsapp}`} target="_blank" rel="noopener">WhatsApp →</a></p>
+
+      <div class="nav" id="navBtns">
+        <button type="button" class="back" id="bBack" hidden>{F.back}</button>
+        <button type="button" class="cta next" id="bNext" disabled>{F.next}</button>
+      </div>
+    </form>
+
+    <aside class="appticket" aria-label={T.title}>
+      <div class="tk">
+        <div class="tt">{T.title}</div>
+        <div class="c">{T.app} #<span id="tkNo">0001</span></div>
+        <hr>
+        <div class="r"><span>{T.negocio}</span><span id="tkGiro">—</span></div>
+        <div class="r"><span>{T.anos}</span><span id="tkAnos">—</span></div>
+        <div class="r"><span>{T.suc}</span><span id="tkSuc">1</span></div>
+        <div class="r"><span>{T.ventas}</span><span id="tkVentas">—</span></div>
+        <div class="r"><span>{T.canales}</span><span id="tkCan">—</span></div>
+        <div class="r"><span>{T.dolor}</span><span id="tkDolor">—</span></div>
+        <hr>
+        <div class="r"><span>{T.tech}</span><span>{S.cap}</span></div>
+        <div class="r"><span>{T.treinta}</span><span id="tk30">{T.free}</span></div>
+        <div class="r b"><span>{T.total}</span><span>$0.00</span></div>
+        <div class="c motto">{T.motto}</div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="how-h">
+  <div class="bandhd"><h2 class="code" id="how-h">02 — {S.how.h}</h2><span class="code">{S.how.tag}</span></div>
+  <ol class="how">
+    {S.how.steps.map((s, i) => <li class={i === 2 ? 'hi' : ''}><span class="num-lg" aria-hidden="true">{s.n}</span><h3 class="label">{s.h}</h3><p>{s.p}</p></li>)}
+  </ol>
+</section>
+
+<section class="band" aria-labelledby="puts-h">
+  <div class="bandhd"><h2 class="code" id="puts-h">03 — {S.puts.h}</h2><span class="code">{S.puts.tag}</span></div>
+  <div class="puts">
+    {S.puts.items.map(it => <article><h3 class="cond grit">{it.h}</h3><p>{it.p}</p></article>)}
+  </div>
+</section>
+
+<section class="band" id="bases" aria-labelledby="bases-h">
+  <div class="bandhd"><h2 class="code" id="bases-h">04 — {S.bases.h}</h2><span class="code">{S.bases.tag}</span></div>
+  <dl class="bases">
+    {S.bases.rows.map(([k, v]) => <div><dt class="label">{k}</dt><dd>{v}</dd></div>)}
+  </dl>
+  <p class="fine basesfine">{S.bases.fine}</p>
+</section>
+
+<section class="band" aria-labelledby="pf-h">
+  <div class="pf">
+    <div><div class="code pf-tag">{S.portfolio.tag}</div><h2 class="cond grit pf-h" id="pf-h">{S.portfolio.h}</h2></div>
+    <div class="pf-rows code">
+      {S.portfolio.rows.map(([k, v]) => <div><span>{k}</span><b>{v}</b></div>)}
+    </div>
+    <p class="cond pf-foot">{S.portfolio.foot}</p>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="faq-h">
+  <div class="bandhd"><h2 class="code" id="faq-h">05 — FAQ</h2><span class="code">{S.program}</span></div>
+  <div class="faq">
+    {S.faq.map((f, i) => <details open={i === 0}><summary><span class="label">{f.q}</span></summary><p>{f.a}</p></details>)}
+  </div>
+</section>
+
+<section class="band closer" aria-labelledby="end-h">
+  <h2 class="cond grit closer-h" id="end-h">{S.closer}</h2>
+  <div class="actions"><a class="cta" href="#aplicar" data-src="closer">{S.closerCta}</a></div>
+  <p class="fine">{S.closes}</p>
+</section>
+</main>
+</Landing>
+
+<script is:inline define:vars={{ C: client }}>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var params = new URLSearchParams(location.search);
+  var vid = params.get('v') || '';
+  var v = C.variants[vid];
+  if (v) {   // match the ad's headline (built from nodes, no innerHTML)
+    $('eyebrow').textContent = v.eyebrow;
+    var h = $('hl'), i = v.h1.indexOf(v.dot); h.textContent = '';
+    if (i < 0) h.textContent = v.h1; else { var d = document.createElement('span'); d.className = 'display dotword'; d.textContent = v.dot; h.append(v.h1.slice(0, i), d, v.h1.slice(i + v.dot.length)); }
+    $('hlsub').textContent = v.sub;
+  }
+  var utm = {}; ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'fbclid'].forEach(function (k) { var x = params.get(k); if (x) utm[k] = x.slice(0, 100); });
+  var tally = function (e, p) { try { if (window.tally) window.tally(e, Object.assign({ variant: vid || 'default', lang: C.lang }, p || {})); } catch (x) {} };
+  var dl = function (e, p) { try { (window.dataLayer = window.dataLayer || []).push(Object.assign({ event: e, variant: vid || 'default', program: C.path }, p || {})); } catch (x) {} };
+
+  var f = $('appform'), st = { giro: '', giroLabel: '', anos: '', anosLabel: '', ventas: '', ventasLabel: '', canales: [], dolor: [], suc: 1 }, step = 1, seen = {};
+  var flash = function (el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); };
+  var set = function (id, val) { var el = $(id); el.textContent = val || '—'; flash(el); };
+  var label = function (b) { return b.dataset.l || b.textContent.trim(); };
+  f.querySelectorAll('.chips,.seg').forEach(function (g) {
+    var name = g.dataset.name, many = g.dataset.mode === 'many', max = +g.dataset.max || 99;
+    g.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (many) {
+          var on = b.getAttribute('aria-pressed') === 'true';
+          if (!on && g.querySelectorAll('[aria-pressed="true"]').length >= max) return;
+          b.setAttribute('aria-pressed', on ? 'false' : 'true');
+          var sel = Array.prototype.slice.call(g.querySelectorAll('[aria-pressed="true"]'));
+          st[name] = sel.map(function (x) { return x.dataset.k; });
+          set(name === 'canales' ? 'tkCan' : 'tkDolor', sel.map(label).join(', '));
+        } else {
+          g.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-checked', 'false'); });
+          b.setAttribute('aria-checked', 'true');
+          st[name] = b.dataset.k; st[name + 'Label'] = label(b);
+          if (name === 'giro') { $('otro').hidden = b.dataset.k !== 'otro' && b.dataset.k !== 'other'; set('tkGiro', st.giroLabel); }
+          if (name === 'anos') set('tkAnos', st.anosLabel);
+          if (name === 'ventas') set('tkVentas', st.ventasLabel);
+        }
+        check();
+      });
+    });
+  });
+  $('otro').addEventListener('input', function (e) { set('tkGiro', e.target.value || st.giroLabel); });
+  var suc = function (d) { st.suc = Math.max(1, Math.min(50, st.suc + d)); $('sucVal').textContent = st.suc; set('tkSuc', st.suc); };
+  $('sMinus').onclick = function () { suc(-1); }; $('sPlus').onclick = function () { suc(1); };
+  $('f30').addEventListener('change', function (e) { set('tk30', e.target.checked ? C.t.free : C.t.no); });
+  ['fNombre', 'fPhone', 'fMail'].forEach(function (id) { $(id).addEventListener('input', check); });
+  var digits = function () { return $('fPhone').value.replace(/\D/g, '').length; };
+  var mailOk = function () { return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('fMail').value.trim()); };
+  function ok() {
+    if (step === 1) return st.giro && st.anos;
+    if (step === 2) return st.ventas && st.canales.length;
+    if (step === 3) {
+      if (!$('fNombre').value.trim()) return false;
+      if (C.f.phoneRequired && digits() < 10) return false;
+      if (C.f.emailRequired && !mailOk()) return false;
+      if ($('fMail').value.trim() && !mailOk()) return false;
+      return true;
+    }
+    return true;
+  }
+  function check() { $('bNext').disabled = !ok(); }
+  function show() {
+    f.querySelectorAll('.pane').forEach(function (p) { p.hidden = +p.dataset.step !== step; });
+    $('progBar').style.width = Math.min(100, step * 33.4) + '%';
+    $('stepLabel').textContent = step < 4 ? C.f.stepOf.replace('{n}', step) : '✓';
+    $('bBack').hidden = step === 1 || step === 4; $('navBtns').hidden = step === 4;
+    $('bNext').textContent = step === 3 ? C.f.send : C.f.next;
+    if (step < 4 && !seen[step]) { seen[step] = 1; tally('application_step', { step: step }); dl('application_step', { step: step }); }
+    check();
+  }
+  function waText() {
+    var who = $('fNeg').value.trim() || st.giroLabel;
+    return C.f.waIntro + ': ' + who + ' · ' + st.anosLabel + ' · ' + st.suc + ' · ' + (st.ventasLabel || '') + (vid ? ' (' + vid + ')' : '');
+  }
+  $('bNext').onclick = function () {
+    if (!ok()) return;
+    if (step < 3) { step++; show(); f.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
+    var btn = $('bNext'); btn.disabled = true; btn.textContent = C.f.sending;
+    var body = { lang: C.lang, variant: vid, hp: $('hp').value, giro: st.giro, otro: $('otro').value, anos: st.anos, sucursales: st.suc, ventas: st.ventas,
+      canales: st.canales, dolor: st.dolor, nombre: $('fNombre').value, negocio: $('fNeg').value, phone: $('fPhone').value, email: $('fMail').value, treinta: $('f30').checked, utm: utm };
+    var wa = 'https://wa.me/' + C.wa + '?text=' + encodeURIComponent(waText());
+    fetch('/api/apply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) throw new Error('x'); return j; }); })
+      .then(function (j) {
+        var first = $('fNombre').value.trim().split(' ')[0];
+        $('doneH').textContent = C.f.doneH.replace('{name}', first);
+        $('waLink').href = wa; $('tkNo').textContent = (j.id || '0001').slice(0, 6).toUpperCase();
+        $('err').hidden = true; step = 4; show();
+        var p = { giro: st.giro, anos: st.anos, ventas: st.ventas, sucursales: st.suc, treinta: $('f30').checked };
+        tally('application_submitted', p); dl('application_submitted', p);
+        try { if (window.fbq) window.fbq('track', 'Lead', { content_name: C.path }); } catch (x) {}
+      })
+      .catch(function () { $('errWa').href = wa; $('err').hidden = false; btn.disabled = false; btn.textContent = C.f.send; });
+  };
+  $('bBack').onclick = function () { step--; show(); };
+  $('waLink').addEventListener('click', function () { if (window.dbTrack) window.dbTrack('whatsapp_click', { source: 'application', page: C.path.slice(1) }); });
+  document.querySelectorAll('a[href="#aplicar"]').forEach(function (a) { a.addEventListener('click', function () { dl('apply_click', { source: a.dataset.src }); }); });
+  show();
+})();
+</script>
+
+<style is:global>
+.soc [hidden]{display:none!important}
+.soc .hero{position:relative;padding:40px 0 44px}
+@media(min-width:900px){.soc .hero{padding:64px 0 72px}}
+.soc .hero-ruler{position:absolute;top:14px;left:0;right:0}
+.soc .eyebrow{margin-bottom:16px}
+.soc .hl{font-family:var(--cond);font-stretch:62%;font-weight:900;text-transform:uppercase;line-height:.9;font-size:clamp(42px,7vw,100px);max-width:1150px}
+.soc .dotword{white-space:nowrap;font-size:1.02em;line-height:.86;background:var(--acid);padding:0 .08em}
+.soc .lede{font-family:var(--cond);font-weight:450;font-size:clamp(17px,1.7vw,21px);line-height:1.4;max-width:700px;margin-top:24px;color:var(--ink2)}
+.soc .actions{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;margin-top:28px}
+.soc .under{text-decoration:underline;text-underline-offset:3px}
+.soc .closes{margin-top:16px}
+.soc .app{display:grid;gap:28px;align-items:start}
+@media(min-width:900px){.soc .app{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}}
+.soc .appform{background:#F6F5F0;border:1.5px solid var(--ink);box-shadow:8px 8px 0 var(--ink);padding:20px;min-width:0}
+@media(min-width:600px){.soc .appform{padding:26px}}
+.soc .apphead{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--mute);margin-bottom:10px}
+@media(max-width:599px){.soc .steps-names{display:none}}
+.soc .prog{height:8px;background:var(--paper2);border:1.5px solid var(--ink);margin-bottom:20px}
+.soc .prog i{display:block;height:100%;width:33%;background:var(--acid);transition:width .35s}
+.soc fieldset{border:0;padding:0;margin:0;min-width:0}
+.soc .ph{font:900 clamp(30px,4vw,44px)/.9 var(--cond);font-stretch:62%;text-transform:uppercase;margin-bottom:18px;padding:0}
+.soc .q{margin-bottom:20px}
+.soc .ql{display:block;font:800 14px/1.3 var(--cond);text-transform:uppercase;letter-spacing:.03em;margin-bottom:9px}
+.soc .ql small{display:block;font:400 13.5px/1.3 var(--cond);text-transform:none;letter-spacing:0;color:var(--mute);margin-top:2px}
+.soc .chips{display:flex;flex-wrap:wrap;gap:8px}
+.soc .chips button,.soc .seg button{font:600 15px/1.1 var(--cond);background:#fff;color:var(--ink);border:1.5px solid var(--ink);border-radius:999px;padding:11px 14px;cursor:pointer;transition:transform .12s,background .12s;min-height:44px}
+.soc .chips button:hover,.soc .seg button:hover{transform:translateY(-2px)}
+.soc .chips button[aria-checked="true"],.soc .chips button[aria-pressed="true"]{background:var(--ink);color:var(--acid)}
+.soc .chips button[aria-checked="true"]::after,.soc .chips button[aria-pressed="true"]::after{content:" ✓"}
+.soc .seg{display:flex;flex-wrap:wrap;border:1.5px solid var(--ink);background:#fff;width:fit-content;max-width:100%}
+.soc .seg button{border:0;border-radius:0;border-right:1.5px solid var(--ink)}
+.soc .seg button:last-child{border-right:0}
+.soc .seg button[aria-checked="true"]{background:var(--acid);transform:none}
+@media(max-width:599px){.soc .seg{display:grid;grid-template-columns:1fr 1fr;width:100%}.soc .seg button{border-right:0;border-bottom:1.5px solid var(--ink)}.soc .seg button:nth-child(odd){border-right:1.5px solid var(--ink)}}
+.soc .stepper{display:inline-flex;align-items:center;border:1.5px solid var(--ink);background:#fff}
+.soc .stepper button{width:48px;height:48px;font:800 22px/1 var(--cond);background:#fff;border:0;cursor:pointer;color:var(--ink)}
+.soc .stepper button:hover{background:var(--acid)}
+.soc .stepper output{min-width:64px;text-align:center;font:900 28px/1 var(--cond);font-stretch:62%;border-left:1.5px solid var(--ink);border-right:1.5px solid var(--ink);padding:10px 0}
+.soc .txt{width:100%;font:500 16px/1.3 var(--cond);padding:12px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);border-radius:0}
+.soc #otro{margin-top:10px}
+.soc .txt:focus{outline:3px solid var(--acid);outline-offset:1px}
+.soc .phone{display:flex}.soc .phone span{border:1.5px solid var(--ink);border-right:0;background:var(--paper2);padding:12px 10px;font:600 15px/1.3 var(--cond);white-space:nowrap}
+.soc .grid2{display:grid;gap:0 12px}@media(min-width:600px){.soc .grid2{grid-template-columns:1fr 1fr}}
+.soc .switch{display:flex;gap:12px;align-items:flex-start;background:var(--acid);border:1.5px solid var(--ink);padding:12px 14px;cursor:pointer;font:450 15px/1.4 var(--cond);position:relative}
+.soc .switch input{position:absolute;opacity:0;width:1px;height:1px}
+.soc .switch i{flex:0 0 44px;height:24px;border:1.5px solid var(--ink);background:#fff;border-radius:99px;position:relative;margin-top:1px}
+.soc .switch i::after{content:"";position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:var(--ink);transition:left .2s}
+.soc .switch input:checked+i{background:var(--ink)}
+.soc .switch input:checked+i::after{left:22px;background:var(--acid)}
+.soc .switch input:focus-visible+i{outline:3px solid var(--ink);outline-offset:2px}
+.soc .consent{margin-top:12px}
+.soc .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.soc .nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+.soc .nav .next{margin-left:auto}
+.soc .nav .next:disabled{opacity:.35;cursor:not-allowed}
+.soc .nav .back{font:800 15px/1 var(--cond);text-transform:uppercase;letter-spacing:.05em;padding:14px 16px;border:1.5px solid var(--ink);background:transparent;cursor:pointer;color:var(--ink)}
+.soc .stampok{display:inline-block;border:4px solid #C2410C;color:#C2410C;font:900 22px/1 var(--cond);font-stretch:62%;text-transform:uppercase;padding:8px 12px;transform:rotate(-5deg);margin-bottom:18px}
+.soc .donep{font:450 18px/1.45 var(--cond);max-width:520px;margin-bottom:16px}
+.soc .cta-wa{background:#25D366;color:var(--ink);text-decoration:none;display:inline-block;margin-bottom:14px}
+.soc .err{margin-top:14px;font:600 15px/1.4 var(--cond);color:#C2410C}
+.soc .appticket{position:sticky;top:20px}
+.soc .tk{background:#FFFDF6;font:400 13px/1.55 var(--mono);padding:20px 20px 30px;box-shadow:0 12px 30px rgba(0,0,0,.15);border:1px solid #E5E1D3;
+  -webkit-mask:radial-gradient(circle 6px at 50% 100%,transparent 98%,#000) 0 0/16px 100% repeat-x;mask:radial-gradient(circle 6px at 50% 100%,transparent 98%,#000) 0 0/16px 100% repeat-x}
+.soc .tk .tt{text-align:center;font-weight:700;font-size:15px}.soc .tk .c{text-align:center}
+.soc .tk hr{border:0;border-top:1.5px dashed #999;margin:10px 0}
+.soc .tk .r{display:flex;justify-content:space-between;gap:10px}.soc .tk .r span:last-child{text-align:right;text-transform:uppercase}
+.soc .tk .r.b{font-weight:700;font-size:14.5px}
+.soc .tk .motto{margin-top:8px}
+.soc .flash{animation:socflash .6s}
+@keyframes socflash{from{background:var(--acid)}to{background:transparent}}
+.soc .how{list-style:none;padding:0;margin:0;display:grid;gap:0}
+@media(min-width:800px){.soc .how{grid-template-columns:repeat(3,1fr);column-gap:28px}}
+.soc .how li{border-top:1.5px solid var(--ink);padding:16px 0 24px;display:grid;gap:10px;align-content:start}
+.soc .how li.hi .num-lg{background:var(--ink);color:var(--acid)}
+.soc .how .label{font-size:clamp(22px,2.2vw,28px)}
+.soc .how p,.soc .puts p{font:450 17px/1.45 var(--cond);color:var(--ink2)}
+.soc .num-lg{font:900 46px/1 var(--cond);font-stretch:62%;color:var(--ink);background:var(--acid);justify-self:start;padding:4px 8px 0}
+.soc .puts{display:grid;gap:0}
+@media(min-width:800px){.soc .puts{grid-template-columns:repeat(2,1fr);column-gap:40px}}
+.soc .puts article{border-top:1.5px solid var(--ink);padding:16px 0 24px;display:grid;gap:10px}
+.soc .puts .cond{font-size:clamp(30px,3.6vw,46px);line-height:.92}
+.soc .bases{display:grid;margin:0;max-width:980px}
+.soc .bases div{display:grid;gap:6px;border-top:1.5px solid var(--ink);padding:14px 0}
+@media(min-width:700px){.soc .bases div{grid-template-columns:240px 1fr;gap:24px}}
+.soc .bases dt{font-size:20px}
+.soc .bases dd{margin:0;font:450 17px/1.45 var(--cond);color:var(--ink2)}
+.soc .basesfine{margin-top:14px;max-width:760px}
+.soc .pf{background:var(--ink);color:#ECEAE3;padding:28px 24px;display:grid;gap:20px}
+@media(min-width:900px){.soc .pf{grid-template-columns:1fr 1fr;padding:44px 48px;align-items:end}}
+.soc .pf-tag{color:#A9A79E}
+.soc .pf-h{font-size:clamp(48px,7vw,96px);color:var(--acid);line-height:.9}
+.soc .pf-rows{font-size:14px;display:grid;gap:6px}
+.soc .pf-rows div{display:flex;justify-content:space-between;border-bottom:1px dashed #555;padding-bottom:6px}
+.soc .pf-rows b{color:var(--acid)}
+.soc .pf-foot{font-size:clamp(28px,3.6vw,44px);grid-column:1/-1}
+.soc .faq{display:grid;max-width:900px}
+.soc .faq details{border-top:1.5px solid var(--ink)}
+.soc .faq details:last-child{border-bottom:1.5px solid var(--ink)}
+.soc .faq summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;padding:12px 0}
+.soc .faq summary::-webkit-details-marker{display:none}
+.soc .faq summary:after{content:"+";font:900 28px/1 var(--cond);font-stretch:62%}
+.soc .faq details[open] summary:after{content:"–"}
+.soc .faq summary .label{font-size:clamp(20px,2.2vw,26px)}
+.soc .faq details p{font:450 17px/1.5 var(--cond);color:var(--ink2);max-width:720px;padding:0 0 18px}
+.soc .closer-h{font-family:var(--cond);font-stretch:62%;font-weight:900;text-transform:uppercase;line-height:.9;font-size:clamp(40px,6.4vw,88px)}
+@media(max-width:599px){.soc .cta{font-size:22px}}
+</style>
