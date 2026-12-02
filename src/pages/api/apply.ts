@@ -17,6 +17,7 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { SOCIOS } from '../../data/socios';
+import { createTenant, tallyLines, type Tally } from '../../lib/tally';
 
 export const prerender = false;
 const ONE_YEAR = 60 * 60 * 24 * 365;
@@ -91,44 +92,6 @@ function describe(a: App) {
     [W.formTime, a.secs ? `${Math.floor(a.secs / 60)}m ${a.secs % 60}s` : '—'],
   ];
   return { W, giro, rows, wa, maps, where };
-}
-
-type Tally = { ok: boolean; tenant?: string; link?: string; google?: boolean; error?: string };
-const TALLY = 'https://tally.despachobonsai.com';
-const WELCOME = {
-  es: (name: string, biz: string, link: string) => `¡Hola ${name}! Este es tu tally${biz ? ` de ${biz}` : ''} 👇\n${link}\n\nAhí ves tus números. Los cuadros vacíos te dicen qué conectar. Cada noche a las 8 te mando tu resumen por aquí. Si no lo quieres, contesta BAJA.`,
-  en: (name: string, biz: string, link: string) => `Hi ${name}! Here's your tally${biz ? ` for ${biz}` : ''} 👇\n${link}\n\nYour numbers live there; empty tiles tell you what to connect. I'll text you a summary every night at 8. Reply STOP anytime.`,
-};
-
-async function createTenant(e: Env, a: App): Promise<Tally> {
-  if (!e.TALLY_TENANTS_KEY) return { ok: false, error: 'TALLY_TENANTS_KEY not set' };
-  const body = {
-    application: a.id, lang: a.lang, giro: a.giro, business: a.negocio, name: a.nombre, phone: a.phone, email: a.email,
-    city: a.city, country: a.country, website: a.website || a.instagram, wa_optin: a.wa_optin, email_optin: !!a.email,
-    answers: { channels: a.canales, pains: a.dolor, tools: a.tools, giro_q: a.giro_q, years: a.anos, locations: a.sucursales, revenue: a.ventas, money: a.money },
-  };
-  try {
-    const r = await fetch(`${e.TALLY_URL || TALLY}/api/tenants`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Tally-Key': e.TALLY_TENANTS_KEY }, body: JSON.stringify(body),
-      signal: AbortSignal.timeout(9000),
-    });
-    const j = await r.json().catch(() => ({})) as Tally;
-    return r.ok && j.link ? { ...j, ok: true } : { ok: false, error: `tally ${r.status} ${j.error ?? ''}`.trim() };
-  } catch (err) {
-    return { ok: false, error: String(err).slice(0, 120) };
-  }
-}
-
-function tallyLines(a: App, t: Tally): string[] {
-  if (!t.ok || !t.tenant) return [`🌱 tally: pendiente (${t.error ?? '?'}) · tally tenants link ${a.id}`];
-  const out = [`🌱 tally: ${TALLY}/t/${t.tenant}${t.google ? ' · Google ✓' : ' · Google ✗'}`];
-  const digits = a.phone.replace(/\D/g, '');
-  if (a.wa_optin && digits && t.link) {
-    const first = a.nombre.trim().split(' ')[0] || '';
-    const who = a.negocio.replace(/^@/, '').replace(/^https?:\/\//i, '').replace(/\/.*$/, '');
-    out.push(`✉️ Bienvenida (toca y envía): https://wa.me/${digits}?text=${encodeURIComponent(WELCOME[a.lang](first, who, t.link))}`);
-  }
-  return out;
 }
 
 function telegramText(a: App, t?: Tally) {
