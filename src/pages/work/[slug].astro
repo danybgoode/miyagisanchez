@@ -3,6 +3,7 @@
 // Each page answers "what is it" in its first sentence (for search and AI answers), then the bet, what shipped, the
 // proof and the lesson. One action at the end: book a call (these readers are US product teams).
 import Landing from '../../layouts/Landing.astro';
+import TallyCta from '../../components/TallyCta.astro';
 import { ORG } from '../../data/offer';
 import { CASES, type Case } from '../../data/work';
 
@@ -59,6 +60,7 @@ const blocks = [
       <div class="actions"><button type="button" class="cta book-link" data-src={`work-${c.slug}`}>Book a 20-min call <span aria-hidden="true">→</span></button> <a class="fine" href="/product-engineering">How we work →</a></div>
     </section>
   </main>
+  <div class="page-cta"><TallyCta src={`work-${c.slug}`} /></div>
 </Landing>
 
 <script is:inline>

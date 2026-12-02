@@ -20,13 +20,17 @@ interface Props {
   tag?: string;
   /** Site-relative OG image path (default: the studio card). /socios and /portfolio pass their own. */
   ogImage?: string;
+  /** The same page in the other language (/socios ↔ /portfolio): a small switch in the header. */
+  alt?: { href: string; label: string; hreflang: string };
 }
-const { title, description, path = '/', noindex = false, schema = [], lang = 'en', home, tag, ogImage: ogPath } = Astro.props;
+const { title, description, path = '/', noindex = false, schema = [], lang = 'en', home, tag, ogImage: ogPath, alt } = Astro.props;
 const T = lang === 'es'
   ? { locale: 'es_MX', tag: 'Automatización para negocios', where: 'Ciudad de México', when: 'Vamos a verte', alt: 'Despacho Bonsai: automatización para negocios en la Ciudad de México.',
-      blurb: 'Despacho Bonsai automatiza lo que le quita el día a los negocios de la Ciudad de México: WhatsApp, agenda, cobros y seguimiento. Con una persona detrás.' }
+      blurb: 'Despacho Bonsai automatiza lo que le quita el día a los negocios de la Ciudad de México: WhatsApp, agenda, cobros y seguimiento. Con una persona detrás.',
+      tally: 'Saca tu tally', tallyHref: '/socios#aplicar' }
   : { locale: 'en_US', tag: 'Full-stack product managers', where: 'Mexico City', when: 'On US Central time', alt: 'Despacho Bonsai: product management that ships. Full-stack product managers, embedded in your team.',
-      blurb: 'Despacho Bonsai embeds full-stack product managers in US startups and product teams: from user feedback to shipped, measured releases. From Mexico City, on US time.' };
+      blurb: 'Despacho Bonsai embeds full-stack product managers in US startups and product teams: from user feedback to shipped, measured releases. From Mexico City, on US time.',
+      tally: 'Get your tally', tallyHref: '/portfolio#aplicar' };
 if (tag) T.tag = tag;
 const canonical = ORG.url + (path === '/' ? '/' : path);
 const ogImage = `${ORG.url}${ogPath ?? '/assets/brand/og-studio-1200x630.png'}`;
@@ -81,7 +85,11 @@ const CAL = { link: 'despachobonsai/bonsaidiscovery', ns: 'bonsaidiscovery', url
   <div class="page">
     <header class="top">
       <a class="wm" href="/" aria-label="Despacho Bonsai home"><span class="sq">DB</span><span>Despacho Bonsai ▲<small>{T.tag}</small></span></a>
-      <div class="code top-code">{T.where}<br>{T.when}</div>
+      <div class="top-right">
+        {alt && <a class="code lang-sw" href={alt.href} hreflang={alt.hreflang} lang={alt.hreflang}>{alt.label}</a>}
+        <a class="tally-btn" href={T.tallyHref} data-tally-cta="header">{T.tally}</a>
+        <div class="code top-code">{T.where}<br>{T.when}</div>
+      </div>
     </header>
 
     <slot />
@@ -89,7 +97,7 @@ const CAL = { link: 'despachobonsai/bonsaidiscovery', ns: 'bonsaidiscovery', url
     <footer class="foot">
       <div class="wm"><span class="sq">DB</span><span>Despacho Bonsai ▲<small>{T.tag}</small></span></div>
       <p class="fine" style="max-width:360px">{T.blurb}</p>
-      <div class="code foot-links"><a href={`mailto:${ORG.email}`}>{ORG.email}</a><br>{SOCIAL.map(s => <><a href={s.url} rel="me noopener" target="_blank">{s.name}</a> · </>)}<br><a href="/work">Work</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/cookies">Cookies</a> · © 2026</div>
+      <div class="code foot-links"><a href={`mailto:${ORG.email}`}>{ORG.email}</a><br>{SOCIAL.map(s => <><a href={s.url} rel="me noopener" target="_blank">{s.name}</a> · </>)}<br><a href={T.tallyHref} data-tally-cta="footer">{T.tally}</a> · <a href="/work">Work</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/cookies">Cookies</a> · © 2026</div>
     </footer>
   </div>
 
@@ -99,6 +107,11 @@ const CAL = { link: 'despachobonsai/bonsaidiscovery', ns: 'bonsaidiscovery', url
     var variant = params.get('v') || 'default';
     // Contacts also go to Golden Frijoles (homepage A/B metric) through /api/e; the worker knows the visitor from its cookie.
     var GF = { book_click: 'contact_started', whatsapp_click: 'contact_started', email_click: 'contact_started', booking_completed: 'booking_completed' };
+    document.addEventListener('click', function (ev) {
+      var a = ev.target.closest && ev.target.closest('[data-tally-cta]'); if (!a) return;
+      try { (window.dataLayer = window.dataLayer || []).push({ event: 'tally_cta_click', source: a.getAttribute('data-tally-cta'), variant: variant }); } catch (e) {}
+      try { if (window.tally) window.tally('tally_cta_click', { source: a.getAttribute('data-tally-cta') }); } catch (e) {}
+    });
     window.dbTrack = function (event, props) {
       try { (window.dataLayer = window.dataLayer || []).push(Object.assign({ event: event, variant: variant }, HOME ? { home_version: HOME } : {}, props || {})); } catch (e) {}
       try {
@@ -167,6 +180,10 @@ a{color:inherit}
 header.top{display:flex;justify-content:space-between;align-items:center;padding:20px 0 16px;border-bottom:2px solid var(--ink)}
 header.top .wm{text-decoration:none;color:var(--ink)}
 .top-code{text-align:right}
+.top-right{display:flex;align-items:center;gap:18px}
+.tally-btn{font:900 15px/1 var(--cond);font-stretch:62%;text-transform:uppercase;letter-spacing:.03em;background:var(--acid);color:var(--ink);border:1.5px solid var(--ink);padding:10px 12px 8px;text-decoration:none;white-space:nowrap}
+.tally-btn:hover{background:var(--ink);color:var(--acid)}
+.lang-sw{text-decoration:none;border-bottom:1.5px solid var(--ink);padding-bottom:2px}
 .fine{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;color:var(--mute);line-height:1.5}
 .cta{font-family:var(--cond);font-stretch:62%;font-weight:900;text-transform:uppercase;font-size:28px;line-height:1;letter-spacing:.01em;background:var(--ink);color:var(--acid);border:0;padding:14px 22px 12px;cursor:pointer;display:inline-flex;gap:14px;align-items:center;text-decoration:none}
 .cta:hover{background:#000;transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--acid)}

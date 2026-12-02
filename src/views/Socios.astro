@@ -26,10 +26,14 @@ const client = {
   lang, path: S.path, variants: S.variants, wa: ORG.whatsapp,
   codes: PHONE_CODES, found: { site: F.foundSite, ig: F.foundIg }, f: { stepOf: F.stepOf, send: F.send, sending: F.sending, next: F.next, doneH: F.doneH, waIntro: F.waIntro, phoneRequired: F.phoneRequired, emailRequired: F.emailRequired },
   t: { free: T.free, no: T.no },
+  bank: F.bank, groupOf: F.groupOf, toolsL: Object.fromEntries(F.tools.map(o => [o.k, o.label])),
+  tally: { stamp: F.tallyStamp, h: F.tallyH, p: F.tallyP, open: F.tallyOpen, wa: F.tallyWa, waText: F.tallyWaText, mail: F.tallyMail, mailed: F.tallyMailed, later: F.tallyLater },
+  tk: lang === 'es' ? { meta: 'Meta del mes', tiles: 'Tu tally', cuadros: 'cuadros' } : { meta: 'Monthly target', tiles: 'Your tally', cuadros: 'tiles' },
   share: { text: S.share.text, url: S.share.url },
 };
 ---
-<Landing lang={lang} path={S.path} title={S.title} description={S.description} schema={schema} tag={S.program} ogImage={S.og}>
+<Landing lang={lang} path={S.path} title={S.title} description={S.description} schema={schema} tag={S.program} ogImage={S.og}
+  alt={lang === 'es' ? { href: '/portfolio', label: 'EN · US', hreflang: 'en' } : { href: '/socios', label: 'ES · MX', hreflang: 'es' }}>
 <main class="soc">
 <section class="hero" aria-labelledby="hl">
   <div class="ruler hero-ruler" aria-hidden="true"></div>
@@ -78,18 +82,38 @@ const client = {
           </div>
         </div>
         <div class="q"><span class="ql" id="q-can">{F.canales}<small>{F.canalesHint}</small></span>
-          <div class="chips" data-name="canales" data-mode="many" role="group" aria-labelledby="q-can">
+          <div class="chips" id="chCan" data-name="canales" data-mode="many" role="group" aria-labelledby="q-can">
             {F.canalesOpts.map(o => <button type="button" aria-pressed="false" data-k={o.k} data-l={o.label}>{o.label}</button>)}
           </div>
         </div>
         <div class="q"><span class="ql" id="q-dolor">{F.dolor}<small>{F.dolorHint}</small></span>
-          <div class="chips" data-name="dolor" data-mode="many" data-max="3" role="group" aria-labelledby="q-dolor">
+          <div class="chips" id="chDolor" data-name="dolor" data-mode="many" data-max="3" role="group" aria-labelledby="q-dolor">
             {F.dolorOpts.map(o => <button type="button" aria-pressed="false" data-k={o.k} data-l={o.label}>{o.label}</button>)}
+          </div>
+        </div>
+        <div class="q" id="qGiro" hidden><label class="ql" for="fGiroQ" id="lGiroQ"></label><input class="txt short" id="fGiroQ" inputmode="numeric" maxlength="20" autocomplete="off"></div>
+      </fieldset>
+
+      <fieldset class="pane" data-step="3" hidden>
+        <legend class="ph">{F.sT}</legend>
+        <div class="q"><span class="ql" id="q-tools">{F.sT}<small>{F.toolsHint}</small></span>
+          <div class="chips" data-name="tools" data-mode="many" role="group" aria-labelledby="q-tools">
+            {F.tools.map(o => <button type="button" aria-pressed="false" data-k={o.k} data-l={o.label}>{o.label}</button>)}
+          </div>
+        </div>
+        <div class="q money"><span class="ql">{F.money}<small>{F.moneyHint}</small></span>
+          <span class="ql sub" id="q-sueldo">{F.sueldo}</span>
+          <div class="seg" data-name="sueldo" data-mode="one" role="radiogroup" aria-labelledby="q-sueldo">
+            {F.sueldoOpts.map(o => <button type="button" role="radio" aria-checked="false" data-k={o.k} data-l={o.label}>{o.label}</button>)}
+          </div>
+          <div class="grid2">
+            <div><label class="ql sub" for="fMeta">{F.meta}</label><input class="txt" id="fMeta" inputmode="numeric" placeholder={F.moneyPh} maxlength="14" autocomplete="off"></div>
+            <div><label class="ql sub" for="fFijos">{F.fijos}<small>{F.fijosHint}</small></label><input class="txt" id="fFijos" inputmode="numeric" placeholder={F.moneyPh} maxlength="14" autocomplete="off"></div>
           </div>
         </div>
       </fieldset>
 
-      <fieldset class="pane" data-step="3" hidden>
+      <fieldset class="pane" data-step="4" hidden>
         <legend class="ph">{F.s3}</legend>
         <div class="q"><label class="ql" for="fNombre">{F.nombre}</label><input class="txt" id="fNombre" autocomplete="name" autocapitalize="words" placeholder={F.nombrePh} maxlength="80"></div>
         <div class="q"><label class="ql" for="fNeg">{F.negocio}<small>{F.negocioHint}</small></label><input class="txt" id="fNeg" autocomplete="organization" autocapitalize="words" placeholder={F.negocioPh} maxlength="160"><p class="found" id="negFound" hidden><b id="negKind"></b><span id="negVal"></span></p></div>
@@ -105,14 +129,28 @@ const client = {
           </>
         )}
         <label class="switch"><input type="checkbox" id="f30" checked><i aria-hidden="true"></i><span><b>{F.treinta}</b> {F.treintaHint}</span></label>
+        <label class="switch wa-sw"><input type="checkbox" id="fWa" checked={lang === 'es'}><i aria-hidden="true"></i><span><b>{F.waOptin}</b> {F.waOptinHint}</span></label>
         <p class="fine consent">{F.consent} <a href="/privacy">{F.privacy}</a>{F.consentTail}</p>
       </fieldset>
 
-      <div class="pane done" data-step="4" hidden>
+      <div class="pane done" data-step="5" hidden>
+        <div class="tallyok" id="tallyOk" hidden>
+          <div class="stampok">{F.tallyStamp}</div>
+          <h3 class="ph" id="tallyH"></h3>
+          <p class="donep">{F.tallyP}</p>
+          <a class="cta tally-open" id="tallyOpen" href="#" target="_blank" rel="noopener" data-src="tally">{F.tallyOpen}</a>
+          <div class="tally-send">
+            <a class="share" id="tallyWa" href="#" target="_blank" rel="noopener">{F.tallyWa}</a>
+            <button type="button" class="share" id="tallyMail" hidden>{F.tallyMail}</button>
+          </div>
+          <p class="donep" id="tallyMsg" hidden></p>
+        </div>
+        <div id="plainOk">
         <div class="stampok">{F.doneStamp}</div>
         <h3 class="ph" id="doneH">{F.doneH.replace('{name}', '')}</h3>
         <p class="donep" id="doneP">{F.doneP}</p>
         <a class="cta cta-wa" id="waLink" href={`https://wa.me/${ORG.whatsapp}`} target="_blank" rel="noopener" data-src="application">{F.doneWa}</a>
+        </div>
         <p class="donep share-p">{S.share.done}</p>
         <a class="share" href={lang === 'es' ? `https://wa.me/?text=${encodeURIComponent(S.share.text + ' ' + S.share.url)}` : `mailto:?subject=${encodeURIComponent('The Bonsai Portfolio')}&body=${encodeURIComponent(S.share.text + ' ' + S.share.url)}`} target="_blank" rel="noopener" data-share="done"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l6 6-6 6"/><path d="M21 11H10a7 7 0 0 0-7 7v1"/></svg>{S.share.label}</a>
         <p class="fine">{S.closes}</p>
@@ -136,6 +174,11 @@ const client = {
         <div class="r"><span>{T.ventas}</span><span id="tkVentas">—</span></div>
         <div class="r"><span>{T.canales}</span><span id="tkCan">—</span></div>
         <div class="r"><span>{T.dolor}</span><span id="tkDolor">—</span></div>
+        <div class="r"><span>{F.sT.replace('¿', '').replace('?', '')}</span><span id="tkTools">—</span></div>
+        <div class="r"><span>{lang === 'es' ? 'Meta del mes' : 'Monthly target'}</span><span id="tkMeta">—</span></div>
+        <hr>
+        <div class="r tiles"><span>{lang === 'es' ? 'Tu tally' : 'Your tally'}</span><span id="tkTiles">—</span></div>
+        <ul class="tkt" id="tkTileList" aria-live="polite"></ul>
         <hr>
         <div class="r"><span>{T.tech}</span><span>{S.cap}</span></div>
         <div class="r"><span>{T.treinta}</span><span id="tk30">{T.free}</span></div>
@@ -217,33 +260,67 @@ const client = {
   var dl = function (e, p) { try { (window.dataLayer = window.dataLayer || []).push(Object.assign({ event: e, variant: vid || 'default', program: C.path }, p || {})); } catch (x) {} };
 
   var T0 = Date.now();
-  var f = $('appform'), st = { giro: '', giroLabel: '', anos: '', anosLabel: '', ventas: '', ventasLabel: '', canales: [], dolor: [], suc: 1 }, step = 1, seen = {};
+  var f = $('appform'), st = { giro: '', giroLabel: '', anos: '', anosLabel: '', ventas: '', ventasLabel: '', canales: [], dolor: [], tools: [], sueldo: '', group: null, suc: 1 }, step = 1, seen = {};
   var flash = function (el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); };
   var set = function (id, val) { var el = $(id); el.textContent = val || '—'; flash(el); };
   var label = function (b) { return b.dataset.l || b.textContent.trim(); };
-  f.querySelectorAll('.chips,.seg').forEach(function (g) {
-    var name = g.dataset.name, many = g.dataset.mode === 'many', max = +g.dataset.max || 99;
-    g.querySelectorAll('button').forEach(function (b) {
-      b.addEventListener('click', function () {
-        if (many) {
-          var on = b.getAttribute('aria-pressed') === 'true';
-          if (!on && g.querySelectorAll('[aria-pressed="true"]').length >= max) return;
-          b.setAttribute('aria-pressed', on ? 'false' : 'true');
-          var sel = Array.prototype.slice.call(g.querySelectorAll('[aria-pressed="true"]'));
-          st[name] = sel.map(function (x) { return x.dataset.k; });
-          set(name === 'canales' ? 'tkCan' : 'tkDolor', sel.map(label).join(', '));
-        } else {
-          g.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-checked', 'false'); });
-          b.setAttribute('aria-checked', 'true');
-          st[name] = b.dataset.k; st[name + 'Label'] = label(b);
-          if (name === 'giro') { $('otro').hidden = b.dataset.k !== 'otro' && b.dataset.k !== 'other'; set('tkGiro', st.giroLabel); }
-          if (name === 'anos') set('tkAnos', st.anosLabel);
-          if (name === 'ventas') set('tkVentas', st.ventasLabel);
-        }
-        check();
-      });
-    });
+  // Chips and segments, delegated: step 2 is rebuilt when the giro changes (a restaurant never sees "citas").
+  f.addEventListener('click', function (ev) {
+    var b = ev.target.closest('.chips button,.seg button'); if (!b || !f.contains(b)) return;
+    var g = b.parentElement, name = g.dataset.name, many = g.dataset.mode === 'many', max = +g.dataset.max || 99;
+    if (many) {
+      var on = b.getAttribute('aria-pressed') === 'true';
+      if (!on && g.querySelectorAll('[aria-pressed="true"]').length >= max) return;
+      b.setAttribute('aria-pressed', on ? 'false' : 'true');
+      var sel = Array.prototype.slice.call(g.querySelectorAll('[aria-pressed="true"]'));
+      st[name] = sel.map(function (x) { return x.dataset.k; });
+      if (name === 'canales') set('tkCan', sel.map(label).join(', '));
+      if (name === 'dolor') set('tkDolor', sel.map(label).join(', '));
+      if (name === 'tools') set('tkTools', sel.map(label).join(', '));
+    } else {
+      g.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-checked', 'false'); });
+      b.setAttribute('aria-checked', 'true');
+      st[name] = b.dataset.k; st[name + 'Label'] = label(b);
+      if (name === 'giro') { $('otro').hidden = b.dataset.k !== 'otro' && b.dataset.k !== 'other'; set('tkGiro', st.giroLabel); bank(); }
+      if (name === 'anos') set('tkAnos', st.anosLabel);
+      if (name === 'ventas') set('tkVentas', st.ventasLabel);
+    }
+    preview(); check();
   });
+  var DEF = { canales: chipsOf('chCan'), dolor: chipsOf('chDolor') };
+  function chipsOf(id) { return Array.prototype.map.call($(id).querySelectorAll('button'), function (b) { return { k: b.dataset.k, label: b.dataset.l }; }); }
+  function fill(id, opts) {
+    var g = $(id); g.textContent = '';
+    opts.forEach(function (o) { var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.dataset.k = o.k; b.dataset.l = o.label; b.textContent = o.label; g.appendChild(b); });
+  }
+  function bank() {
+    var grp = C.groupOf[st.giro] || '', B = C.bank[grp];
+    if (grp === st.group) return;
+    st.group = grp; st.canales = []; st.dolor = [];
+    fill('chCan', B ? B.canales : DEF.canales); fill('chDolor', B ? B.dolor : DEF.dolor);
+    set('tkCan', ''); set('tkDolor', '');
+    $('qGiro').hidden = !(B && B.q); if (B && B.q) { $('lGiroQ').textContent = B.q; $('fGiroQ').value = ''; }
+  }
+  // Money: plain digits, shown with thousands separators.
+  var amount = function (id) { return +($(id).value.replace(/\D/g, '') || 0); };
+  ['fMeta', 'fFijos'].forEach(function (id) {
+    $(id).addEventListener('input', function () { var n = amount(id); $(id).value = n ? '$' + n.toLocaleString(C.lang === 'es' ? 'es-MX' : 'en-US') : ''; preview(); });
+  });
+  var CM = { food: .5, tortilleria: .3, bakery: .3, citas: .6, appointments: .6, instalador: .35, installer: .35, distribuidor: .15, distributor: .15 };
+  function preview() {   // the tally builds itself on the ticket as they answer (labels only: the real one is built by tally)
+    var tiles = [], es = C.lang === 'es';
+    tiles.push(es ? 'Calificación de Google' : 'Google rating');
+    tiles.push(es ? 'Ventas de hoy' : 'Sales today');
+    var need = (amount('fMeta') + amount('fFijos')) / (CM[st.group] || .4);
+    if (need > 0) { tiles.push((es ? 'Meta del mes: ' : 'Target: ') + '$' + Math.round(need).toLocaleString(es ? 'es-MX' : 'en-US')); set('tkMeta', '$' + Math.round(need).toLocaleString(es ? 'es-MX' : 'en-US')); }
+    st.dolor.forEach(function (k) { var b = $('chDolor').querySelector('[data-k="' + k + '"]'); if (b) tiles.push(b.dataset.l); });
+    if (st.canales.length) tiles.push(es ? 'Por dónde te piden' : 'Where orders come from');
+    if (st.tools.length) tiles.push((es ? 'Siguiente: conectar ' : 'Next: connect ') + (C.toolsL[st.tools[0]] || ''));
+    $('tkTiles').textContent = tiles.length + ' ' + C.tk.cuadros;
+    var ul = $('tkTileList'); ul.textContent = '';
+    tiles.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+    flash($('tkTiles'));
+  }
   $('otro').addEventListener('input', function (e) { set('tkGiro', e.target.value || st.giroLabel); });
   var suc = function (d) { st.suc = Math.max(1, Math.min(50, st.suc + d)); $('sucVal').textContent = st.suc; set('tkSuc', st.suc); };
   $('sMinus').onclick = function () { suc(-1); }; $('sPlus').onclick = function () { suc(1); };
@@ -285,7 +362,8 @@ const client = {
   function ok() {
     if (step === 1) return st.giro && st.anos;
     if (step === 2) return st.ventas && st.canales.length;
-    if (step === 3) {
+    if (step === 3) return true;                 // tools and money are optional
+    if (step === 4) {
       if (!$('fNombre').value.trim()) return false;
       if (C.f.phoneRequired && !phoneOk()) return false;
       if (national().length && !phoneOk()) return false;
@@ -298,11 +376,11 @@ const client = {
   function check() { $('bNext').disabled = !ok(); }
   function show() {
     f.querySelectorAll('.pane').forEach(function (p) { p.hidden = +p.dataset.step !== step; });
-    $('progBar').style.width = Math.min(100, step * 33.4) + '%';
-    $('stepLabel').textContent = step < 4 ? C.f.stepOf.replace('{n}', step) : '✓';
-    $('bBack').hidden = step === 1 || step === 4; $('navBtns').hidden = step === 4;
-    $('bNext').textContent = step === 3 ? C.f.send : C.f.next;
-    if (step < 4 && !seen[step]) { seen[step] = 1; tally('application_step', { step: step }); dl('application_step', { step: step }); }
+    $('progBar').style.width = Math.min(100, step * 25) + '%';
+    $('stepLabel').textContent = step < 5 ? C.f.stepOf.replace('{n}', step) : '✓';
+    $('bBack').hidden = step === 1 || step === 5; $('navBtns').hidden = step === 5;
+    $('bNext').textContent = step === 4 ? C.f.send : C.f.next;
+    if (step < 5 && !seen[step]) { seen[step] = 1; tally('application_step', { step: step }); dl('application_step', { step: step }); }
     check();
   }
   function waText() {
@@ -311,10 +389,11 @@ const client = {
   }
   $('bNext').onclick = function () {
     if (!ok()) return;
-    if (step < 3) { step++; show(); f.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
+    if (step < 4) { step++; show(); f.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
     var btn = $('bNext'); btn.disabled = true; btn.textContent = C.f.sending;
     var body = { lang: C.lang, variant: vid, hp: $('hp').value, giro: st.giro, otro: $('otro').value, anos: st.anos, sucursales: st.suc, ventas: st.ventas,
-      canales: st.canales, dolor: st.dolor, nombre: $('fNombre').value, negocio: $('fNeg').value, phone: e164(), phone_code: $('fCode').value, email: $('fMail').value.trim(),
+      canales: st.canales, dolor: st.dolor, tools: st.tools, giro_q: $('fGiroQ').value.trim().slice(0, 20),
+      money: { sueldo: st.sueldo, meta: amount('fMeta'), fijos: amount('fFijos') }, wa_optin: $('fWa').checked, nombre: $('fNombre').value, negocio: $('fNeg').value, phone: e164(), phone_code: $('fCode').value, email: $('fMail').value.trim(),
       meta: { tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || ''), lang: navigator.language || '', sw: screen.width, ref: document.referrer.slice(0, 200), landing: (location.pathname + location.search).slice(0, 300), secs: Math.round((Date.now() - T0) / 1000) }, treinta: $('f30').checked, utm: utm };
     var wa = 'https://wa.me/' + C.wa + '?text=' + encodeURIComponent(waText());
     fetch('/api/apply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
@@ -323,7 +402,23 @@ const client = {
         var first = $('fNombre').value.trim().split(' ')[0];
         $('doneH').textContent = C.f.doneH.replace('{name}', first);
         $('waLink').href = wa; $('tkNo').textContent = (j.id || '0001').slice(0, 6).toUpperCase();
-        $('err').hidden = true; step = 4; show();
+        $('err').hidden = true; step = 5; show();
+        if (j.link) {                                    // the success screen is the tally
+          $('plainOk').hidden = true; $('tallyOk').hidden = false;
+          $('tallyH').textContent = C.tally.h.replace('{name}', first || '');
+          $('tallyOpen').href = j.link;
+          $('tallyWa').href = 'https://wa.me/' + C.wa + '?text=' + encodeURIComponent(C.tally.waText.replace('{id}', j.id));
+          $('tallyMail').hidden = !$('fMail').value.trim();
+          $('tallyMail').onclick = function () {
+            var b = $('tallyMail'); b.disabled = true;
+            fetch('/api/tally-link', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ application: j.id }) })
+              .then(function (r) { return r.json(); }).then(function (x) { if (!x.ok) throw 0; $('tallyMsg').textContent = C.tally.mailed; $('tallyMsg').hidden = false; b.hidden = true; })
+              .catch(function () { b.disabled = false; });
+          };
+          tally('tally_ready', { tenant: j.tenant || '' });
+        } else if (j.tally === 'pending') {
+          $('doneP').textContent = C.tally.later;
+        }
         var p = { giro: st.giro, anos: st.anos, ventas: st.ventas, sucursales: st.suc, treinta: $('f30').checked };
         tally('application_submitted', p); dl('application_submitted', p);
         try { if (window.fbq) window.fbq('track', 'Lead', { content_name: C.path }); } catch (x) {}
@@ -331,6 +426,8 @@ const client = {
       .catch(function () { $('errWa').href = wa; $('err').hidden = false; btn.disabled = false; btn.textContent = C.f.send; });
   };
   $('bBack').onclick = function () { step--; show(); };
+  $('tallyOpen').addEventListener('click', function () { tally('tally_opened', { from: 'success' }); });
+  $('tallyWa').addEventListener('click', function () { tally('tally_whatsapp_requested', {}); if (window.dbTrack) window.dbTrack('whatsapp_click', { source: 'tally', page: C.path.slice(1) }); });
   $('waLink').addEventListener('click', function () { if (window.dbTrack) window.dbTrack('whatsapp_click', { source: 'application', page: C.path.slice(1) }); });
   document.querySelectorAll('a[href="#aplicar"]').forEach(function (a) { a.addEventListener('click', function () { dl('apply_click', { source: a.dataset.src }); }); });
   show();
@@ -397,6 +494,17 @@ const client = {
 .soc .switch input:checked+i::after{left:22px;background:var(--acid)}
 .soc .switch input:focus-visible+i{outline:3px solid var(--ink);outline-offset:2px}
 .soc .consent{margin-top:12px}
+.soc .wa-sw{margin-top:10px;background:#DCF8C6}
+.soc .txt.short{max-width:200px}
+.soc .ql.sub{font-size:13px;margin:14px 0 8px}
+.soc .money .grid2{margin-top:4px}
+.soc .tally-open{display:inline-block;text-decoration:none;margin:6px 0 14px}
+.soc .tally-send{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.soc .tally-send button.share{background:transparent;cursor:pointer;color:var(--ink)}
+.soc .tk .tiles{font-weight:700}
+.soc .tkt{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:4px}
+.soc .tkt li{border:1px dashed #999;padding:4px 6px;font-size:12px}
+.soc .tkt li:first-child{border-style:solid}
 .soc .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .soc .nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
 .soc .nav button{white-space:nowrap}

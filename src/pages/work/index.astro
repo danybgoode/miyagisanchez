@@ -1,6 +1,7 @@
 ---
 // /work: the ship logs, one card each. Data: src/data/work.ts.
 import Landing from '../../layouts/Landing.astro';
+import TallyCta from '../../components/TallyCta.astro';
 import { ORG } from '../../data/offer';
 import { CASES } from '../../data/work';
 
@@ -26,6 +27,7 @@ const schema = [{
       </section>
     ))}
   </main>
+  <TallyCta src="work" />
 </Landing>
 
 <style is:global>

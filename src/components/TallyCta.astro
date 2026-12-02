@@ -1,0 +1,35 @@
+---
+// "Get your tally" from anywhere on the site (plan: tally/plans/get-your-tally.md, S2). The form lives on /socios (es, MX)
+// and /portfolio (en, US); both open at #aplicar. Used as a band on both homepage arms (A Studio, B Engineering) and at
+// the end of /work pages. Same copy in both arms so the homepage A/B stays a fair comparison.
+interface Props { lang?: 'es' | 'en'; src: string }
+const { lang = 'en', src } = Astro.props;
+const C = lang === 'es'
+  ? { eyebrow: 'Gratis · en 5 minutos', h: 'Saca tu tally.', p: 'Cuéntanos de tu negocio y tu tablero se arma solo: ventas, reseñas, tu meta del mes. Te lo quedas aunque no seamos socios.', cta: 'Saca tu tally →', href: '/socios#aplicar', other: 'In the US?', otherHref: '/portfolio#aplicar', otherCta: 'Get your tally →' }
+  : { eyebrow: 'Free · 5 minutes', h: 'Get your tally.', p: 'Tell us about your business and your dashboard builds itself: sales, reviews, what you need to sell this month. Yours to keep, partners or not.', cta: 'Get your tally →', href: '/portfolio#aplicar', other: '¿En México?', otherHref: '/socios#aplicar', otherCta: 'Saca tu tally →' };
+---
+<section class="band tally-cta" aria-labelledby={`tc-${src}`}>
+  <div class="tc-in">
+    <div>
+      <div class="code tc-eyebrow">{C.eyebrow}</div>
+      <h2 class="cond grit tc-h" id={`tc-${src}`}>{C.h}</h2>
+      <p class="tc-p">{C.p}</p>
+    </div>
+    <div class="tc-act">
+      <a class="cta" href={C.href} data-tally-cta={src}>{C.cta}</a>
+      <a class="code tc-other" href={C.otherHref} data-tally-cta={`${src}-other`}>{C.other} {C.otherCta}</a>
+    </div>
+  </div>
+</section>
+<style>
+.tally-cta{background:var(--ink);color:#ECEAE3;margin:0 -16px;padding-left:16px;padding-right:16px}
+@media(min-width:900px){.tally-cta{margin:0 -40px;padding-left:40px;padding-right:40px}}
+.tc-in{display:grid;gap:22px;align-items:end}
+@media(min-width:900px){.tc-in{grid-template-columns:1.4fr 1fr}}
+.tc-eyebrow{color:var(--acid)}
+.tc-h{font-size:clamp(48px,7vw,96px);line-height:.88;color:var(--acid);margin:8px 0 12px}
+.tc-p{font:450 18px/1.45 var(--cond);max-width:560px;color:#C9C7BE}
+.tc-act{display:grid;gap:12px;justify-items:start}
+.tally-cta .cta{background:var(--acid);color:var(--ink)}
+.tc-other{color:#A9A79E;text-decoration:underline;text-underline-offset:3px}
+</style>
