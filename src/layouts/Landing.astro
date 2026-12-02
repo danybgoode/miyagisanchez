@@ -18,8 +18,10 @@ interface Props {
   home?: 'A' | 'B';
   /** Header tag line override (the product engineering pages say "Product engineering on demand"). */
   tag?: string;
+  /** Site-relative OG image path (default: the studio card). /socios and /portfolio pass their own. */
+  ogImage?: string;
 }
-const { title, description, path = '/', noindex = false, schema = [], lang = 'en', home, tag } = Astro.props;
+const { title, description, path = '/', noindex = false, schema = [], lang = 'en', home, tag, ogImage: ogPath } = Astro.props;
 const T = lang === 'es'
   ? { locale: 'es_MX', tag: 'Automatización para negocios', where: 'Ciudad de México', when: 'Vamos a verte', alt: 'Despacho Bonsai: automatización para negocios en la Ciudad de México.',
       blurb: 'Despacho Bonsai automatiza lo que le quita el día a los negocios de la Ciudad de México: WhatsApp, agenda, cobros y seguimiento. Con una persona detrás.' }
@@ -27,7 +29,7 @@ const T = lang === 'es'
       blurb: 'Despacho Bonsai embeds full-stack product managers in US startups and product teams: from user feedback to shipped, measured releases. From Mexico City, on US time.' };
 if (tag) T.tag = tag;
 const canonical = ORG.url + (path === '/' ? '/' : path);
-const ogImage = `${ORG.url}/assets/brand/og-studio-1200x630.png`;
+const ogImage = `${ORG.url}${ogPath ?? '/assets/brand/og-studio-1200x630.png'}`;
 const CAL = { link: 'despachobonsai/bonsaidiscovery', ns: 'bonsaidiscovery', url: ORG.booking };
 ---
 <!DOCTYPE html>

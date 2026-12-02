@@ -117,6 +117,13 @@ export const SOCIOS = {
     ],
     portfolio: { h: 'Portafolio', tag: 'Diciembre 2026', rows: [['Tortillerías', '0'], ['Taquerías', '0'], ['Clínicas', '0'], ['Estéticas', '0'], ['Tu negocio', '?']], foot: 'Ayúdanos a llenarlo.' },
     closer: 'Aplica en 5 minutos.', closerCta: 'Aplicar ahora →',
+    og: '/assets/brand/og-socios-1200x630.png',
+    share: {
+      label: 'Mándaselo a un negocio', done: '¿Conoces otro negocio así? Pásale la convocatoria:',
+      text: 'Mira esto: Socios Bonsai invierte hasta $200,000 en tecnología en 5 negocios locales de la CDMX. El dueño paga $0. Las bases:',
+      url: 'https://despachobonsai.com/socios?utm_source=whatsapp&utm_medium=share&utm_campaign=pasalo',
+    },
+    alt: { p: '¿Prefieres pagar un proyecto y quedarte con todo?', link: 'Automatización para negocios →', href: '/negocios' },
   },
   en: {
     path: '/portfolio',
@@ -211,5 +218,12 @@ export const SOCIOS = {
     ],
     portfolio: { h: 'Portfolio', tag: 'December 2026', rows: [['Home services', '0'], ['Restaurants', '0'], ['Clinics', '0'], ['Startups', '0'], ['Your business', '?']], foot: 'Help us fill it.' },
     closer: 'Apply in five minutes.', closerCta: 'Apply now →',
+    og: '/assets/brand/og-portfolio-1200x630.png',
+    share: {
+      label: 'Send this to an owner', done: 'Know another owner who should see this? Send it on:',
+      text: 'The Bonsai Portfolio puts up to $40,000 of engineering into owner-run businesses. The owner pays $0; they earn up to 5% only if the business grows:',
+      url: 'https://despachobonsai.com/portfolio?utm_source=share&utm_medium=share&utm_campaign=pasalo',
+    },
+    alt: null as null | { p: string; link: string; href: string },
   },
 } as const;

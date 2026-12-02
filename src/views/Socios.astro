@@ -26,9 +26,10 @@ const client = {
   lang, path: S.path, variants: S.variants, wa: ORG.whatsapp,
   codes: PHONE_CODES, found: { site: F.foundSite, ig: F.foundIg }, f: { stepOf: F.stepOf, send: F.send, sending: F.sending, next: F.next, doneH: F.doneH, waIntro: F.waIntro, phoneRequired: F.phoneRequired, emailRequired: F.emailRequired },
   t: { free: T.free, no: T.no },
+  share: { text: S.share.text, url: S.share.url },
 };
 ---
-<Landing lang={lang} path={S.path} title={S.title} description={S.description} schema={schema} tag={S.program}>
+<Landing lang={lang} path={S.path} title={S.title} description={S.description} schema={schema} tag={S.program} ogImage={S.og}>
 <main class="soc">
 <section class="hero" aria-labelledby="hl">
   <div class="ruler hero-ruler" aria-hidden="true"></div>
@@ -38,6 +39,7 @@ const client = {
   <div class="actions">
     <a class="cta" href="#aplicar" data-src="hero">{S.closerCta}</a>
     <a class="code under" href="#bases">{S.bases.h} ↓</a>
+    <a class="share" href={lang === 'es' ? `https://wa.me/?text=${encodeURIComponent(S.share.text + ' ' + S.share.url)}` : `mailto:?subject=${encodeURIComponent('The Bonsai Portfolio')}&body=${encodeURIComponent(S.share.text + ' ' + S.share.url)}`} target="_blank" rel="noopener" data-share="hero"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l6 6-6 6"/><path d="M21 11H10a7 7 0 0 0-7 7v1"/></svg>{S.share.label}</a>
   </div>
   <p class="fine closes">{S.closes}</p>
 </section>
@@ -111,6 +113,8 @@ const client = {
         <h3 class="ph" id="doneH">{F.doneH.replace('{name}', '')}</h3>
         <p class="donep" id="doneP">{F.doneP}</p>
         <a class="cta cta-wa" id="waLink" href={`https://wa.me/${ORG.whatsapp}`} target="_blank" rel="noopener" data-src="application">{F.doneWa}</a>
+        <p class="donep share-p">{S.share.done}</p>
+        <a class="share" href={lang === 'es' ? `https://wa.me/?text=${encodeURIComponent(S.share.text + ' ' + S.share.url)}` : `mailto:?subject=${encodeURIComponent('The Bonsai Portfolio')}&body=${encodeURIComponent(S.share.text + ' ' + S.share.url)}`} target="_blank" rel="noopener" data-share="done"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l6 6-6 6"/><path d="M21 11H10a7 7 0 0 0-7 7v1"/></svg>{S.share.label}</a>
         <p class="fine">{S.closes}</p>
       </div>
       <p class="err" id="err" hidden>{F.error} <a id="errWa" href={`https://wa.me/${ORG.whatsapp}`} target="_blank" rel="noopener">WhatsApp →</a></p>
@@ -179,6 +183,7 @@ const client = {
   <div class="faq">
     {S.faq.map((f, i) => <details open={i === 0}><summary><span class="label">{f.q}</span></summary><p>{f.a}</p></details>)}
   </div>
+  {S.alt && <p class="alt">{S.alt.p} <a class="under" href={S.alt.href}>{S.alt.link}</a></p>}
 </section>
 
 <section class="band closer" aria-labelledby="end-h">
@@ -202,6 +207,12 @@ const client = {
     $('hlsub').textContent = v.sub;
   }
   var utm = {}; ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'fbclid'].forEach(function (k) { var x = params.get(k); if (x) utm[k] = x.slice(0, 100); });
+  document.querySelectorAll('[data-share]').forEach(function (a) {
+    a.addEventListener('click', function (ev) {
+      tally('share_clicked', { where: a.getAttribute('data-share') });
+      if (C.lang === 'en' && navigator.share) { ev.preventDefault(); navigator.share({ title: 'The Bonsai Portfolio', text: C.share.text, url: C.share.url }).catch(function () {}); }
+    });
+  });
   var tally = function (e, p) { try { if (window.tally) window.tally(e, Object.assign({ variant: vid || 'default', lang: C.lang }, p || {})); } catch (x) {} };
   var dl = function (e, p) { try { (window.dataLayer = window.dataLayer || []).push(Object.assign({ event: e, variant: vid || 'default', program: C.path }, p || {})); } catch (x) {} };
 
@@ -337,6 +348,10 @@ const client = {
 .soc .lede{font-family:var(--cond);font-weight:450;font-size:clamp(17px,1.7vw,21px);line-height:1.4;max-width:700px;margin-top:24px;color:var(--ink2)}
 .soc .actions{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;margin-top:28px}
 .soc .under{text-decoration:underline;text-underline-offset:3px}
+.soc .share{display:inline-flex;align-items:center;gap:8px;font:700 15px/1 var(--mono,monospace);text-transform:uppercase;letter-spacing:.04em;padding:10px 14px;border:1.5px solid currentColor;text-decoration:none}
+.soc .share:hover{background:var(--ink);color:var(--acid)}
+.soc .share-p{margin-top:18px;font-size:16px}
+.soc .alt{margin-top:22px;font-size:17px}
 .soc .closes{margin-top:16px}
 .soc .app{display:grid;gap:28px;align-items:start}
 @media(min-width:900px){.soc .app{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}}
