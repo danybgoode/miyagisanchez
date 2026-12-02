@@ -3,6 +3,8 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "despachobonsai-site",
+  "main": "src/worker.ts",                       // Astro (fetch) + the tally retry cron (scheduled)
+  "triggers": { "crons": ["*/10 * * * *"] },
   "compatibility_date": "2026-10-01",
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
