@@ -3,6 +3,7 @@
 // /es/* redirects here). Copy lives in locales/en/site.json (<page>_body) and locales/en/<page>.json.
 import Landing from '../layouts/Landing.astro';
 import { SITE, useT } from '../i18n';
+import { ORG } from '../data/offer';
 
 interface Props {
   page: 'privacy' | 'terms' | 'cookies';
@@ -19,6 +20,7 @@ const title = t(`${page}_title`);
     <div class="code">{s.legal_updated}</div>
     <h1 class="display grit">{title}</h1>
     <p class="intro">{t(`${page}_intro`)}</p>
+    <p class="intro">This website is operated by {ORG.legalName}, trading as {ORG.name}.</p>
     {body.map((section, i) => (
       <section>
         <h2><span class="num">{String(i + 1).padStart(2, '0')}</span>{section.h}</h2>

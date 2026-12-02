@@ -6,6 +6,8 @@
 
 export const ORG = {
   name: 'Despacho Bonsai',
+  /** The person behind the trade name, written as on official documents. Meta's business verification looks for it on the site. */
+  legalName: 'VASQUEZ PAREDES DANIEL',
   url: 'https://despachobonsai.com',
   descriptor: 'embedded product management studio',
   tagline: 'Full-stack product managers',
