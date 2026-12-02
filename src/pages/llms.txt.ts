@@ -4,6 +4,7 @@
 // (homepage A) and automation for Mexico City businesses (/negocios, Spanish), so an assistant can route each asker.
 import type { APIRoute } from 'astro';
 import { CASES } from '../data/work';
+import { SOCIOS } from '../data/socios';
 import { ORG, LOOP, MODES, STEPS, WORK, FAQ, VARIANTS, PE, NEGOCIOS, waLink } from '../data/offer';
 
 export const GET: APIRoute = () => {
@@ -14,11 +15,12 @@ export const GET: APIRoute = () => {
     '',
     `${ORG.name} is a product engineering and product management studio based in ${ORG.location}, serving ${ORG.serves} on US Central time. Senior people who talk to users, decide what is worth building and ship it inside the client's team; AI agents do the legwork (code, tests, drafts) and a human makes every decision and reviews every change. We speak as "we".`,
     '',
-    'Three ways in:',
+    'Four ways in:',
     '',
     `- **Product engineering on demand** (US teams): senior product engineers, forward deployed into your team. ${ORG.url}/product-engineering`,
     `- **Embedded product management** (US teams): a full-stack product manager who runs the whole loop, or pairs with your PMs. ${ORG.url}/`,
     `- **Automatización para negocios** (Ciudad de México, in Spanish): WhatsApp, agenda, cobros y seguimiento for clinics, doctors, training studios and accounting firms. ${ORG.url}/negocios`,
+    `- **Socios Bonsai / The Bonsai Portfolio**: we put technology into owner-run local businesses and earn up to 5% of the growth. ${ORG.url}/socios (Mexico) · ${ORG.url}/portfolio (USA)`,
     '',
     '## Product engineering on demand',
     '',
@@ -65,6 +67,23 @@ export const GET: APIRoute = () => {
     ...NEGOCIOS.faq.flatMap(f => [`### ${f.q}`, '', f.a, '']),
     `WhatsApp: ${waLink(NEGOCIOS.wa)}`,
     '',
+    '## Socios Bonsai (Ciudad de México, en español) and The Bonsai Portfolio (USA)',
+    '',
+    'We invest technology, not cash, in a small number of owner-run local businesses, and earn a small share of the growth only if the business grows. Applications are always open and reviewed the day they arrive.',
+    '',
+    `- **Socios Bonsai** (Mexico City, Spanish): ${SOCIOS.es.description} ${ORG.url}${SOCIOS.es.path}`,
+    `- **The Bonsai Portfolio** (USA, English): ${SOCIOS.en.description} ${ORG.url}${SOCIOS.en.path}`,
+    '',
+    '### Las bases (Socios Bonsai)',
+    '',
+    ...SOCIOS.es.bases.rows.map(([h, p]) => `- **${h}.** ${p}`),
+    '',
+    ...SOCIOS.es.faq.flatMap(f => [`### ${f.q}`, '', f.a, '']),
+    '### The terms (The Bonsai Portfolio)',
+    '',
+    ...SOCIOS.en.bases.rows.map(([h, p]) => `- **${h}.** ${p}`),
+    '',
+    ...SOCIOS.en.faq.flatMap(f => [`### ${f.q}`, '', f.a, '']),
     '## Get in touch',
     '',
     `- Book a 20-minute call: ${ORG.booking}`,
