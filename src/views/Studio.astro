@@ -3,6 +3,7 @@
 // (US buyers live on calendars, not WhatsApp). Quiet alternatives: "Scope it" (brief builder → call notes), WhatsApp, email.
 // ?v=<variant> swaps the headline to match the ad and preselects the brief. Copy/data: src/data/offer.ts.
 import Landing from '../layouts/Landing.astro';
+import TallyCta from '../components/TallyCta.astro';
 import BonsaiArt from '../components/BonsaiArt.astro';
 import { ORG, SOCIAL, LOOP, MODES, STEPS, WORK, FAQ, STAGES, NEEDS, TOOLS, WHEN, VARIANTS, FDE, waLink } from '../data/offer';
 
@@ -166,6 +167,8 @@ const BRIEF = { STAGES, NEEDS, WHEN, VARIANTS, wa: ORG.whatsapp, email: ORG.emai
     ))}
   </div>
 </section>
+
+<TallyCta src="home-a" />
 
 <section class="band closer" aria-labelledby="end-h">
   <h2 class="cond grit closer-h" id="end-h">Tell us what’s <span class="display dotword">stuck.</span></h2>

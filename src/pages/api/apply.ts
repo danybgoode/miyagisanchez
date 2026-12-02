@@ -9,6 +9,11 @@
 //   to Email Routing *verified* addresses on this plan (recipient_plan_restricted) and daniel@ is a forwarding alias, so it goes
 //   to the verified inbox daniel@ forwards to: secret ALERT_EMAIL_TO (kept out of the public repo).
 // A missing secret or binding skips that channel; the application is already saved.
+// Get your tally (tally/plans/get-your-tally.md, S1/S2): before answering, the worker asks tally to create the tenant
+// (POST <TALLY_URL>/api/tenants, X-Tally-Key = secret TALLY_TENANTS_KEY) and returns the link, so the success screen is
+// the owner's tally. If tally is slow or down the application still succeeds ({tally: 'pending'}); tally_status in D1
+// says so and the Telegram alert carries a re-send command. The alert gives Daniel the owner-view link and, when they
+// opted in, a tap-to-send WhatsApp welcome with their link (stage 0: a person taps Send).
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { SOCIOS } from '../../data/socios';
@@ -24,12 +29,13 @@ type App = {
   giro: string; otro: string; anos: string; sucursales: number; ventas: string; canales: string[]; dolor: string[];
   nombre: string; negocio: string; phone: string; email: string; treinta: boolean; utm: Record<string, string>;
   website: string; instagram: string; phone_code: string;
+  tools: string[]; giro_q: string; money: { sueldo: string; meta: number; fijos: number }; wa_optin: boolean;
   country: string; region: string; city: string; tz: string; browser_lang: string; device: string; referrer: string; landing: string; secs: number;
 };
 type D1 = { prepare(q: string): { bind(...v: unknown[]): { run(): Promise<unknown> } } };
 type KV = { put(k: string, v: string, o?: object): Promise<void> };
 type Env = {
-  DB?: D1; SOCIOS_APPLICATIONS?: KV; ALERT_EMAIL_TO?: string;
+  DB?: D1; SOCIOS_APPLICATIONS?: KV; ALERT_EMAIL_TO?: string; TALLY_TENANTS_KEY?: string; TALLY_URL?: string;
   TELEGRAM_REPORTS_BOT_TOKEN?: string; TELEGRAM_REPORTS_CHAT_ID?: string;
   MAIL?: { send(m: { from: { name: string; email: string }; to: string; subject: string; text: string; html: string }): Promise<unknown> };
 };
@@ -87,7 +93,45 @@ function describe(a: App) {
   return { W, giro, rows, wa, maps, where };
 }
 
-function telegramText(a: App) {
+type Tally = { ok: boolean; tenant?: string; link?: string; google?: boolean; error?: string };
+const TALLY = 'https://tally.despachobonsai.com';
+const WELCOME = {
+  es: (name: string, biz: string, link: string) => `¡Hola ${name}! Este es tu tally${biz ? ` de ${biz}` : ''} 👇\n${link}\n\nAhí ves tus números. Los cuadros vacíos te dicen qué conectar. Cada noche a las 8 te mando tu resumen por aquí. Si no lo quieres, contesta BAJA.`,
+  en: (name: string, biz: string, link: string) => `Hi ${name}! Here's your tally${biz ? ` for ${biz}` : ''} 👇\n${link}\n\nYour numbers live there; empty tiles tell you what to connect. I'll text you a summary every night at 8. Reply STOP anytime.`,
+};
+
+async function createTenant(e: Env, a: App): Promise<Tally> {
+  if (!e.TALLY_TENANTS_KEY) return { ok: false, error: 'TALLY_TENANTS_KEY not set' };
+  const body = {
+    application: a.id, lang: a.lang, giro: a.giro, business: a.negocio, name: a.nombre, phone: a.phone, email: a.email,
+    city: a.city, country: a.country, website: a.website || a.instagram, wa_optin: a.wa_optin, email_optin: !!a.email,
+    answers: { channels: a.canales, pains: a.dolor, tools: a.tools, giro_q: a.giro_q, years: a.anos, locations: a.sucursales, revenue: a.ventas, money: a.money },
+  };
+  try {
+    const r = await fetch(`${e.TALLY_URL || TALLY}/api/tenants`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Tally-Key': e.TALLY_TENANTS_KEY }, body: JSON.stringify(body),
+      signal: AbortSignal.timeout(9000),
+    });
+    const j = await r.json().catch(() => ({})) as Tally;
+    return r.ok && j.link ? { ...j, ok: true } : { ok: false, error: `tally ${r.status} ${j.error ?? ''}`.trim() };
+  } catch (err) {
+    return { ok: false, error: String(err).slice(0, 120) };
+  }
+}
+
+function tallyLines(a: App, t: Tally): string[] {
+  if (!t.ok || !t.tenant) return [`🌱 tally: pendiente (${t.error ?? '?'}) · tally tenants link ${a.id}`];
+  const out = [`🌱 tally: ${TALLY}/t/${t.tenant}${t.google ? ' · Google ✓' : ' · Google ✗'}`];
+  const digits = a.phone.replace(/\D/g, '');
+  if (a.wa_optin && digits && t.link) {
+    const first = a.nombre.trim().split(' ')[0] || '';
+    const who = a.negocio.replace(/^@/, '').replace(/^https?:\/\//i, '').replace(/\/.*$/, '');
+    out.push(`✉️ Bienvenida (toca y envía): https://wa.me/${digits}?text=${encodeURIComponent(WELCOME[a.lang](first, who, t.link))}`);
+  }
+  return out;
+}
+
+function telegramText(a: App, t?: Tally) {
   const { W, giro, rows, wa, maps, where } = describe(a);
   const pick = (k: string) => rows.find(r => r[0] === k)?.[1] ?? '';
   return [
@@ -103,6 +147,7 @@ function telegramText(a: App) {
     `${W.source}: ${pick(W.source)} · #${a.id}`,
     wa || (a.email ? `mailto:${a.email}` : ''),
     maps ? `Maps: ${maps}` : '',
+    ...(t ? tallyLines(a, t) : []),
   ].filter(Boolean).join('\n');
 }
 
@@ -123,13 +168,13 @@ function emailHtml(a: App) {
 </table></body></html>`;
 }
 
-async function alert(e: Env, a: App) {
+async function alert(e: Env, a: App, t?: Tally) {
   const W = L[a.lang];
   const jobs: Promise<unknown>[] = [];
   if (e.TELEGRAM_REPORTS_BOT_TOKEN && e.TELEGRAM_REPORTS_CHAT_ID) {
     jobs.push(fetch(`https://api.telegram.org/bot${e.TELEGRAM_REPORTS_BOT_TOKEN}/sendMessage`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: e.TELEGRAM_REPORTS_CHAT_ID, text: telegramText(a), disable_web_page_preview: true }),
+      body: JSON.stringify({ chat_id: e.TELEGRAM_REPORTS_CHAT_ID, text: telegramText(a, t), disable_web_page_preview: true }),
     }).then(r => { if (!r.ok) throw new Error(`telegram ${r.status}`); }));
   }
   if (e.MAIL) {
@@ -154,6 +199,10 @@ export const POST: APIRoute = async ({ request, locals }) => {
     ventas: str(b.ventas, 16), canales: list(b.canales, 8), dolor: list(b.dolor, 3),
     nombre: str(b.nombre, 80), negocio: str(b.negocio, 160), phone: str(b.phone, 20).replace(/[^\d+]/g, ''), email: str(b.email, 120).toLowerCase(),
     treinta: b.treinta !== false,
+    tools: list(b.tools, 16), giro_q: str(b.giro_q, 20), wa_optin: b.wa_optin === true,
+    money: (() => { const m = (b.money && typeof b.money === 'object') ? b.money as Record<string, unknown> : {};
+      const n = (v: unknown, max: number) => Math.max(0, Math.min(max, Math.round(Number(v) || 0)));
+      return { sueldo: ['no', 'sobra', 'fijo'].includes(String(m.sueldo)) ? String(m.sueldo) : '', meta: n(m.meta, 1e8), fijos: n(m.fijos, 1e9) }; })(),
     ...findable(str(b.negocio, 160)), phone_code: str(b.phone_code, 4).replace(/\D/g, ''),
     country: '', region: '', city: '', tz: '', browser_lang: '', device: '', referrer: '', landing: '', secs: 0,
     utm: Object.fromEntries(Object.entries((b.utm && typeof b.utm === 'object') ? b.utm as Record<string, unknown> : {}).slice(0, 6).map(([k, v]) => [str(k, 20), str(v, 100)])),
@@ -175,19 +224,25 @@ export const POST: APIRoute = async ({ request, locals }) => {
   const saved = await Promise.allSettled([
     e.DB?.prepare(`INSERT INTO applications (id, created_at, program, lang, variant, business, giro, giro_other, years, locations, revenue,
       channels, pains, name, phone, email, wants_30d, utm_source, utm_medium, utm_campaign, utm_content, status,
-      website, instagram, phone_code, country, region, city, timezone, browser_lang, device, referrer, landing, form_secs)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(a.id, a.at, a.program, a.lang, a.variant || null, a.negocio || null, a.giro,
+      website, instagram, phone_code, country, region, city, timezone, browser_lang, device, referrer, landing, form_secs,
+      tools, giro_q, money, wa_optin)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(a.id, a.at, a.program, a.lang, a.variant || null, a.negocio || null, a.giro,
       a.otro || null, a.anos, a.sucursales, a.ventas, a.canales.join(','), a.dolor.join(','), a.nombre, a.phone || null, a.email || null,
       a.treinta ? 1 : 0, a.utm.utm_source ?? null, a.utm.utm_medium ?? null, a.utm.utm_campaign ?? null, a.utm.utm_content ?? null,
       test ? 'test' : 'new', a.website || null, a.instagram || null, a.phone_code || null, a.country || null, a.region || null,
-      a.city || null, a.tz || null, a.browser_lang || null, a.device || null, a.referrer || null, a.landing || null, a.secs || null).run(),
+      a.city || null, a.tz || null, a.browser_lang || null, a.device || null, a.referrer || null, a.landing || null, a.secs || null,
+      a.tools.join(',') || null, a.giro_q || null, JSON.stringify(a.money), a.wa_optin ? 1 : 0).run(),
     e.SOCIOS_APPLICATIONS?.put(`${lang}:${a.at}:${a.id}`, JSON.stringify(a), { expirationTtl: ONE_YEAR, metadata: { giro: a.giro, ventas: a.ventas, negocio: a.negocio.slice(0, 60) } }),
   ]);
   saved.forEach(x => { if (x.status === 'rejected') console.error('socios save failed:', String(x.reason).slice(0, 200)); });
   if (saved.every(x => x.status === 'rejected')) return Response.json({ ok: false, error: 'store' }, { status: 503 });
 
-  const job = alert(e, a).catch(err => console.error('socios alert:', String(err).slice(0, 200)));
+  const t = await createTenant(e, a);
+  if (!t.ok) console.error('tally tenant:', t.error);
+  const record = e.DB?.prepare('UPDATE applications SET tenant = ?, tally_status = ? WHERE id = ?').bind(t.tenant ?? null, t.ok ? 'created' : 'pending', a.id).run()
+    .catch(err => console.error('tally status:', String(err).slice(0, 200)));
+  const job = Promise.all([alert(e, a, t), record]).catch(err => console.error('socios alert:', String(err).slice(0, 200)));
   const ctx = (locals as { cfContext?: { waitUntil(p: Promise<unknown>): void } }).cfContext;
   if (ctx) ctx.waitUntil(job); else await job;
-  return Response.json({ ok: true, id: a.id });
+  return Response.json(t.ok ? { ok: true, id: a.id, tenant: t.tenant, link: t.link } : { ok: true, id: a.id, tally: 'pending' });
 };

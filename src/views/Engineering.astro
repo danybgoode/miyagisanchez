@@ -3,6 +3,7 @@
 // Same brand as Studio, fewer words: each section is one picture and a line. Contact is one tap away everywhere:
 // header button, hero, offer, closer, and a pinned "Book a call" button. Copy/data: PE + PE_VARIANTS in src/data/offer.ts.
 import Landing from '../layouts/Landing.astro';
+import TallyCta from '../components/TallyCta.astro';
 import { ORG, SOCIAL, WORK, PE, PE_VARIANTS, waLink } from '../data/offer';
 
 interface Props { home?: 'A' | 'B'; adPage?: boolean }
@@ -152,6 +153,8 @@ const ICON: Record<string, string> = {
     ))}
   </div>
 </section>
+
+<TallyCta src="home-b" />
 
 <section class="band closer" aria-labelledby="end-h">
   <h2 class="cond grit closer-h" id="end-h">Tell us what’s <span class="display dotword">stuck.</span></h2>
