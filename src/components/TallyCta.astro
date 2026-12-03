@@ -1,12 +1,12 @@
 ---
-// "Get your tally" from anywhere on the site (plan: tally/plans/get-your-tally.md, S2). The form lives on /socios (es, MX)
-// and /portfolio (en, US); both open at #aplicar. Used as a band on both homepage arms (A Studio, B Engineering) and at
+// "Get your tally" from anywhere on the site (plan: tally/plans/get-your-tally.md, S2). The form lives on /tally (es)
+// and /en/tally (en), apart from the investment applications. Used as a band on both homepage arms (A Studio, B Engineering) and at
 // the end of /work pages. Same copy in both arms so the homepage A/B stays a fair comparison.
 interface Props { lang?: 'es' | 'en'; src: string }
 const { lang = 'en', src } = Astro.props;
 const C = lang === 'es'
-  ? { eyebrow: 'Gratis · en 5 minutos', h: 'Saca tu tally.', p: 'Cuéntanos de tu negocio y tu tablero se arma solo: ventas, reseñas, tu meta del mes. Te lo quedas aunque no seamos socios.', cta: 'Saca tu tally →', href: '/socios#aplicar', other: 'In the US?', otherHref: '/portfolio#aplicar', otherCta: 'Get your tally →' }
-  : { eyebrow: 'Free · 5 minutes', h: 'Get your tally.', p: 'Tell us about your business and your dashboard builds itself: sales, reviews, what you need to sell this month. Yours to keep, partners or not.', cta: 'Get your tally →', href: '/portfolio#aplicar', other: '¿En México?', otherHref: '/socios#aplicar', otherCta: 'Saca tu tally →' };
+  ? { eyebrow: 'Gratis · 2 minutos', h: 'Saca tu tally.', p: 'Cuéntanos de tu negocio y tu tablero se arma solo: ventas, reseñas, tu meta del mes. Te lo quedas aunque no seamos socios.', cta: 'Saca tu tally →', href: '/tally', other: 'In English?', otherHref: '/en/tally', otherCta: 'Get your tally →' }
+  : { eyebrow: 'Free · 2 minutes', h: 'Get your tally.', p: 'Tell us about your business and your dashboard builds itself: sales, reviews, what you need to sell this month. Yours to keep, partners or not.', cta: 'Get your tally →', href: '/en/tally', other: '¿En español?', otherHref: '/tally', otherCta: 'Saca tu tally →' };
 ---
 <section class="band tally-cta" aria-labelledby={`tc-${src}`}>
   <div class="tc-in">

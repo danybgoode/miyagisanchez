@@ -41,6 +41,9 @@ export default defineConfig({
     '/screencast': '/',
     '/academy': '/',
     '/hire': '/',
+    // The tally's front door lives in tally itself (same Clerk account, same page as the tally).
+    '/entrar': { status: 302, destination: 'https://tally.despachobonsai.com/entrar?lang=es' },
+    '/en/entrar': { status: 302, destination: 'https://tally.despachobonsai.com/entrar?lang=en' },
     '/es': '/',
     '/es/work': '/',
     '/es/academy': '/',

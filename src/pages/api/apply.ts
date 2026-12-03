@@ -19,6 +19,8 @@ import { env } from 'cloudflare:workers';
 import { SOCIOS } from '../../data/socios';
 import { createTenant, tallyLines, type Tally } from '../../lib/tally';
 
+// /tally and /en/tally post here too, with form: 'tally' (program tally-mx | tally-us): only business, type and email are
+// required, and it is not an investment application. tally emails the owner their link.
 export const prerender = false;
 const ONE_YEAR = 60 * 60 * 24 * 365;
 const ALERT_TO = 'daniel@despachobonsai.com';
@@ -72,8 +74,10 @@ const L = {
         website: 'Website / Instagram', where: 'From', device: 'Device', maps: 'Find on Maps', site: 'Open website', formTime: 'Filled the form in' },
 } as const;
 
+const TALLY_ONLY = { es: { title: 'Nuevo tally', program: 'Saca tu tally' }, en: { title: 'New tally', program: 'Get your tally (EN)' } };
+
 function describe(a: App) {
-  const F = SOCIOS[a.lang].form, W = L[a.lang];
+  const F = SOCIOS[a.lang].form, W = a.program.startsWith('tally-') ? { ...L[a.lang], ...TALLY_ONLY[a.lang] } : L[a.lang];
   const lab = (opts: readonly { k: string; label: string }[], k: string) => opts.find(o => o.k === k)?.label ?? k;
   const many = (opts: readonly { k: string; label: string }[], ks: string[]) => ks.map(k => lab(opts, k)).join(', ') || '—';
   const giro = a.giro === 'otro' || a.giro === 'other' ? `${lab(F.giros, a.giro)}: ${a.otro || '—'}` : lab(F.giros, a.giro);
@@ -132,7 +136,7 @@ function emailHtml(a: App) {
 }
 
 async function alert(e: Env, a: App, t?: Tally) {
-  const W = L[a.lang];
+  const { W } = describe(a);
   const jobs: Promise<unknown>[] = [];
   if (e.TELEGRAM_REPORTS_BOT_TOKEN && e.TELEGRAM_REPORTS_CHAT_ID) {
     jobs.push(fetch(`https://api.telegram.org/bot${e.TELEGRAM_REPORTS_BOT_TOKEN}/sendMessage`, {
@@ -153,10 +157,11 @@ export const POST: APIRoute = async ({ request, locals }) => {
   try { b = await request.json() as Record<string, unknown>; } catch { return Response.json({ ok: false, error: 'json' }, { status: 400 }); }
   if (str(b.hp, 10)) return Response.json({ ok: true });                       // honeypot: bots fill every field
   const lang: Lang = b.lang === 'en' ? 'en' : 'es';
+  const onlyTally = b.form === 'tally';
   const a: App = {
     id: crypto.randomUUID().slice(0, 8),
     at: new Date().toISOString(),
-    lang, program: lang === 'en' ? 'portfolio-us' : 'socios-mx',
+    lang, program: onlyTally ? (lang === 'en' ? 'tally-us' : 'tally-mx') : lang === 'en' ? 'portfolio-us' : 'socios-mx',
     variant: str(b.variant, 16),
     giro: str(b.giro, 40), otro: str(b.otro, 80), anos: str(b.anos, 10), sucursales: Math.max(1, Math.min(50, Number(b.sucursales) || 1)),
     ventas: str(b.ventas, 16), canales: list(b.canales, 8), dolor: list(b.dolor, 3),
@@ -172,14 +177,14 @@ export const POST: APIRoute = async ({ request, locals }) => {
   };
   const m = (b.meta && typeof b.meta === 'object') ? b.meta as Record<string, unknown> : {};
   const cf = ((request as unknown as { cf?: Record<string, unknown> }).cf ?? {}) as Record<string, unknown>;
-  a.country = str(cf.country, 4); a.region = str(cf.region, 60); a.city = str(cf.city, 60);
+  a.country = str(cf.country, 4); a.region = str(cf.region, 60); a.city = str(b.city, 60) || str(cf.city, 60);
   a.tz = str(m.tz, 60) || str(cf.timezone, 60); a.browser_lang = str(m.lang, 20);
   a.device = deviceOf(request.headers.get('user-agent') ?? '', Number(m.sw) || 0);
   a.referrer = str(m.ref, 200); a.landing = str(m.landing, 300); a.secs = Math.max(0, Math.min(86400, Math.round(Number(m.secs) || 0)));
   const nd = a.phone.replace(/\D/g, '').length;
   const phoneOk = nd >= 8 && nd <= 15;
   const emailOk = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(a.email);
-  if (!a.giro || !a.anos || !a.ventas || !a.nombre || !(lang === 'es' ? phoneOk : emailOk)) return Response.json({ ok: false, error: 'fields' }, { status: 422 });
+  if (onlyTally ? !(a.giro && a.negocio && emailOk) : !a.giro || !a.anos || !a.ventas || !a.nombre || !(lang === 'es' ? phoneOk : emailOk)) return Response.json({ ok: false, error: 'fields' }, { status: 422 });
 
   const e = env as unknown as Env;
   if (!e.DB && !e.SOCIOS_APPLICATIONS) return Response.json({ ok: false, error: 'store' }, { status: 503 });

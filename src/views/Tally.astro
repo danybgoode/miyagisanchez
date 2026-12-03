@@ -1,0 +1,198 @@
+---
+// Get your tally (/tally es, /en/tally en): its own page, two steps, no investment application (tally/plans/get-your-tally.md,
+// V2 · D5). Posts to /api/apply with form: 'tally'; tally creates the account, emails the link and answers with it.
+// Fixed costs and salary are asked inside the tally. Coming back: /entrar. Events: tally_step (1, 2), tally_ready, tally_opened.
+import Landing from '../layouts/Landing.astro';
+import { SOCIOS, type Lang } from '../data/socios';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const F = SOCIOS[lang].form;
+const C = {
+  es: {
+    path: '/tally', title: 'Saca tu tally: tus números, solos · Despacho Bonsai',
+    description: 'Dinos qué negocio tienes y tu tally se arma con tus ventas, tus reseñas y lo que necesitas vender este mes. Gratis, en 2 minutos.',
+    eyebrow: 'Gratis · 2 minutos', h: 'Tus números, solos.', p: 'Dinos qué negocio tienes y tu tally se arma con tus ventas, tus reseñas y lo que necesitas vender este mes. Es tuyo.',
+    enter: 'Ya tengo uno: entrar', enterHref: '/entrar', step: '{n} de 2', s1: 'Tu negocio', s2: 'Tu correo',
+    biz: '¿Cómo se llama?', bizPh: 'Nombre, página o @instagram', city: '¿En qué ciudad?', cityPh: 'Ciudad de México', giro: '¿Qué haces?',
+    tools: '¿Con qué cobras o anotas?', toolsHint: 'Elige las que uses. Las conectas después.', none: 'Nada todavía',
+    mail: 'Correo', mailHint: 'Ahí te mandamos tu enlace, y con ese correo vuelves a entrar. Sin contraseñas.', mailPh: 'tu@correo.com', mailErr: 'Revisa el correo.',
+    next: 'Siguiente →', back: '← Atrás', send: 'Armar mi tally →', sending: 'Armando tu tally…',
+    consent: 'Al enviar aceptas el', privacy: 'aviso de privacidad', consentTail: '. No compartimos tus datos.',
+    okH: 'Tu tally está listo', okP: 'También te mandamos el enlace a {e}.', open: 'Abrir mi tally →', late: 'Lo estamos armando. El enlace llega a {e} en unos minutos.',
+    err: 'No se pudo enviar. Intenta otra vez en un momento.',
+    ex: 'Ejemplo', exBiz: 'Fonda Margarita', exSold: 'Vendido hoy', exGoal: 'Tu meta del mes', exOf: 'de $90,000', exDay: 'Tu mejor día', exDayV: 'Viernes', exAsk: '¿Cómo voy este mes?',
+    how: [['Cuéntanos de tu negocio', 'Dos pasos, cinco preguntas.'], ['Conecta lo que ya usas', 'Mercado Pago, Clip, tu Excel, o una foto de tu libreta.'], ['Ábrelo cuando quieras', 'Tus números al día, y le puedes preguntar.']],
+    alt: { href: '/en/tally', label: 'EN', hreflang: 'en' },
+  },
+  en: {
+    path: '/en/tally', title: 'Get your tally: your numbers, on their own · Despacho Bonsai',
+    description: 'Tell us what business you run and your tally builds itself: your sales, your reviews and what you need to sell this month. Free, in 2 minutes.',
+    eyebrow: 'Free · 2 minutes', h: 'Your numbers, on their own.', p: 'Tell us what business you run and your tally builds itself: your sales, your reviews and what you need to sell this month. It’s yours.',
+    enter: 'I have one: sign in', enterHref: '/en/entrar', step: '{n} of 2', s1: 'Your business', s2: 'Your email',
+    biz: 'What’s it called?', bizPh: 'Name, website or @instagram', city: 'What city?', cityPh: 'Austin, TX', giro: 'What do you do?',
+    tools: 'Where do your sales live today?', toolsHint: 'Pick what you use. You connect it later.', none: 'Nowhere yet',
+    mail: 'Email', mailHint: 'We send your link there, and it’s how you get back in. No passwords.', mailPh: 'you@business.com', mailErr: 'Check the email address.',
+    next: 'Next →', back: '← Back', send: 'Build my tally →', sending: 'Building your tally…',
+    consent: 'By sending this you accept our', privacy: 'privacy policy', consentTail: '. We never share your details.',
+    okH: 'Your tally is ready', okP: 'We also sent the link to {e}.', open: 'Open my tally →', late: 'We’re building it. The link reaches {e} in a few minutes.',
+    err: 'That didn’t go through. Try again in a moment.',
+    ex: 'Example', exBiz: 'Margarita’s Kitchen', exSold: 'Sold today', exGoal: 'Your target this month', exOf: 'of $90,000', exDay: 'Your best day', exDayV: 'Friday', exAsk: 'How am I doing this month?',
+    how: [['Tell us about your business', 'Two steps, five questions.'], ['Connect what you already use', 'A spreadsheet, Mercado Pago, Clip, or a photo of your notebook.'], ['Open it whenever you like', 'Your numbers up to date, and you can ask it things.']],
+    alt: { href: '/tally', label: 'ES', hreflang: 'es' },
+  },
+}[lang];
+const store = lang === 'es' ? { k: 'tienda', label: 'Tienda' } : { k: 'store', label: 'Store' };
+const giros = [...F.giros.filter(g => !['startup', 'otro', 'other'].includes(g.k)), store, ...F.giros.filter(g => ['otro', 'other'].includes(g.k))];
+// Only what tally really connects (D4).
+const tools = [{ k: 'sheets', label: 'Excel / Google Sheets' }, { k: 'mp', label: 'Mercado Pago' }, { k: 'clip', label: 'Clip' }, { k: 'libreta', label: lang === 'es' ? 'Libreta' : 'A notebook' }];
+const client = { lang, step: C.step, send: C.send, sending: C.sending, okP: C.okP, late: C.late };
+---
+<Landing lang={lang} path={C.path} title={C.title} description={C.description} alt={C.alt}>
+<main class="ty">
+  <section class="ty-hero" aria-labelledby="ty-h">
+    <div>
+      <div class="code">{C.eyebrow}</div>
+      <h1 class="cond grit ty-h" id="ty-h">{C.h}</h1>
+      <p class="ty-p">{C.p}</p>
+      <a class="code ty-enter" href={C.enterHref} data-tally-cta="enter">{C.enter}</a>
+      <div class="ty-ex" aria-hidden="true">
+        <div class="ex-top"><b>{C.exBiz}</b><span class="code">{C.ex}</span></div>
+        <div class="ex-g">
+          <div class="ex-t hero"><span>{C.exSold}</span><b>$3,200</b></div>
+          <div class="ex-t"><span>{C.exDay}</span><b>{C.exDayV}</b></div>
+          <div class="ex-t wide"><span>{C.exGoal}</span><b>$41,800 <small>{C.exOf}</small></b><i><u></u></i></div>
+        </div>
+        <div class="ex-ask">{C.exAsk}</div>
+      </div>
+    </div>
+
+    <form class="ty-form" id="ty" novalidate>
+      <div class="code ty-step"><span id="tyN">{C.step.replace('{n}', '1')}</span></div>
+      <input type="text" name="hp" id="tyHp" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+      <fieldset data-step="1">
+        <legend class="cond">{C.s1}</legend>
+        <label for="tyBiz">{C.biz}</label><input class="in" id="tyBiz" maxlength="160" autocomplete="organization" autocapitalize="words" placeholder={C.bizPh}>
+        <label for="tyCity">{C.city}</label><input class="in" id="tyCity" maxlength="60" autocomplete="address-level2" autocapitalize="words" placeholder={C.cityPh}>
+        <div class="lb" id="tyG">{C.giro}</div>
+        <div class="chips" data-name="giro" role="group" aria-labelledby="tyG">{giros.map(o => <button type="button" aria-pressed="false" data-k={o.k}>{o.label}</button>)}</div>
+        <div class="lb" id="tyT">{C.tools}<small>{C.toolsHint}</small></div>
+        <div class="chips" data-name="tools" role="group" aria-labelledby="tyT">{tools.map(o => <button type="button" aria-pressed="false" data-k={o.k}>{o.label}</button>)}<button type="button" aria-pressed="false" data-k="">{C.none}</button></div>
+      </fieldset>
+      <fieldset data-step="2" hidden>
+        <legend class="cond">{C.s2}</legend>
+        <label for="tyMail">{C.mail}<small>{C.mailHint}</small></label>
+        <input class="in" id="tyMail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120" placeholder={C.mailPh} aria-describedby="tyErr">
+        <p class="fine ty-c">{C.consent} <a href="/privacy">{C.privacy}</a>{C.consentTail}</p>
+      </fieldset>
+      <p class="ty-err" id="tyErr" role="alert" hidden data-mail={C.mailErr} data-net={C.err}></p>
+      <div class="ty-nav"><button type="button" class="ty-back" id="tyBack" hidden>{C.back}</button><button type="submit" class="cta" id="tyNext" disabled data-next={C.next}>{C.next}</button></div>
+      <div class="ty-ok" id="tyOk" hidden tabindex="-1"><h2 class="cond">{C.okH}</h2><p id="tyOkP"></p><a class="cta" id="tyOpen" href="#" hidden>{C.open}</a></div>
+    </form>
+  </section>
+  <section class="band"><ol class="ty-how">{C.how.map(([h, p], i) => <li><span class="code">{i + 1}</span><b class="cond">{h}</b><p>{p}</p></li>)}</ol></section>
+</main>
+</Landing>
+
+<script is:inline define:vars={{ C: client }}>
+(function () {
+  var $ = function (i) { return document.getElementById(i); }, f = $('ty'), T0 = Date.now(), step = 1, seen = {}, st = { giro: '', tools: [] };
+  var q = new URLSearchParams(location.search), vid = q.get('v') || '', utm = {};
+  ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'fbclid'].forEach(function (k) { var x = q.get(k); if (x) utm[k] = x.slice(0, 100); });
+  function ev(name, p) {
+    p = Object.assign({ variant: vid || 'default', lang: C.lang }, p || {});
+    try { if (window.tally) window.tally(name, p); } catch (e) {}
+    try { (window.dataLayer = window.dataLayer || []).push(Object.assign({ event: name }, p)); } catch (e) {}
+  }
+  var mail = function () { return $('tyMail').value.trim().toLowerCase(); };
+  var mailOk = function () { return /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(mail()); };
+  function ok() { return step === 1 ? $('tyBiz').value.trim().length > 1 && !!st.giro : !!mail(); }
+  function check() { $('tyNext').disabled = !ok(); }
+  function err(k) { $('tyErr').hidden = !k; if (k) $('tyErr').textContent = $('tyErr').dataset[k]; $('tyMail').classList.toggle('bad', k === 'mail'); }
+  function show(focus) {
+    f.querySelectorAll('fieldset').forEach(function (x) { x.hidden = +x.dataset.step !== step; });
+    $('tyN').textContent = C.step.replace('{n}', step); $('tyBack').hidden = step === 1; err('');
+    $('tyNext').textContent = step === 1 ? $('tyNext').dataset.next : C.send;
+    if (!seen[step]) { seen[step] = 1; ev('tally_step', { step: step }); }
+    check();
+    if (focus) { f.scrollIntoView({ block: 'start', behavior: 'smooth' }); if (step === 2) $('tyMail').focus({ preventScroll: true }); }
+  }
+  f.querySelectorAll('.chips').forEach(function (g) {
+    g.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var all = g.querySelectorAll('button'), k = b.dataset.k, on = b.getAttribute('aria-pressed') !== 'true';
+      if (g.dataset.name === 'giro') { all.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); st.giro = k; }
+      else {
+        all.forEach(function (x) { if (x === b) x.setAttribute('aria-pressed', String(on)); else if (on && (!k || !x.dataset.k)) x.setAttribute('aria-pressed', 'false'); });   // "nothing" clears the rest
+        st.tools = Array.prototype.filter.call(all, function (x) { return x.dataset.k && x.getAttribute('aria-pressed') === 'true'; }).map(function (x) { return x.dataset.k; });
+      }
+      check();
+    });
+  });
+  $('tyBiz').addEventListener('input', check);
+  $('tyMail').addEventListener('input', function () { err(''); check(); });
+  $('tyBack').onclick = function () { step = 1; show(true); };
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!ok() || $('tyNext').disabled) return;
+    if (step === 1) { step = 2; show(true); return; }
+    if (!mailOk()) { err('mail'); $('tyMail').focus(); return; }
+    var b = $('tyNext'); b.disabled = true; b.textContent = C.sending; err('');
+    fetch('/api/apply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+      form: 'tally', lang: C.lang, variant: vid, hp: $('tyHp').value, giro: st.giro, negocio: $('tyBiz').value.trim(), city: $('tyCity').value.trim(), tools: st.tools, email: mail(),
+      treinta: false, wa_optin: false, utm: utm,
+      meta: { tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || ''), lang: navigator.language || '', sw: screen.width, ref: document.referrer.slice(0, 200), landing: (location.pathname + location.search).slice(0, 300), secs: Math.round((Date.now() - T0) / 1000) } }) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) throw new Error('x'); return j; }); })
+      .then(function (j) {
+        f.querySelectorAll('fieldset,.ty-nav,.ty-step').forEach(function (x) { x.hidden = true; });
+        $('tyOkP').textContent = (j.link ? C.okP : C.late).replace('{e}', mail());
+        if (j.link) { $('tyOpen').href = j.link; $('tyOpen').hidden = false; }
+        $('tyOk').hidden = false; $('tyOk').focus();
+        ev('tally_ready', { tenant: j.tenant || '', giro: st.giro });
+      })
+      .catch(function () { b.disabled = false; b.textContent = C.send; err('net'); });
+  });
+  $('tyOpen').addEventListener('click', function () { ev('tally_opened', { from: 'tally' }); });
+  show(false);
+})();
+</script>
+
+<style>
+.ty [hidden]{display:none!important}
+.ty-hero{display:grid;gap:32px;padding:36px 0 48px;align-items:start}
+@media(min-width:900px){.ty-hero{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:56px;padding:56px 0 72px}}
+.ty-h{font-size:clamp(54px,8vw,112px);line-height:.88;margin:10px 0 16px}
+.ty-p{font:450 clamp(17px,1.6vw,20px)/1.42 var(--cond);max-width:520px;color:var(--ink2)}
+.ty-enter{display:inline-block;margin-top:18px;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+.ty-form{background:#F6F5F0;border:1.5px solid var(--ink);box-shadow:8px 8px 0 var(--ink);padding:20px;min-width:0}
+@media(min-width:600px){.ty-form{padding:28px}}
+.ty-form fieldset{border:0;min-width:0}
+.ty-step{color:var(--mute);margin-bottom:8px}
+.ty-form legend,.ty-ok h2{font-size:clamp(34px,4vw,46px);line-height:.95;padding:0;margin-bottom:6px}
+.ty-form label,.lb{display:block;font:700 16px/1.3 var(--cond);margin:20px 0 8px}
+.ty-form small{display:block;font:450 14px/1.4 var(--cond);color:var(--mute);margin-top:2px}
+.in{width:100%;font:500 16px/1.3 var(--cond);padding:13px 12px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);border-radius:0}
+.in:focus{outline:3px solid var(--acid);outline-offset:1px}.in.bad{border-color:#C2410C}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font:600 15px/1.1 var(--cond);background:#fff;color:var(--ink);border:1.5px solid var(--ink);border-radius:999px;padding:11px 14px;min-height:44px;cursor:pointer}
+.chips button:hover{background:var(--paper2)}
+.chips button[aria-pressed="true"]{background:var(--ink);color:var(--acid)}
+.chips button:focus-visible,.ty-back:focus-visible{outline:3px solid var(--acid);outline-offset:2px}
+.ty-c{margin-top:14px}
+.ty-err{font:600 15px/1.3 var(--cond);color:#C2410C;margin-top:14px}
+.ty-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:26px}
+.ty-nav .cta{margin-left:auto}.ty-nav .cta[disabled]{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none}
+.ty-back{background:none;border:0;font:600 16px/1 var(--cond);color:var(--ink);padding:14px 4px;cursor:pointer}
+.ty-ok{outline:none;display:grid;gap:16px;justify-items:start}.ty-ok p{font:450 17px/1.45 var(--cond);overflow-wrap:anywhere}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.ty-ex{margin-top:32px;max-width:460px;background:#f4efe4;border:1px solid #d9d2c3;border-radius:16px;padding:16px;font-family:var(--cond);color:#16140f}
+@media(max-width:899px){.ty-ex{display:none}}
+.ex-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}.ex-top b{font-size:22px}
+.ex-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ex-t{background:#fffdf8;border:1px solid #e3dccd;border-radius:12px;padding:12px}.ex-t span{display:block;font-size:13px;color:#4b463c}.ex-t b{font-size:26px}.ex-t small{font-size:14px;font-weight:450;color:#6f695c}
+.ex-t.hero{background:#16140f;color:#f4efe4}.ex-t.hero span{color:#c9c2b3}.ex-t.wide{grid-column:1/-1}
+.ex-t i{display:block;height:8px;border-radius:9px;background:#efe8da;margin-top:8px;overflow:hidden}.ex-t u{display:block;height:100%;width:46%;background:#e8431f}
+.ex-ask{margin-top:10px;border:1px solid #e3dccd;background:#fffdf8;border-radius:99px;padding:10px 14px;font-size:15px;color:#6f695c}
+.ty-how{list-style:none;display:grid;gap:24px}@media(min-width:800px){.ty-how{grid-template-columns:repeat(3,1fr);gap:40px}}
+.ty-how b{display:block;font-size:28px;line-height:1;margin:6px 0}.ty-how p{font:450 17px/1.4 var(--cond);color:var(--ink2)}
+</style>
