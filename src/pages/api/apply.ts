@@ -19,7 +19,7 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { SOCIOS } from '../../data/socios';
-import { SECTORS, STAGE, SIZE, SIZE_NONE, KEEPER, KNOW, KNOW_TECH, label, sectorOf, type Opt3 } from '../../data/bank';
+import { SECTORS, STAGE, SIZE, SIZE_NONE, KEEPER, knowOf, label, sectorOf, type Opt3 } from '../../data/bank';
 import { PROGRAM, type Market } from '../../data/apply';
 import { createTenant, postApplication, tallyLines, claimLines, type Tally, type Claim } from '../../lib/tally';
 import { growth, VID } from '../../lib/experiment';
@@ -85,7 +85,7 @@ const V2 = {
 const TALLY_ONLY = { es: { title: 'Nuevo tally', program: 'Saca tu tally' }, en: { title: 'New tally', program: 'Get your tally (EN)' } };
 
 function describe(a: App) {
-  const F = SOCIOS[a.lang].form, W = a.program.startsWith('tally-') ? { ...L[a.lang], ...TALLY_ONLY[a.lang] } : { ...L[a.lang], program: a.program === PROGRAM.us ? 'Bonsai Portfolio · US' : 'Socios Bonsai · CDMX' };
+  const F = SOCIOS[a.lang].form, W = a.program.startsWith('tally-') ? { ...L[a.lang], ...TALLY_ONLY[a.lang] } : { ...L[a.lang], program: a.program === PROGRAM.us ? 'Bonsai Portfolio · US' : 'Socios Bonsai · México' };
   const lab = (opts: readonly { k: string; label: string }[], k: string) => opts.find(o => o.k === k)?.label ?? k;
   const many = (opts: readonly { k: string; label: string }[], ks: string[]) => ks.map(k => lab(opts, k)).join(', ') || '—';
   const sec = sectorOf(a.sector), n = a.lang === 'en' ? 1 : 0, names = (o: readonly Opt3[], ks: string[]) => ks.map(k => label(o, k, n)).join(', ') || '—';
@@ -106,8 +106,8 @@ function describe(a: App) {
   ];
   if (sec) {                                             // the new form: its own questions, its own rows
     const X = V2[a.lang], [mk, size] = a.ventas.split('-');
-    const mid: [string, string][] = [[X.stage, label(sec.stage ?? STAGE, a.anos, n)], [a.lang === 'en' ? 'Monthly sales' : 'Ventas al mes', label([SIZE_NONE, ...SIZE[mk === 'us' ? 'us' : 'mx']], size, n)],
-      [X.first, names(sec.pains, a.dolor)], [X.know, names([...KNOW, ...KNOW_TECH], a.know)], [X.keeper, label(KEEPER, a.keeper, n)]];
+    const mid: [string, string][] = [[sec.stageQ?.[n] ?? X.stage, label(sec.stage ?? STAGE, a.anos, n)], [a.lang === 'en' ? 'Monthly sales' : 'Ventas al mes', label([SIZE_NONE, ...SIZE[mk === 'us' ? 'us' : 'mx']], size, n)],
+      [X.first, names(sec.pains, a.dolor)], [X.know, names(knowOf(sec), a.know)], [X.keeper, label(KEEPER, a.keeper, n)]];
     rows.splice(2, rows.findIndex(x => x[0] === W.website) - 2, ...mid);
     rows.push([X.hero, a.hero || '—']);
   }
@@ -217,7 +217,7 @@ export const POST: APIRoute = async ({ request, locals, cookies }) => {
   if (isApp) {
     const s = SECTORS.find(x => x.k === b.sector), size = only(s?.k === 'tech' ? [SIZE_NONE, ...SIZE[market]] : SIZE[market], b.size);
     if (s) Object.assign(a, { sector: s.k, giro: only(s.sub, b.sub) || s.k, otro: s.sub.length ? '' : str(b.free, 80), anos: only(s.stage ?? STAGE, b.stage), ventas: size && `${market}-${size}`,
-      dolor: some(s.pains, b.pains), know: some(s.k === 'tech' ? KNOW_TECH : KNOW, b.know), keeper: only(KEEPER, b.keeper), hero: b.hero === 'places' ? 'places' : 'poster', treinta: true, wa_optin: false });
+      dolor: some(s.pains, b.pains), know: some(knowOf(s), b.know), keeper: only(KEEPER, b.keeper), hero: b.hero === 'places' ? 'places' : 'poster', treinta: true, wa_optin: false });
     if (a.email && !emailOk) a.email = '';
   }
   if (onlyTally ? !(a.giro && a.negocio && emailOk) : !(a.sector && a.anos && a.ventas && a.nombre && a.negocio && (market === 'mx' ? phoneOk : emailOk))) return Response.json({ ok: false, error: 'fields' }, { status: 422 });

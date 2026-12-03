@@ -1,0 +1,18 @@
+---
+// /socios/<kind>: the Mexico offer for one kind of business, in Spanish (src/data/audiences.ts). Same hero test as /socios.
+import Apply from '../../views/Apply.astro';
+import { heroVersion } from '../../lib/experiment';
+import { placesLeft } from '../../lib/places';
+import { AUDIENCES, audienceOf } from '../../data/audiences';
+import { pathOf } from '../../data/apply';
+
+export const prerender = false;
+const aud = audienceOf(Astro.params.kind ?? '');
+if (!aud) return new Response(null, { status: 404 });   // Astro fills in the 404 page
+const path = pathOf('mx', 'es', AUDIENCES[aud]);
+if (Astro.url.pathname !== path) return Astro.redirect(path + Astro.url.search, 301);   // the other language's word
+const [hero, left] = await Promise.all([heroVersion(Astro), placesLeft('mx')]);
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+Astro.response.headers.set('Vary', 'Cookie');
+---
+<Apply market="mx" lang="es" hero={hero} left={left} aud={aud} />

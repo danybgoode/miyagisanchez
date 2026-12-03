@@ -5,7 +5,7 @@
 
 export type Pair = readonly [string, string];
 export type Opt3 = readonly [string, string, string];
-export type Sector = { k: string; icon: string; noun: Pair; l: Pair; sub: readonly Opt3[]; stage?: readonly Opt3[]; pains: readonly Opt3[] };
+export type Sector = { k: string; icon: string; noun: Pair; l: Pair; sub: readonly Opt3[]; stage?: readonly Opt3[]; stageQ?: Pair; know?: readonly Opt3[]; pains: readonly Opt3[] };
 
 export const SECTORS: readonly Sector[] = [
   { k: 'food', icon: 'bowl', noun: ['restaurante','restaurant'], l: ['Comida y bebida', 'Food and drink'],
@@ -24,12 +24,17 @@ export const SECTORS: readonly Sector[] = [
     sub: [['mayoreo', 'Mayoreo', 'Wholesale'], ['ruta', 'Reparto en ruta', 'Route delivery'], ['fabrica', 'Fábrica o maquila', 'Manufacturing'], ['importador', 'Importación', 'Importing']],
     pains: [['pedidos-por-whatsapp', 'Pedidos por WhatsApp', 'Orders by text'], ['cobranza', 'Cobranza', 'Collections'], ['inventario', 'Inventario', 'Inventory'], ['rutas', 'Rutas', 'Routes'], ['precios-por-cliente', 'Precios por cliente', 'Prices per customer'], ['capturar-todo-dos-veces', 'Capturar todo dos veces', 'Typing everything twice']] },
   { k: 'tech', icon: 'rocket', noun: ['startup','startup'], l: ['Software y tecnología', 'Software and tech'],
-    sub: [['saas', 'SaaS', 'SaaS'], ['app', 'App de consumo', 'Consumer app'], ['market', 'Marketplace', 'Marketplace'], ['ia', 'Producto de IA', 'AI product'], ['hard', 'Hardware', 'Hardware'], ['agencia', 'Software a la medida', 'Custom software']],
+    sub: [['saas', 'SaaS', 'SaaS'], ['app', 'App de consumo', 'Consumer app'], ['market', 'Marketplace', 'Marketplace'], ['ia', 'Producto de IA', 'AI product'], ['hard', 'Hardware', 'Hardware']],
     stage: [['live', 'En vivo, sin cobrar', 'Live, not charging'], ['first', 'Primeros clientes', 'First paying customers'], ['rep', 'Vende cada mes', 'Selling every month'], ['scale', 'Creciendo con equipo', 'Scaling with a team']],
     pains: [['publicar-mas-rapido', 'Publicar más rápido', 'Shipping faster'], ['decidir-que-construir', 'Decidir qué construir', 'Deciding what to build'], ['prueban-y-no-se-quedan', 'Prueban y no se quedan', 'They sign up and leave'], ['cobrar-y-suscripciones', 'Cobrar y suscripciones', 'Billing and subscriptions'], ['no-se-que-usan', 'No sé qué usan', 'I can’t see what they use'], ['calidad-y-caidas', 'Calidad y caídas', 'Bugs and outages']] },
   { k: 'pro', icon: 'case', noun: ['despacho','firm'], l: ['Servicios profesionales', 'Professional services'],
-    sub: [['conta', 'Contadores o abogados', 'Accounting or legal'], ['arq', 'Arquitectura o diseño', 'Architecture or design'], ['agencia', 'Agencia', 'Agency'], ['escuela', 'Escuela o cursos', 'School or courses'], ['inmob', 'Inmobiliaria', 'Real estate']],
+    sub: [['conta', 'Contadores o abogados', 'Accounting or legal'], ['arq', 'Arquitectura o diseño', 'Architecture or design'], ['escuela', 'Escuela o cursos', 'School or courses'], ['inmob', 'Inmobiliaria', 'Real estate']],
     pains: [['conseguir-clientes', 'Conseguir clientes', 'Finding clients'], ['perseguir-documentos', 'Perseguir documentos', 'Chasing documents'], ['propuestas', 'Propuestas', 'Proposals'], ['cobrar-a-tiempo', 'Cobrar a tiempo', 'Getting paid on time'], ['horas-sin-facturar', 'Horas sin facturar', 'Unbilled hours'], ['todo-pasa-por-mi', 'Todo pasa por mí', 'Everything goes through me']] },
+  { k: 'agency', icon: 'horn', noun: ['agencia','agency'], l: ['Agencia de marketing, software o SEO', 'Marketing, software or SEO agency'],
+    sub: [['marketing', 'Marketing y redes', 'Marketing and social'], ['software', 'Software y web', 'Software and web'], ['seo', 'SEO y contenido', 'SEO and content'], ['ads', 'Publicidad pagada', 'Paid ads'], ['diseno', 'Diseño y marca', 'Design and branding']],
+    stageQ: ['¿Cuántas personas son?', 'How many of you are there?'], stage: [['solo', 'Solo yo', 'Just me'], ['t2', '2', '2'], ['t3-10', '3 a 10', '3–10'], ['t11-30', '11 a 30', '11–30'], ['t31', 'Más de 30', 'Over 30']],
+    know: [['profit', '¿Qué cliente me deja?', 'Which clients make money?'], ['price', '¿Subo mis igualas?', 'Do I raise retainers?'], ['hire', '¿Puedo contratar?', 'Can I hire?'], ['cash', '¿Me alcanza para la nómina?', 'Can I make payroll?'], ['owed', '¿Quién me debe?', 'Who owes me?']],
+    pains: [['nuestro-software', 'Nuestro propio software, siempre en pausa', 'Our own software, always on hold'], ['horas-sin-facturar', 'Horas y cambios que no cobro', 'Hours and revisions I don’t bill'], ['todo-pasa-por-mi', 'Todo pasa por mí', 'Everything goes through me'], ['parecernos', 'Parecernos a las demás', 'Looking like every other agency'], ['aprobaciones', 'Aprobaciones y accesos', 'Chasing approvals and logins'], ['propuestas', 'Cotizar y dar precio', 'Quoting and pricing']] },
   { k: 'other', icon: 'plus', noun: ['negocio','business'], l: ['Otro', 'Something else'],
     sub: [],
     pains: [['tomar-pedidos', 'Tomar pedidos', 'Taking orders'], ['cobrar', 'Cobrar', 'Getting paid'], ['inventario', 'Inventario', 'Inventory'], ['mi-equipo', 'Mi equipo', 'My team'], ['conseguir-clientes', 'Conseguir clientes', 'Finding customers'], ['saber-como-voy', 'Saber cómo voy', 'Knowing where I stand']] },
@@ -42,6 +47,9 @@ export const KEEPER: readonly Opt3[] = [['software', 'Un sistema', 'Software'], 
 export const KNOW: readonly Opt3[] = [['profit', '¿Estoy ganando?', 'Am I making money?'], ['cash', '¿Me alcanza para la nómina?', 'Can I make payroll?'], ['owed', '¿Quién me debe?', 'Who owes me?'], ['hire', '¿Puedo contratar?', 'Can I hire?'], ['price', '¿Estoy cobrando bien?', 'Am I charging enough?']];
 export const KNOW_TECH: readonly Opt3[] = [['runway', '¿Cuánto tiempo me queda?', 'How long do we have?'], ['profit', '¿Cada cliente deja?', 'Does each customer pay off?'], ['hire', '¿Puedo contratar?', 'Can I hire?'], ['price', '¿Estoy cobrando bien?', 'Am I charging enough?'], ['cash', '¿Qué viene este mes?', 'What’s due this month?']];
 
+/** What they'd like to know on Mondays, for this industry. */
+export const knowOf = (s?: Sector) => s?.know ?? (s?.k === 'tech' ? KNOW_TECH : KNOW);
+
 /** Line icons: 24-unit grid, 2px stroke, square caps. */
 export const ICONS: Record<string, string> = {
   bowl: '<path d="M3 11h18a9 7 0 0 1-18 0z"/><path d="M8 7V4M12 7V3M16 7V4"/><path d="M7 21h10"/>',
@@ -50,6 +58,7 @@ export const ICONS: Record<string, string> = {
   wrench: '<path d="M14.5 3.5a5 5 0 0 0 5.9 6.6L10 20.5 5 21l.5-5L15.9 5.6a5 5 0 0 1-1.4-2.1z"/>',
   box: '<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>',
   rocket: '<path d="M12 2c4 3 5 7 4.5 11L12 17l-4.5-4C7 9 8 5 12 2z"/><circle cx="12" cy="9" r="1.6"/><path d="M7.5 13 4 17l4-.5M16.5 13 20 17l-4-.5M10.5 19.5 12 22l1.5-2.5"/>',
+  horn: '<path d="M3 10v5h4l9 5V5L7 10z"/><path d="M19.5 9.5v6M7 15l1.5 6"/>',
   case: '<rect x="3" y="7" width="18" height="13"/><path d="M9 7V4h6v3M3 13h18"/>',
   plus: '<path d="M12 4v16M4 12h16"/>',
 };

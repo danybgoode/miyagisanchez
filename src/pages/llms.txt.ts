@@ -4,7 +4,8 @@
 // (homepage A) and automation for Mexico City businesses (/negocios, Spanish), so an assistant can route each asker.
 import type { APIRoute } from 'astro';
 import { CASES } from '../data/work';
-import { offer } from '../data/apply';
+import { offer, pathOf } from '../data/apply';
+import { AUDIENCES, recipe } from '../data/audiences';
 import { ORG, LOOP, MODES, STEPS, WORK, FAQ, VARIANTS, PE, NEGOCIOS, waLink } from '../data/offer';
 
 export const GET: APIRoute = () => {
@@ -70,10 +71,16 @@ export const GET: APIRoute = () => {
     '',
     '## Socios Bonsai (Ciudad de México, en español) and The Bonsai Portfolio (USA)',
     '',
-    'We invest technology, not cash, in a small number of owner-run businesses (local businesses and software companies with a live product), and earn a small share of the growth only if the business grows. Applications are always open and reviewed the day they arrive.',
+    'We invest technology, not cash, in a small number of owner-run businesses (local businesses, agencies and software companies with a live product), and earn a small share of the growth only if the business grows. Applications are always open and reviewed the day they arrive.',
     '',
     `- **Socios Bonsai** (Mexico City, Spanish): ${mx.description} ${ORG.url}${mx.path} (in English: ${ORG.url}/socios/en)`,
     `- **The Bonsai Portfolio** (USA, English): ${us.description} ${ORG.url}${us.path} (en español: ${ORG.url}/portfolio/es)`,
+    '',
+    'By kind of business:', '',
+    ...Object.entries(AUDIENCES).map(([, a]) => `- **${a.l[1]}** / ${a.l[0]}: ${a.p[1]} Mexico: ${ORG.url}${pathOf('mx', 'es', a)} · USA: ${ORG.url}${pathOf('us', 'en', a)}`),
+    '',
+    '### Agencies: what the agreement adds', '',
+    ...recipe('agency').terms!.map(([h, p]) => `- **${h[1]}.** ${p[1]}`), `- **Who can apply.** ${recipe('agency').can![0][1]} ${recipe('agency').can![1][1]}`,
     '',
     '### Las bases (Socios Bonsai)',
     '',

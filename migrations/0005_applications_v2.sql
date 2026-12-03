@@ -1,5 +1,5 @@
 -- Applications v2 (2026-12): industry first, no account created by applying, reminders, and which hero they saw.
-ALTER TABLE applications ADD COLUMN sector    TEXT;   -- food | health | retail | service | dist | tech | pro | other (src/data/bank.ts); NULL on older rows
+ALTER TABLE applications ADD COLUMN sector    TEXT;   -- food | health | retail | service | dist | tech | pro | agency | other (src/data/bank.ts); NULL on older rows
 ALTER TABLE applications ADD COLUMN know      TEXT;   -- comma-separated: what they'd like to know every Monday
 ALTER TABLE applications ADD COLUMN keeper    TEXT;   -- who keeps the books today
 ALTER TABLE applications ADD COLUMN hero      TEXT;   -- poster | places (Golden Frijoles experiment on socios.five_places_enabled)

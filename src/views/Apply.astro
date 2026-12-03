@@ -3,57 +3,63 @@
 // The first question of the form is in the hero: tapping an industry starts the application (3 steps), which posts to
 // /api/apply and ends in a receipt. tally is offered after it, as a separate and optional card. Copy: src/data/apply.ts;
 // questions: src/data/bank.ts. `hero` is the A/B test (src/lib/experiment.ts). ?s=<industry> comes from that industry's ad.
+// `aud` is a page for one kind of business (src/data/audiences.ts): it opens on that business's own first question.
 // Events (tally + dataLayer): application_started (first industry tap), application_step 2 and 3, application_submitted,
 // tally_create_clicked, tally_declined. Golden Frijoles gets application_started from /api/e and application_submitted from the worker.
 import Landing from '../layouts/Landing.astro';
 import { ORG } from '../data/offer';
 import { PHONE_CODES, SOCIOS } from '../data/socios';
-import { offer, formCopy, PATHS, PLACES, WIDTH, type Market, type Lang, type Hero } from '../data/apply';
-import { SECTORS, STAGE, SIZE, SIZE_NONE, KEEPER, KNOW, KNOW_TECH, ICONS, sectorOf, type Opt3 } from '../data/bank';
+import { AUDIENCES, recipe } from '../data/audiences';
+import { offer, formCopy, pathOf, PLACES, WIDTH, type Market, type Lang, type Hero } from '../data/apply';
+import { SECTORS, STAGE, SIZE, SIZE_NONE, KEEPER, knowOf, ICONS, sectorOf, type Opt3 } from '../data/bank';
 
-interface Props { market: Market; lang: Lang; hero: Hero; left: number }
+interface Props { market: Market; lang: Lang; hero: Hero; left: number; aud?: string }
 const { market, lang, left } = Astro.props;
 const hero: Hero = left > 0 ? Astro.props.hero : 'poster';     // no places, no "five places"
 const L = lang === 'en' ? 1 : 0;
-const O = offer(market, lang, left);
-const picked = sectorOf(Astro.url.searchParams.get('s') ?? '');
-const noun = (picked ?? SECTORS[SECTORS.length - 1]).noun[L];
+const R = Astro.props.aud ? recipe(Astro.props.aud, Astro.url.searchParams.get('k') ?? '') : undefined;
+const O = offer(market, lang, left, new Date(), R);
+const picked = sectorOf(R?.key ?? Astro.url.searchParams.get('s') ?? '');
+const noun = (R?.word ?? (picked ?? SECTORS[SECTORS.length - 1]).noun)[L], lines = noun.split('|');
 const fill = (w: string, share = 99) => `font-size:${Math.min(share / (WIDTH[w] ?? 4), 40).toFixed(2)}cqw`;
 const other: Lang = lang === 'es' ? 'en' : 'es';
-const langs = [{ hreflang: market === 'mx' ? 'es-MX' : 'es-US', href: PATHS[market].es }, { hreflang: market === 'mx' ? 'en-MX' : 'en-US', href: PATHS[market].en }];
+const langs = [{ hreflang: market === 'mx' ? 'es-MX' : 'es-US', href: pathOf(market, 'es', R) }, { hreflang: market === 'mx' ? 'en-MX' : 'en-US', href: pathOf(market, 'en', R) }];
 const o2 = (o: readonly Opt3[]) => o.map(x => [x[0], x[L + 1]]);
 const client = {
-  market, lang, hero, path: O.path, wa: ORG.whatsapp, program: O.name, f: formCopy(market, lang), codes: PHONE_CODES, code: market === 'mx' ? '52' : '1', doms: SOCIOS[market === 'mx' ? 'es' : 'en'].form.emailDomains,
-  sectors: SECTORS.map(s => ({ k: s.k, icon: ICONS[s.icon], l: s.l[L], sub: o2(s.sub), stage: s.stage ? o2(s.stage) : null, pains: o2(s.pains) })),
-  stage: o2(STAGE), size: o2(SIZE[market]), none: o2([SIZE_NONE])[0], keeper: o2(KEEPER), know: o2(KNOW), knowTech: o2(KNOW_TECH), share: { text: O.shareText, url: O.shareUrl },
+  aud: R ? { s: R.key, sub: R.sub, k: R.kind || R.key } : null, market, lang, hero, path: O.path, wa: ORG.whatsapp, program: O.name, f: formCopy(market, lang), codes: PHONE_CODES, code: market === 'mx' ? '52' : '1', doms: SOCIOS[market === 'mx' ? 'es' : 'en'].form.emailDomains,
+  sectors: SECTORS.map(s => ({ k: s.k, icon: ICONS[s.icon], l: s.l[L], sub: o2(s.sub), stage: s.stage ? o2(s.stage) : null, stageQ: s.stageQ?.[L] ?? '', know: o2(knowOf(s)), pains: o2(s.pains) })),
+  stage: o2(STAGE), size: o2(SIZE[market]), none: o2([SIZE_NONE])[0], keeper: o2(KEEPER), share: { text: O.shareText, url: O.shareUrl }, q1: O.q1,
 };
 const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: lang === 'es' ? 'es-MX' : 'en-US', mainEntity: O.faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }];
 const shareHref = lang === 'es' ? `https://wa.me/?text=${encodeURIComponent(`${O.shareText} ${O.shareUrl}`)}` : `mailto:?subject=${encodeURIComponent(O.name)}&body=${encodeURIComponent(`${O.shareText} ${O.shareUrl}`)}`;
 ---
 <Landing lang={lang} path={O.path} title={O.title} description={O.description} schema={schema} tag={O.name} ogImage={O.og} langs={langs} focus
-  alt={{ href: PATHS[market][other], label: lang === 'es' ? 'English' : 'Español', hreflang: other }} blurb={O.description}>
+  alt={{ href: pathOf(market, other, R), label: lang === 'es' ? 'English' : 'Español', hreflang: other }} blurb={O.description}>
 <main class="ap" data-hero={hero}>
 <div id="offer">
   <section class="ap-hero">
     {hero === 'poster' ? (
       <div class="poster">
         <div class="top"><span>{O.name} 2027</span><span>{O.place}</span></div>
-        <h1><span style={fill(O.wanted)}>{O.wanted}</span>{' '}<span class="n" style={fill(noun, 94)}>{noun}</span></h1>
+        <h1><span style={fill(O.wanted)}>{O.wanted}</span>{lines.map(x => <>{' '}<span class="n" style={fill(x, 94)}>{x}</span></>)}</h1>
+        {R?.strip && <p class="strip">{R.strip[L]}</p>}
         <div class="rw"><small>{O.reward}</small><b>{O.rewardV}</b></div>
         <p>{O.posterP}</p>
       </div>
     ) : (
       <div class="seats">
-        <div class="top"><span>{picked ? `${O.wanted} ${noun}` : `${O.name} 2027`}</span><span>{O.place}</span></div>
+        <div class="top"><span>{picked ? `${O.wanted} ${lines.join(' ')}` : `${O.name} 2027`}</span><span>{O.place}</span></div>
         <h1>{O.placesH}</h1>
+        {R?.strip && <p class="strip">{R.strip[L]}</p>}
         <div class="row" aria-hidden="true">{Array.from({ length: PLACES }, (_, i) => i < PLACES - left ? <i class="gone">{O.taken}</i> : <i class={i === PLACES - left ? 'me' : ''}>{i === PLACES - left ? O.you : i + 1}</i>)}</div>
         <p>{O.placesP}</p>
       </div>
     )}
     <div class="ask" id="apply">
-      <h2>{O.q1}</h2>
-      <div class="tiles">{SECTORS.map(s => <button type="button" data-sector={s.k} class={picked?.k === s.k ? 'on' : ''}><Fragment set:html={`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">${ICONS[s.icon]}</svg>`} /><span>{s.l[L]}</span></button>)}</div>
-      <p class="hint">{O.q1p}</p>
+      <h2 id="askH">{O.qk ?? O.q1}</h2>
+      {R && <div class="tiles" id="kinds">{sectorOf(R.key)!.sub.map(x => <button type="button" data-kind={x[0]} class={R.sub === x[0] ? 'on' : ''}><span>{x[L + 1]}</span></button>)}</div>}
+      <div class="tiles" id="all" hidden={!!R}>{SECTORS.map(s => <button type="button" data-sector={s.k} class={picked?.k === s.k ? 'on' : ''}><Fragment set:html={`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">${ICONS[s.icon]}</svg>`} /><span>{s.l[L]}</span></button>)}</div>
+      <p class="hint">{O.q1p}{R && <>{' '}<button type="button" class="others" id="others">{O.others}</button></>}</p>
       {hero === 'poster' && <p class="left"><i aria-hidden="true">{Array.from({ length: PLACES }, (_, i) => <u class={i < left ? '' : 'gone'}></u>)}</i>{O.leftT}</p>}
     </div>
   </section>
@@ -61,6 +67,7 @@ const shareHref = lang === 'es' ? `https://wa.me/?text=${encodeURIComponent(`${O
   <section class="ap-sec"><h2 class="big">{O.putsH}</h2>
     <div class="stack">{O.puts.map(x => <div><b>{x.h}</b><span class="v">{x.v}</span><p>{x.p}</p></div>)}<div><b>{O.pay.h}</b><span class="v">{O.pay.v}</span><p>{O.pay.p}</p></div></div>
   </section>
+  {O.first.length > 0 && <section class="ap-sec"><h2 class="big">{O.firstH}</h2><div class="first">{O.first.map(([h, p]) => <div><b>{h}</b><p>{p}</p></div>)}</div><p class="hint">{O.firstP}</p></section>}
   <section class="ap-sec"><h2 class="big">{O.dealH}</h2>
     <div class="deal">{O.dealRows.map(([h, p]) => <div><b>{h}</b><p>{p}</p></div>)}</div>
     <details class="terms" id="bases"><summary>{O.termsH}</summary><dl>{O.terms.map(([h, p]) => <div><dt>{h}</dt><dd>{p}</dd></div>)}</dl></details>
@@ -69,6 +76,7 @@ const shareHref = lang === 'es' ? `https://wa.me/?text=${encodeURIComponent(`${O
   <section class="when"><h2 class="big">{O.whenH}</h2><p>{O.whenP}</p></section>
   <section class="ap-sec"><h2 class="big">{O.workH}</h2><div class="wk">{O.work.map(([h, p]) => <div><b>{h}</b><span>{p}</span></div>)}</div><p class="more"><a href="/work">{O.workA}</a></p></section>
   <section class="ap-sec">{O.faq.map((f, i) => <details open={i === 0}><summary>{f.q}</summary><p>{f.a}</p></details>)}
+    {!R && <p class="more kinds">{O.kindsH}: {Object.values(AUDIENCES).map((a, i) => <>{i > 0 && ' · '}<a href={pathOf(market, lang, a)} data-keep>{a.l[L]}</a></>)}</p>}
     <p class="more"><a href={shareHref} target="_blank" rel="noopener" data-share="page">{O.shareL}</a></p><p class="legal">{O.legal}</p></section>
 </div>
 <div id="flow" hidden></div>
@@ -92,7 +100,7 @@ const shareHref = lang === 'es' ? `https://wa.me/?text=${encodeURIComponent(`${O
   // tally's script is deferred and this one is not: events wait for it, so the first tap is never lost.
   var wait = [];
   function ev(name, p) {
-    p = Object.assign({ variant: vid || 'default', lang: C.lang, market: C.market, hero: C.hero, sector: st.s }, p || {});
+    p = Object.assign({ variant: vid || 'default', lang: C.lang, market: C.market, hero: C.hero, sector: st.s, audience: C.aud ? C.aud.k : '' }, p || {});
     try { (window.dataLayer = window.dataLayer || []).push(Object.assign({ event: name, program: C.path }, p)); } catch (e) {}
     if (window.tally) { try { window.tally(name, p); } catch (e) {} } else wait.push([name, p]);
   }
@@ -128,8 +136,8 @@ const shareHref = lang === 'es' ? `https://wa.me/?text=${encodeURIComponent(`${O
     var s = sector(), tech = s.k === 'tech', b;
     if (st.step === 1) b = '<h2 tabindex="-1">' + F.s1 + '</h2><div class="picked">' + ic(s.icon) + '<span>' + esc(s.l) + '</span><button type="button" data-act="change">' + F.change + '</button></div>' +
       (s.sub.length ? ask('sub', F.sub, '', chips('sub', s.sub)) : '<div class="q">' + input('free', F.free, '', 'maxlength="80" autocomplete="off"') + '</div>') +
-      ask('stage', s.stage ? F.stageTech : F.stage, '', chips('stage', s.stage || C.stage)) + ask('size', tech ? F.sizeTech : F.size, F.sizeH, chips('size', (tech ? [C.none] : []).concat(C.size)));
-    else if (st.step === 2) b = '<h2 tabindex="-1">' + F.s2 + '</h2>' + ask('pains', F.pains, F.upTo2, chips('pains', s.pains, 2)) + ask('know', F.know, F.upTo2, chips('know', tech ? C.knowTech : C.know, 2)) + ask('keeper', F.keeper, '', chips('keeper', C.keeper));
+      ask('stage', s.stageQ || (s.stage ? F.stageTech : F.stage), '', chips('stage', s.stage || C.stage)) + ask('size', tech ? F.sizeTech : F.size, F.sizeH, chips('size', (tech ? [C.none] : []).concat(C.size)));
+    else if (st.step === 2) b = '<h2 tabindex="-1">' + F.s2 + '</h2>' + ask('pains', F.pains, F.upTo2, chips('pains', s.pains, 2)) + ask('know', F.know, F.upTo2, chips('know', s.know, 2)) + ask('keeper', F.keeper, '', chips('keeper', C.keeper));
     else {
       var ph = '<div class="q"><label for="f-phone">' + F.phone + '<small>' + F.phoneH + '</small></label><div class="phone"><select class="in" id="f-code" aria-label="' + F.code + '">' + C.codes.map(function (c) { return '<option value="' + c.code + '"' + (c.code === st.code ? ' selected' : '') + '>' + c.label + '</option>'; }).join('') + '</select><input class="in" id="f-phone" data-in="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="22" placeholder="' + F.phonePh + '" value="' + esc(st.phone) + '"></div><p class="ferr" id="e-phone" hidden>' + F.phoneErr + '</p></div>';
       var em = '<div class="q">' + input('mail', F.email, F.emailH, 'type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120" placeholder="' + F.emailPh + '"') + '<div class="doms">' + C.doms.map(function (d) { return '<button type="button" data-dom="' + d + '">@' + d + '</button>'; }).join('') + '</div><p class="ferr" id="e-mail" hidden>' + F.emailErr + '</p></div>';
@@ -156,8 +164,14 @@ const shareHref = lang === 'es' ? `https://wa.me/?text=${encodeURIComponent(`${O
     if (st.step === 3) found();
     stick();
   }
-  function stick() { $('#sticky').classList.toggle('in', !$('#offer').hidden && $('#apply .tiles').getBoundingClientRect().bottom < 40); }
+  function stick() { $('#sticky').classList.toggle('in', !$('#offer').hidden && $('#apply .tiles:not([hidden])').getBoundingClientRect().bottom < 40); }
   function go(step, replace) { st.step = step; keep(); history[replace ? 'replaceState' : 'pushState']({ step: step }, ''); if (step > 1) ev('application_step', { step: step }); show(true); }
+  function begin(s, sub) {                               // the first answer: the industry, and on its own page the kind too
+    if (st.s !== s) Object.assign(st, { s: s, sub: '', free: '', stage: '', size: '', pains: [], know: [] });
+    if (sub) st.sub = sub;
+    if (!st.began) { st.began = true; ev('application_started'); beacon('application_started'); }
+    go(1);
+  }
   function found() {
     var t = st.biz.trim(), ig = t.match(/^@([A-Za-z0-9._]{2,30})$/) || t.match(/instagram\.com\/([A-Za-z0-9._]{2,30})/i), url = !ig && t.match(/^(https?:\/\/)?((?:[a-z0-9-]+\.)+[a-z]{2,})(\/\S*)?$/i), p = $('#found');
     if (p) { p.hidden = !(ig || url); p.textContent = ig ? 'Instagram · @' + ig[1] : url ? F.site + ' · ' + url[2].toLowerCase() : ''; }
@@ -185,11 +199,10 @@ const shareHref = lang === 'es' ? `https://wa.me/?text=${encodeURIComponent(`${O
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('button,a'); if (!b) return; var d = b.dataset;
-    if (d.sector) {
-      if (!st.began) { st.began = true; st.s = d.sector; ev('application_started'); beacon('application_started'); }
-      if (st.s !== d.sector) Object.assign(st, { s: d.sector, sub: '', free: '', stage: '', size: '', pains: [], know: [] });
-      return go(1);
-    }
+    if (d.sector) return begin(d.sector);
+    if (d.kind) return begin(C.aud.s, d.kind);
+    if (b.id === 'others') { $('#kinds').hidden = true; $('#all').hidden = false; $('#askH').textContent = C.q1; b.remove(); $('#all button').focus(); return; }
+    if ('keep' in d) { b.href = b.getAttribute('href').split('?')[0] + location.search; return; }
     if (d.set) {
       if (d.many) { var a = st[d.set], i = a.indexOf(d.k); if (i >= 0) a.splice(i, 1); else if (a.length < +d.many) a.push(d.k); else return; b.setAttribute('aria-pressed', String(i < 0)); }
       else { st[d.set] = d.k; b.parentElement.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); }); }
@@ -197,7 +210,7 @@ const shareHref = lang === 'es' ? `https://wa.me/?text=${encodeURIComponent(`${O
     }
     if (d.dom) { st.mail = st.mail.trim().split('@')[0] + '@' + d.dom; var m = $('#f-mail'); m.value = st.mail; bad('mail', false); if (st.mail[0] === '@') { m.focus(); m.setSelectionRange(0, 0); } return check(); }
     if (d.act) return history.back();
-    if (b.id === 'start') { if (st.s && sector()) return go(1); $('#apply').scrollIntoView({ behavior: 'smooth' }); return; }
+    if (b.id === 'start') { if (C.aud && $('#all').hidden) return begin(C.aud.s, st.s === C.aud.s && st.sub || C.aud.sub); if (st.s && sector()) return go(1); $('#apply').scrollIntoView({ behavior: 'smooth' }); return; }
     if (b.id === 'tyGo') return ev('tally_create_clicked');
     if (b.id === 'tyNo') { ev('tally_declined'); $('#ty').innerHTML = '<div class="logo">TALLY</div><p>' + (sent.receipt ? F.tyLater : F.tyLaterWa) + '</p>'; return; }
     if (d.share) { ev('share_clicked', { where: d.share }); if (C.lang === 'en' && navigator.share) { e.preventDefault(); navigator.share({ title: C.program, text: C.share.text, url: C.share.url }).catch(function () {}); } return; }
@@ -238,6 +251,8 @@ const shareHref = lang === 'es' ? `https://wa.me/?text=${encodeURIComponent(`${O
 .poster small{display:block;font:700 13px/1.1 var(--mono);text-transform:uppercase;margin-bottom:5px}
 .poster .rw b{display:block;font-weight:900;font-stretch:62%;font-size:clamp(34px,5vw,58px);line-height:1;text-transform:uppercase;text-wrap:balance}
 .poster p{line-height:1.38;margin-top:12px}
+.poster .strip{font:700 clamp(12px,3.6vw,16px)/1.3 var(--mono);margin:0 0 11px;white-space:nowrap}
+.seats .strip{font:700 clamp(12px,3.6vw,16px)/1.3 var(--mono);margin:-6px 0 14px;white-space:nowrap}
 .seats{background:var(--ink);color:var(--paper);padding:16px;box-shadow:6px 6px 0 var(--acid)}
 .seats h1{font-weight:900;font-stretch:62%;text-transform:uppercase;font-size:clamp(46px,7.4vw,96px);line-height:.94;margin:14px 0 16px;text-wrap:balance;color:var(--acid)}
 .seats .row{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:16px}
@@ -256,6 +271,9 @@ const shareHref = lang === 'es' ? `https://wa.me/?text=${encodeURIComponent(`${O
 .stack{border:1.5px solid var(--ink);background:#FFFDF6}
 .stack>div{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:15px 16px;border-bottom:1.5px solid var(--ink)}.stack>div:last-child{border:0;background:var(--acid)}
 .stack b{font-weight:800;font-size:20px;line-height:1.15}.stack .v{font:700 17px/1.3 var(--mono);white-space:nowrap}.stack p{grid-column:1/-1;color:var(--ink2);max-width:46em}
+.tiles button[data-sector=other],.tiles button[data-kind]:last-child:nth-child(odd){grid-column:1/-1}
+.ap .others{display:block;background:none;border:0;padding:0;min-height:44px;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+@media(min-width:800px){.first{display:grid;grid-template-columns:repeat(3,1fr);column-gap:30px}}.first div{border-top:1.5px solid var(--ink);padding:13px 0}.first b{display:block;font-weight:800;font-size:20px;line-height:1.2;margin-bottom:3px}.first p{color:var(--ink2)}
 @media(min-width:800px){.deal{display:grid;grid-template-columns:1fr 1fr;column-gap:40px}}
 .deal div{border-top:1.5px solid var(--ink);padding:13px 0}.deal b{display:block;font-weight:800;font-size:19px}.deal p{color:var(--ink2)}
 .ap details{border-top:1.5px solid var(--ink);padding:12px 0}.ap summary{font-weight:750;font-size:19px;cursor:pointer;min-height:32px}.ap details p{margin-top:8px;max-width:44em}
