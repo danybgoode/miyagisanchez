@@ -9,18 +9,21 @@
 //   to Email Routing *verified* addresses on this plan (recipient_plan_restricted) and daniel@ is a forwarding alias, so it goes
 //   to the verified inbox daniel@ forwards to: secret ALERT_EMAIL_TO (kept out of the public repo).
 // A missing secret or binding skips that channel; the application is already saved.
-// Get your tally (tally/plans/get-your-tally.md, S1/S2): before answering, the worker asks tally to create the tenant
-// (POST <TALLY_URL>/api/tenants, X-Tally-Key = secret TALLY_TENANTS_KEY) and returns the link, so the success screen is
-// the owner's tally. If tally is slow or down the application still succeeds ({tally: 'pending'}); tally_status in D1
-// says so and the Telegram alert carries a re-send command. The alert gives Daniel the owner-view link and, when they
-// opted in, a tap-to-send WhatsApp welcome with their link (stage 0: a person taps Send).
+// Two forms post here:
+// - form: 'application' (/socios, /portfolio, in both languages; src/data/bank.ts). Applying creates no account: the worker
+//   hands the application to tally (POST <TALLY_URL>/api/applications), which emails the receipt and answers with a private
+//   link to create a tally from it later. Two reminders go out from the cron (src/lib/tally.ts), never more.
+// - form: 'tally' (/tally, /en/tally; program tally-mx | tally-us): an account is the point, so tally creates it at once
+//   (POST /api/tenants) and the answer is the link to open it.
+// If tally is slow or down the application still succeeds and the cron tries again (tally_status = 'pending').
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { SOCIOS } from '../../data/socios';
-import { createTenant, tallyLines, type Tally } from '../../lib/tally';
+import { SECTORS, STAGE, SIZE, SIZE_NONE, KEEPER, KNOW, KNOW_TECH, label, sectorOf, type Opt3 } from '../../data/bank';
+import { PROGRAM, type Market } from '../../data/apply';
+import { createTenant, postApplication, tallyLines, claimLines, type Tally, type Claim } from '../../lib/tally';
+import { growth, VID } from '../../lib/experiment';
 
-// /tally and /en/tally post here too, with form: 'tally' (program tally-mx | tally-us): only business, type and email are
-// required, and it is not an investment application. tally emails the owner their link.
 export const prerender = false;
 const ONE_YEAR = 60 * 60 * 24 * 365;
 const ALERT_TO = 'daniel@despachobonsai.com';
@@ -33,6 +36,7 @@ type App = {
   nombre: string; negocio: string; phone: string; email: string; treinta: boolean; utm: Record<string, string>;
   website: string; instagram: string; phone_code: string;
   tools: string[]; giro_q: string; money: { sueldo: string; meta: number; fijos: number }; wa_optin: boolean;
+  sector: string; know: string[]; keeper: string; hero: string;
   country: string; region: string; city: string; tz: string; browser_lang: string; device: string; referrer: string; landing: string; secs: number;
 };
 type D1 = { prepare(q: string): { bind(...v: unknown[]): { run(): Promise<unknown> } } };
@@ -74,13 +78,18 @@ const L = {
         website: 'Website / Instagram', where: 'From', device: 'Device', maps: 'Find on Maps', site: 'Open website', formTime: 'Filled the form in' },
 } as const;
 
+const V2 = {
+  es: { stage: 'En qué punto está', first: 'Resolver primero', know: 'Quiere saber los lunes', keeper: 'Lleva las cuentas', hero: 'Vio' },
+  en: { stage: 'Where it is today', first: 'Fix first', know: 'Wants to know on Mondays', keeper: 'Keeps the books', hero: 'Saw' },
+} as const;
 const TALLY_ONLY = { es: { title: 'Nuevo tally', program: 'Saca tu tally' }, en: { title: 'New tally', program: 'Get your tally (EN)' } };
 
 function describe(a: App) {
-  const F = SOCIOS[a.lang].form, W = a.program.startsWith('tally-') ? { ...L[a.lang], ...TALLY_ONLY[a.lang] } : L[a.lang];
+  const F = SOCIOS[a.lang].form, W = a.program.startsWith('tally-') ? { ...L[a.lang], ...TALLY_ONLY[a.lang] } : { ...L[a.lang], program: a.program === PROGRAM.us ? 'Bonsai Portfolio · US' : 'Socios Bonsai · CDMX' };
   const lab = (opts: readonly { k: string; label: string }[], k: string) => opts.find(o => o.k === k)?.label ?? k;
   const many = (opts: readonly { k: string; label: string }[], ks: string[]) => ks.map(k => lab(opts, k)).join(', ') || '—';
-  const giro = a.giro === 'otro' || a.giro === 'other' ? `${lab(F.giros, a.giro)}: ${a.otro || '—'}` : lab(F.giros, a.giro);
+  const sec = sectorOf(a.sector), n = a.lang === 'en' ? 1 : 0, names = (o: readonly Opt3[], ks: string[]) => ks.map(k => label(o, k, n)).join(', ') || '—';
+  const giro = sec ? [sec.l[n], label(sec.sub, a.giro, n) !== sec.k ? label(sec.sub, a.giro, n) : '', a.otro].filter(Boolean).join(' · ') : a.giro === 'otro' || a.giro === 'other' ? `${lab(F.giros, a.giro)}: ${a.otro || '—'}` : lab(F.giros, a.giro);
   const src = [a.variant ? `ad ${a.variant}` : W.direct, a.utm.utm_source, a.utm.utm_campaign].filter(Boolean).join(' · ');
   const digits = a.phone.replace(/\D/g, '');   // stored as +E.164 (country code picked in the form)
   const wa = digits ? `https://wa.me/${digits}` : '';
@@ -95,12 +104,26 @@ function describe(a: App) {
     [W.where, [where, a.tz].filter(Boolean).join(' · ') || '—'], [W.device, a.device || '—'], [W.source, src],
     [W.formTime, a.secs ? `${Math.floor(a.secs / 60)}m ${a.secs % 60}s` : '—'],
   ];
-  return { W, giro, rows, wa, maps, where };
+  if (sec) {                                             // the new form: its own questions, its own rows
+    const X = V2[a.lang], [mk, size] = a.ventas.split('-');
+    const mid: [string, string][] = [[X.stage, label(sec.stage ?? STAGE, a.anos, n)], [a.lang === 'en' ? 'Monthly sales' : 'Ventas al mes', label([SIZE_NONE, ...SIZE[mk === 'us' ? 'us' : 'mx']], size, n)],
+      [X.first, names(sec.pains, a.dolor)], [X.know, names([...KNOW, ...KNOW_TECH], a.know)], [X.keeper, label(KEEPER, a.keeper, n)]];
+    rows.splice(2, rows.findIndex(x => x[0] === W.website) - 2, ...mid);
+    rows.push([X.hero, a.hero || '—']);
+  }
+  return { W, giro, rows, wa, maps, where, sec };
 }
 
-function telegramText(a: App, t?: Tally) {
-  const { W, giro, rows, wa, maps, where } = describe(a);
+function telegramText(a: App, t?: Tally, c?: Claim) {
+  const { W, giro, rows, wa, maps, where, sec } = describe(a);
   const pick = (k: string) => rows.find(r => r[0] === k)?.[1] ?? '';
+  if (sec) return [
+    `🌱 Despacho Bonsai · ${W.title} · ${W.program}`, `${a.negocio || W.noName} · ${giro}`,
+    ...rows.slice(2, rows.findIndex(x => x[0] === W.website)).map(([k, v]) => `${k}: ${v}`),
+    `${a.nombre} · ${a.phone || '—'} · ${a.email || '—'}`, a.website || a.instagram ? `${W.website}: ${a.website || a.instagram}` : '',
+    `${W.where}: ${where || '—'} · ${a.device || '—'}`, `${W.source}: ${pick(W.source)} · ${a.hero} · #${a.id}`,
+    wa || (a.email ? `mailto:${a.email}` : ''), maps ? `Maps: ${maps}` : '', ...(c ? claimLines(a, c) : []),
+  ].filter(Boolean).join('\n');
   return [
     `🌱 Despacho Bonsai · ${W.title} · ${W.program}`,
     `${a.negocio || W.noName} · ${giro}`,
@@ -135,13 +158,13 @@ function emailHtml(a: App) {
 </table></body></html>`;
 }
 
-async function alert(e: Env, a: App, t?: Tally) {
+async function alert(e: Env, a: App, t?: Tally, c?: Claim) {
   const { W } = describe(a);
   const jobs: Promise<unknown>[] = [];
   if (e.TELEGRAM_REPORTS_BOT_TOKEN && e.TELEGRAM_REPORTS_CHAT_ID) {
     jobs.push(fetch(`https://api.telegram.org/bot${e.TELEGRAM_REPORTS_BOT_TOKEN}/sendMessage`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: e.TELEGRAM_REPORTS_CHAT_ID, text: telegramText(a, t), disable_web_page_preview: true }),
+      body: JSON.stringify({ chat_id: e.TELEGRAM_REPORTS_CHAT_ID, text: telegramText(a, t, c), disable_web_page_preview: true }),
     }).then(r => { if (!r.ok) throw new Error(`telegram ${r.status}`); }));
   }
   if (e.MAIL) {
@@ -152,16 +175,22 @@ async function alert(e: Env, a: App, t?: Tally) {
   r.forEach(x => { if (x.status === 'rejected') console.error('socios alert failed:', String(x.reason).slice(0, 200)); });
 }
 
-export const POST: APIRoute = async ({ request, locals }) => {
+/** Keys the form can send, per question: anything else is dropped, so the database only holds answers we have a label for. */
+const only = (opts: readonly Opt3[], v: unknown) => { const k = str(v, 24); return opts.some(o => o[0] === k) ? k : ''; };
+const some = (opts: readonly Opt3[], v: unknown) => list(v, 2).filter(k => opts.some(o => o[0] === k));
+
+export const POST: APIRoute = async ({ request, locals, cookies }) => {
   let b: Record<string, unknown>;
   try { b = await request.json() as Record<string, unknown>; } catch { return Response.json({ ok: false, error: 'json' }, { status: 400 }); }
   if (str(b.hp, 10)) return Response.json({ ok: true });                       // honeypot: bots fill every field
   const lang: Lang = b.lang === 'en' ? 'en' : 'es';
-  const onlyTally = b.form === 'tally';
+  const onlyTally = b.form === 'tally', isApp = b.form === 'application';
+  if (!onlyTally && !isApp) return Response.json({ ok: false, error: 'fields' }, { status: 422 });
+  const market: Market = b.market === 'us' ? 'us' : 'mx';
   const a: App = {
     id: crypto.randomUUID().slice(0, 8),
     at: new Date().toISOString(),
-    lang, program: onlyTally ? (lang === 'en' ? 'tally-us' : 'tally-mx') : lang === 'en' ? 'portfolio-us' : 'socios-mx',
+    lang, program: onlyTally ? (lang === 'en' ? 'tally-us' : 'tally-mx') : PROGRAM[market],
     variant: str(b.variant, 16),
     giro: str(b.giro, 40), otro: str(b.otro, 80), anos: str(b.anos, 10), sucursales: Math.max(1, Math.min(50, Number(b.sucursales) || 1)),
     ventas: str(b.ventas, 16), canales: list(b.canales, 8), dolor: list(b.dolor, 3),
@@ -171,6 +200,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     money: (() => { const m = (b.money && typeof b.money === 'object') ? b.money as Record<string, unknown> : {};
       const n = (v: unknown, max: number) => Math.max(0, Math.min(max, Math.round(Number(v) || 0)));
       return { sueldo: ['no', 'sobra', 'fijo'].includes(String(m.sueldo)) ? String(m.sueldo) : '', meta: n(m.meta, 1e8), fijos: n(m.fijos, 1e9) }; })(),
+    sector: '', know: [], keeper: '', hero: '',
     ...findable(str(b.negocio, 160)), phone_code: str(b.phone_code, 4).replace(/\D/g, ''),
     country: '', region: '', city: '', tz: '', browser_lang: '', device: '', referrer: '', landing: '', secs: 0,
     utm: Object.fromEntries(Object.entries((b.utm && typeof b.utm === 'object') ? b.utm as Record<string, unknown> : {}).slice(0, 6).map(([k, v]) => [str(k, 20), str(v, 100)])),
@@ -184,7 +214,13 @@ export const POST: APIRoute = async ({ request, locals }) => {
   const nd = a.phone.replace(/\D/g, '').length;
   const phoneOk = nd >= 8 && nd <= 15;
   const emailOk = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(a.email);
-  if (onlyTally ? !(a.giro && a.negocio && emailOk) : !a.giro || !a.anos || !a.ventas || !a.nombre || !(lang === 'es' ? phoneOk : emailOk)) return Response.json({ ok: false, error: 'fields' }, { status: 422 });
+  if (isApp) {
+    const s = SECTORS.find(x => x.k === b.sector), size = only(s?.k === 'tech' ? [SIZE_NONE, ...SIZE[market]] : SIZE[market], b.size);
+    if (s) Object.assign(a, { sector: s.k, giro: only(s.sub, b.sub) || s.k, otro: s.sub.length ? '' : str(b.free, 80), anos: only(s.stage ?? STAGE, b.stage), ventas: size && `${market}-${size}`,
+      dolor: some(s.pains, b.pains), know: some(s.k === 'tech' ? KNOW_TECH : KNOW, b.know), keeper: only(KEEPER, b.keeper), hero: b.hero === 'places' ? 'places' : 'poster', treinta: true, wa_optin: false });
+    if (a.email && !emailOk) a.email = '';
+  }
+  if (onlyTally ? !(a.giro && a.negocio && emailOk) : !(a.sector && a.anos && a.ventas && a.nombre && a.negocio && (market === 'mx' ? phoneOk : emailOk))) return Response.json({ ok: false, error: 'fields' }, { status: 422 });
 
   const e = env as unknown as Env;
   if (!e.DB && !e.SOCIOS_APPLICATIONS) return Response.json({ ok: false, error: 'store' }, { status: 503 });
@@ -193,24 +229,36 @@ export const POST: APIRoute = async ({ request, locals }) => {
     e.DB?.prepare(`INSERT INTO applications (id, created_at, program, lang, variant, business, giro, giro_other, years, locations, revenue,
       channels, pains, name, phone, email, wants_30d, utm_source, utm_medium, utm_campaign, utm_content, status,
       website, instagram, phone_code, country, region, city, timezone, browser_lang, device, referrer, landing, form_secs,
-      tools, giro_q, money, wa_optin)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(a.id, a.at, a.program, a.lang, a.variant || null, a.negocio || null, a.giro,
+      tools, giro_q, money, wa_optin, sector, know, keeper, hero)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(a.id, a.at, a.program, a.lang, a.variant || null, a.negocio || null, a.giro,
       a.otro || null, a.anos, a.sucursales, a.ventas, a.canales.join(','), a.dolor.join(','), a.nombre, a.phone || null, a.email || null,
       a.treinta ? 1 : 0, a.utm.utm_source ?? null, a.utm.utm_medium ?? null, a.utm.utm_campaign ?? null, a.utm.utm_content ?? null,
       test ? 'test' : 'new', a.website || null, a.instagram || null, a.phone_code || null, a.country || null, a.region || null,
       a.city || null, a.tz || null, a.browser_lang || null, a.device || null, a.referrer || null, a.landing || null, a.secs || null,
-      a.tools.join(',') || null, a.giro_q || null, JSON.stringify(a.money), a.wa_optin ? 1 : 0).run(),
+      a.tools.join(',') || null, a.giro_q || null, JSON.stringify(a.money), a.wa_optin ? 1 : 0,
+      a.sector || null, a.know.join(',') || null, a.keeper || null, a.hero || null).run(),
     e.SOCIOS_APPLICATIONS?.put(`${lang}:${a.at}:${a.id}`, JSON.stringify(a), { expirationTtl: ONE_YEAR, metadata: { giro: a.giro, ventas: a.ventas, negocio: a.negocio.slice(0, 60) } }),
   ]);
   saved.forEach(x => { if (x.status === 'rejected') console.error('socios save failed:', String(x.reason).slice(0, 200)); });
   if (saved.every(x => x.status === 'rejected')) return Response.json({ ok: false, error: 'store' }, { status: 503 });
 
+  const ctx = (locals as { cfContext?: { waitUntil(p: Promise<unknown>): void } }).cfContext;
+  const later = async (jobs: Promise<unknown>[]) => { const all = Promise.allSettled(jobs); if (ctx) ctx.waitUntil(all); else await all; };
+  const status = (tenant: string | null, st: string) => e.DB?.prepare('UPDATE applications SET tenant = ?, tally_status = ? WHERE id = ?').bind(tenant, st, a.id).run()
+    .catch(err => console.error('tally status:', String(err).slice(0, 200))) ?? Promise.resolve();
+
+  if (isApp) {
+    const c = await postApplication(e, a);
+    if (!c.ok) console.error('tally application:', c.error);
+    // The experiment's guardrail: reported here, once, when the application is really saved.
+    const visitor = cookies.get(VID)?.value ?? '', g = !test && /^[0-9a-f-]{36}$/.test(visitor) ? growth(visitor) : undefined;
+    await later([alert(e, a, undefined, c), status(null, c.ok ? 'applied' : 'pending'),
+      ...(g ? [g.track('application_submitted', { tags: { source: `${market}-${lang}` }, context: { version: 1, subject: { type: 'visitor', id: visitor } } })] : [])]);
+    return Response.json({ ok: true, id: a.id, ...(c.ok ? { claim: c.claim, receipt: !!c.receipt } : {}) });
+  }
+
   const t = await createTenant(e, a);
   if (!t.ok) console.error('tally tenant:', t.error);
-  const record = e.DB?.prepare('UPDATE applications SET tenant = ?, tally_status = ? WHERE id = ?').bind(t.tenant ?? null, t.ok ? 'created' : 'pending', a.id).run()
-    .catch(err => console.error('tally status:', String(err).slice(0, 200)));
-  const job = Promise.all([alert(e, a, t), record]).catch(err => console.error('socios alert:', String(err).slice(0, 200)));
-  const ctx = (locals as { cfContext?: { waitUntil(p: Promise<unknown>): void } }).cfContext;
-  if (ctx) ctx.waitUntil(job); else await job;
+  await later([alert(e, a, t), status(t.tenant ?? null, t.ok ? 'created' : 'pending')]);
   return Response.json(t.ok ? { ok: true, id: a.id, tenant: t.tenant, link: t.link } : { ok: true, id: a.id, tally: 'pending' });
 };

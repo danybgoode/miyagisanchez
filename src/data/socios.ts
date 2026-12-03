@@ -1,12 +1,7 @@
-// Socios Bonsai (/socios, Spanish, Mexico) and The Bonsai Portfolio (/portfolio, English, US): we put technology into
-// local businesses and earn up to 5% of the growth. Campaign pitch: campaign/invest.html (local). Approved ads 2026-12-01:
-// MX1 tortillería, MX3 ticket, MX4 convocatoria (+ MX5 retargeting); US1 PE counter-offer, US4 Hablamos español, US5 invoice.
-// Rules: say what we put in (technology, agents, a person), never open with "it's not money"; "up to 5%", never "we want 5%";
-// "negocios locales", never "de barrio"; no fear-openers ("tu negocio sigue siendo tuyo"); no public hourly rate.
-// Each ad lands on ?v=<id> and the headline matches the ad.
+// The words of the first application form (until 2026-12-05). /tally still asks with them (giros, email domains, phone codes),
+// and src/pages/api/apply.ts reads old records' labels from here. The pages /socios and /portfolio: src/data/apply.ts + bank.ts.
 
 export type Lang = 'es' | 'en';
-export type Variant = { eyebrow: string; h1: string; dot: string; sub: string };
 export type Opt = { k: string; label: string; icon?: string };
 export type Bank = { canales: Opt[]; dolor: Opt[]; q?: string };
 
@@ -25,21 +20,6 @@ export const PHONE_CODES = [
 
 export const SOCIOS = {
   es: {
-    path: '/socios',
-    program: 'Socios Bonsai',
-    title: 'Socios Bonsai · Invertimos tecnología en 5 negocios locales',
-    description: 'Ponemos hasta $200,000 en tecnología, agentes y una persona de nuestro equipo en tu negocio. Ganamos hasta el 5% del crecimiento, solo si creces. Convocatoria abierta en la Ciudad de México.',
-    cap: 'hasta $200,000',
-    capTotal: '$1,000,000',
-    spots: '5 negocios',
-    closes: 'Convocatoria abierta. Revisamos cada aplicación el día que llega.',
-    variants: {
-      default: { eyebrow: 'Convocatoria Socios Bonsai 2027 · Ciudad de México', h1: 'Invertimos $1,000,000 en tecnología en 5 negocios locales.', dot: 'tecnología', sub: 'Ponemos el sistema, los agentes que lo cuidan y una persona de nuestro equipo durante 12 meses. A cambio, hasta el 5% del crecimiento. Ganamos si ganas.' },
-      mx1: { eyebrow: 'Convocatoria Socios Bonsai 2027', h1: 'Queremos ser socios de una tortillería.', dot: 'tortillería', sub: 'Y de una clínica, una fonda, una estética y un taller. Ponemos la tecnología, los agentes y el equipo. Ganamos solo si tú ganas.' },
-      mx3: { eyebrow: 'Socios Bonsai · Ciudad de México', h1: 'Hasta $200,000 en tecnología. Tú pagas $0.', dot: 'tecnología', sub: 'Pedidos, citas, cobranza y números claros, construidos para tu negocio. Nosotros ganamos hasta el 5% de lo que crezcas, y solo si creces.' },
-      mx4: { eyebrow: 'Convocatoria 2027 · CDMX', h1: '$1,000,000 en tecnología para 5 negocios locales.', dot: 'tecnología', sub: 'Tortillerías, taquerías, fondas, clínicas, estéticas, talleres, instaladores y distribuidores con 3 años o más. Lee las bases y aplica en 5 minutos.' },
-      mx5: { eyebrow: 'Socios Bonsai', h1: 'Tú decides. Nosotros construimos.', dot: 'construimos', sub: 'Tú sigues tomando todas las decisiones. Nosotros ponemos el sistema, los agentes y una persona del equipo. Nuestra parte se gana entregando, y la puedes recomprar cuando quieras.' },
-    } as Record<string, Variant>,
     form: {
       steps: ['Tu negocio', 'Cómo trabajas', 'Tus herramientas', 'Contacto'],
       s1: 'Cuéntanos de tu negocio', s2: '¿Cómo trabajas hoy?', s3: '¿Cómo te encontramos?',
@@ -104,73 +84,8 @@ export const SOCIOS = {
       error: 'No pudimos enviar tu aplicación. Mándanosla por WhatsApp y la registramos nosotros:',
       waIntro: 'Hola, apliqué a Socios Bonsai',
     },
-    ticket: { title: 'SOCIOS BONSAI · 2027', app: 'Aplicación', negocio: 'Negocio', anos: 'Años abierto', suc: 'Sucursales', ventas: 'Ventas/mes', canales: 'Pedidos por', dolor: 'Te quita tiempo', tech: 'Tecnología', treinta: '30 días de números', free: 'GRATIS', no: 'NO, GRACIAS', total: 'TOTAL QUE PAGAS', motto: 'GANAMOS SI GANAS' },
-    how: {
-      h: 'Cómo funciona', tag: 'Seis pasos',
-      steps: [
-        { n: '01', h: 'Aplicas', p: '5 minutos. Qué vendes, cómo trabajas y qué te quita el día.' },
-        { n: '02', h: 'Platicamos', p: '20 minutos por WhatsApp o llamada. Te decimos si seguimos.' },
-        { n: '03', h: 'Medimos 30 días', p: 'Instalamos tu propio tablero, gratis. Al final te damos tus números, una valuación y 3 mejoras, invirtamos o no.' },
-        { n: '04', h: 'Propuesta', p: 'Una página: qué construimos, cuánto vale, tu porcentaje, las entregas y el precio de recompra.' },
-        { n: '05', h: 'Firmamos', p: 'Firma electrónica. Sin notario para la mayoría de los negocios.' },
-        { n: '06', h: 'Construimos y operamos', p: '90 días de construcción y 12 meses de agentes y una persona de nuestro equipo.' },
-      ],
-    },
-    puts: {
-      h: 'Lo que ponemos', tag: 'Hasta $200,000 por negocio',
-      items: [
-        { h: 'Tu sistema', p: 'Lo que más te duele, resuelto: pedidos, cotizaciones, citas, cobranza o el control de tus sucursales. Con tienda en línea y pagos directos a ti cuando conviene.' },
-        { h: 'Tus números', p: 'Tu propio tablero: ventas, pedidos, campañas. Ves todos los días lo que antes adivinabas.' },
-        { h: 'Agentes que lo cuidan', p: 'Agentes de IA que vigilan, arreglan y te reportan, para que todo siga funcionando cuando nadie lo está viendo.' },
-        { h: 'Una persona', p: '8 horas al mes con alguien de nuestro equipo: decisiones, ideas nuevas, "¿abro otra sucursal?"' },
-      ],
-    },
-    bases: {
-      h: 'Las bases', tag: 'En una página',
-      rows: [
-        ['Participación', 'Hasta el 5% de las utilidades (o de las acciones, si tu negocio es una sociedad). Si la cuenta da más, reducimos lo que construimos, no tu parte.'],
-        ['Se gana entregando', 'Nuestra parte se gana por entregas: sistema funcionando, 30 días en uso, primera mejora medida y el mes 12. Si no entregamos, no ganamos.'],
-        ['Sin control', 'No votamos, no firmamos cuentas, no decidimos precios, personal ni horarios.'],
-        ['Recompra', 'Puedes recomprar nuestra parte cuando quieras, a un precio que fijamos juntos el día que firmamos.'],
-        ['Cómo cobramos', 'Nuestro porcentaje de la utilidad del año, leído del tablero que los dos vemos. Sin utilidad, no hay pago.'],
-        ['Si el negocio cierra', 'Perdemos nosotros. No nos debes nada, y te quedas con el sistema y tus datos.'],
-        ['Salida', 'Solo podemos venderle nuestra parte a ti. Nunca llega un tercero a tu puerta.'],
-        ['Requisitos', 'Negocio con 3 años o más, que tú operas, en la Ciudad de México o área metropolitana, dispuesto a compartir 30 días de números.'],
-      ],
-      fine: 'Socios Bonsai es un programa de Despacho Bonsai. No es un préstamo ni una oferta de inversión al público: aportamos servicios de tecnología a cambio de una participación, bajo un contrato que revisas antes de firmar.',
-    },
-    faq: [
-      { q: '¿Es dinero?', a: 'Ponemos tecnología: el sistema, los agentes que lo cuidan y una persona de nuestro equipo, valuados en hasta $200,000 por negocio. No hay préstamo ni intereses.' },
-      { q: '¿Cuánto me cuesta?', a: 'Nada por adelantado y nada al mes. Ganamos hasta el 5% del crecimiento, y solo si creces.' },
-      { q: '¿Qué tipo de negocios buscan?', a: 'Negocios locales que venden bien pero se administran con libreta, varios chats de WhatsApp y la memoria del dueño: tortillerías, taquerías, fondas, clínicas, estéticas, talleres, instaladores y distribuidores.' },
-      { q: '¿Qué pasa si no me eligen?', a: 'Si llegas a la medición de 30 días, te quedas con tus números, una valuación y 3 mejoras concretas. Si quieres, te decimos cuánto costaría hacerlas.' },
-      { q: '¿Quiénes son?', a: 'Despacho Bonsai, un estudio de ingeniería con IA en la Ciudad de México. Construimos y operamos nuestros propios productos: puedes verlos en /work.' },
-    ],
-    portfolio: { h: 'Portafolio', tag: 'Diciembre 2026', rows: [['Tortillerías', '0'], ['Taquerías', '0'], ['Clínicas', '0'], ['Estéticas', '0'], ['Tu negocio', '?']], foot: 'Ayúdanos a llenarlo.' },
-    closer: 'Aplica en 5 minutos.', closerCta: 'Aplicar ahora →',
-    og: '/assets/brand/og-socios-1200x630.png',
-    share: {
-      label: 'Mándaselo a un negocio', done: '¿Conoces otro negocio así? Pásale la convocatoria:',
-      text: 'Mira esto: Socios Bonsai invierte hasta $200,000 en tecnología en 5 negocios locales de la CDMX. El dueño paga $0. Las bases:',
-      url: 'https://despachobonsai.com/socios?utm_source=whatsapp&utm_medium=share&utm_campaign=pasalo',
-    },
-    alt: { p: '¿Prefieres pagar un proyecto y quedarte con todo?', link: 'Automatización para negocios →', href: '/negocios' },
   },
   en: {
-    path: '/portfolio',
-    program: 'The Bonsai Portfolio',
-    title: 'The Bonsai Portfolio · We back businesses that already work',
-    description: 'Up to $40,000 of engineering, AI agents and a person from our team for an owner-run business. We earn up to 5% of the growth, only if you grow. Five businesses this round.',
-    cap: 'up to $40,000',
-    capTotal: '$200,000',
-    spots: '5 businesses',
-    closes: 'Applications are always open. We review each one the day it arrives.',
-    variants: {
-      default: { eyebrow: 'The Bonsai Portfolio · now accepting', h1: 'We back businesses that already work.', dot: 'already', sub: 'Up to $40,000 of engineering, AI agents and a person from our team, for 12 months. We earn up to 5% of the growth, and only if you grow.' },
-      us1: { eyebrow: 'The Bonsai Portfolio', h1: 'They want to buy your business. We’ll earn up to 5% helping you grow it.', dot: 'grow', sub: 'We’re an AI engineering studio. We build the software and agents your business runs on, and we only get paid out of profit you didn’t have before. You keep every decision.' },
-      us4: { eyebrow: 'For Latino-owned businesses', h1: 'Hablamos español. Y también Python.', dot: 'Python', sub: 'Ordering, scheduling, invoicing and the numbers behind them, built for you in English or Spanish. Up to $40,000 of engineering; we earn up to 5% of the growth, only as we deliver.' },
-      us5: { eyebrow: 'The Bonsai Portfolio', h1: 'Up to $40,000 of engineering. Amount due: $0.00.', dot: '$0.00', sub: 'The software your competitors pay for every month, built and maintained for you. We earn up to 5% of the new profit it brings, and you can buy us out anytime.' },
-    } as Record<string, Variant>,
     form: {
       steps: ['Your business', 'How you work', 'Your tools', 'Contact'],
       s1: 'Tell us about your business', s2: 'How do you work today?', s3: 'How do we reach you?',
@@ -234,56 +149,5 @@ export const SOCIOS = {
       error: 'We couldn’t send your application. Send it on WhatsApp and we’ll log it for you:',
       waIntro: 'Hi, I applied to The Bonsai Portfolio',
     },
-    ticket: { title: 'THE BONSAI PORTFOLIO', app: 'Application', negocio: 'Business', anos: 'Years open', suc: 'Locations', ventas: 'Revenue/yr', canales: 'Orders via', dolor: 'Eats your time', tech: 'Engineering', treinta: '30 days of numbers', free: 'FREE', no: 'NO THANKS', total: 'AMOUNT DUE', motto: 'WE ONLY WIN IF YOU DO' },
-    how: {
-      h: 'How it works', tag: 'Six steps',
-      steps: [
-        { n: '01', h: 'Apply', p: 'Five minutes: what you sell, how you work, what eats your day.' },
-        { n: '02', h: 'Talk', p: 'A 20-minute call. We tell you whether we go on.' },
-        { n: '03', h: 'Measure for 30 days', p: 'Your own dashboard, free. At the end: your numbers, a valuation and 3 fixes, whether we invest or not.' },
-        { n: '04', h: 'Proposal', p: 'One page: what we build, what it’s worth, our percentage, the milestones and the buy-back price.' },
-        { n: '05', h: 'Sign', p: 'E-signed. A profits interest for an LLC, a SAFE for a startup.' },
-        { n: '06', h: 'Build and run', p: '90 days of building, then 12 months of agents and a person from our team.' },
-      ],
-    },
-    puts: {
-      h: 'What we put in', tag: 'Up to $40,000 per business',
-      items: [
-        { h: 'Your system', p: 'The thing that hurts most, fixed: quotes, dispatch, ordering, scheduling, getting paid, or keeping locations in sync.' },
-        { h: 'Your numbers', p: 'Your own dashboard: sales, jobs, campaigns. What you used to guess, every day.' },
-        { h: 'Agents that keep it running', p: 'AI agents that watch, fix and report, so it keeps working when nobody is looking.' },
-        { h: 'A person', p: '8 hours a month with someone from our team: decisions, new ideas, “should I open a second location?”' },
-      ],
-    },
-    bases: {
-      h: 'The terms', tag: 'On one page',
-      rows: [
-        ['Stake', 'Up to 5% of profits (a profits interest for an LLC, a SAFE for a startup). If the math says more, we shrink what we build, not your share.'],
-        ['Earned, not given', 'Our share vests at milestones: system live, 30 days in use, first measured gain, month 12. We stop delivering, we stop earning.'],
-        ['No control', 'No vote, no seat, no signature on accounts, no say in prices, staff or hours.'],
-        ['Buy-back', 'Buy our share back anytime, at a price we set together the day we sign.'],
-        ['How we get paid', 'Our percentage of the year’s profit, read from the dashboard we both see. No profit, no payment.'],
-        ['If it closes', 'We lose. You owe us nothing, and you keep the software and your data.'],
-        ['Exit', 'We can only sell our share back to you. No third party ever shows up at your door.'],
-        ['Who can apply', 'Owner-run businesses, 3+ years open, in the US, willing to share 30 days of numbers. Seed-stage startups too.'],
-      ],
-      fine: 'The Bonsai Portfolio is a program of Despacho Bonsai. It is not a loan or a public investment offering: we contribute technology services in exchange for an interest, under an agreement you review before signing.',
-    },
-    faq: [
-      { q: 'Is this cash?', a: 'We put in technology: the system, the agents that maintain it and a person from our team, worth up to $40,000 per business. No loan, no interest.' },
-      { q: 'What does it cost me?', a: 'Nothing up front and nothing monthly. We earn up to 5% of the growth, and only if you grow.' },
-      { q: 'Why would an AI studio do this?', a: 'Because we’d rather be paid for results than for hours, and because owner-run businesses are where software still changes the most.' },
-      { q: 'What if you don’t pick me?', a: 'If you reach the 30-day measurement, you keep your numbers, a valuation and 3 concrete fixes. If you want, we’ll tell you what they would cost.' },
-      { q: 'Who are you?', a: 'Despacho Bonsai, an AI engineering studio in Mexico City, working in English and Spanish. We build and run our own products: see /work.' },
-    ],
-    portfolio: { h: 'Portfolio', tag: 'December 2026', rows: [['Home services', '0'], ['Restaurants', '0'], ['Clinics', '0'], ['Startups', '0'], ['Your business', '?']], foot: 'Help us fill it.' },
-    closer: 'Apply in five minutes.', closerCta: 'Apply now →',
-    og: '/assets/brand/og-portfolio-1200x630.png',
-    share: {
-      label: 'Send this to an owner', done: 'Know another owner who should see this? Send it on:',
-      text: 'The Bonsai Portfolio puts up to $40,000 of engineering into owner-run businesses. The owner pays $0; they earn up to 5% only if the business grows:',
-      url: 'https://despachobonsai.com/portfolio?utm_source=share&utm_medium=share&utm_campaign=pasalo',
-    },
-    alt: null as null | { p: string; link: string; href: string },
   },
 } as const;

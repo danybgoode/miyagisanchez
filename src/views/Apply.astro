@@ -1,0 +1,298 @@
+---
+// /socios (Mexico) and /portfolio (US), each in Spanish and English. One job: get the owner to apply.
+// The first question of the form is in the hero: tapping an industry starts the application (3 steps), which posts to
+// /api/apply and ends in a receipt. tally is offered after it, as a separate and optional card. Copy: src/data/apply.ts;
+// questions: src/data/bank.ts. `hero` is the A/B test (src/lib/experiment.ts). ?s=<industry> comes from that industry's ad.
+// Events (tally + dataLayer): application_started (first industry tap), application_step 2 and 3, application_submitted,
+// tally_create_clicked, tally_declined. Golden Frijoles gets application_started from /api/e and application_submitted from the worker.
+import Landing from '../layouts/Landing.astro';
+import { ORG } from '../data/offer';
+import { PHONE_CODES, SOCIOS } from '../data/socios';
+import { offer, formCopy, PATHS, PLACES, WIDTH, type Market, type Lang, type Hero } from '../data/apply';
+import { SECTORS, STAGE, SIZE, SIZE_NONE, KEEPER, KNOW, KNOW_TECH, ICONS, sectorOf, type Opt3 } from '../data/bank';
+
+interface Props { market: Market; lang: Lang; hero: Hero; left: number }
+const { market, lang, left } = Astro.props;
+const hero: Hero = left > 0 ? Astro.props.hero : 'poster';     // no places, no "five places"
+const L = lang === 'en' ? 1 : 0;
+const O = offer(market, lang, left);
+const picked = sectorOf(Astro.url.searchParams.get('s') ?? '');
+const noun = (picked ?? SECTORS[SECTORS.length - 1]).noun[L];
+const fill = (w: string, share = 99) => `font-size:${Math.min(share / (WIDTH[w] ?? 4), 40).toFixed(2)}cqw`;
+const other: Lang = lang === 'es' ? 'en' : 'es';
+const langs = [{ hreflang: market === 'mx' ? 'es-MX' : 'es-US', href: PATHS[market].es }, { hreflang: market === 'mx' ? 'en-MX' : 'en-US', href: PATHS[market].en }];
+const o2 = (o: readonly Opt3[]) => o.map(x => [x[0], x[L + 1]]);
+const client = {
+  market, lang, hero, path: O.path, wa: ORG.whatsapp, program: O.name, f: formCopy(market, lang), codes: PHONE_CODES, code: market === 'mx' ? '52' : '1', doms: SOCIOS[market === 'mx' ? 'es' : 'en'].form.emailDomains,
+  sectors: SECTORS.map(s => ({ k: s.k, icon: ICONS[s.icon], l: s.l[L], sub: o2(s.sub), stage: s.stage ? o2(s.stage) : null, pains: o2(s.pains) })),
+  stage: o2(STAGE), size: o2(SIZE[market]), none: o2([SIZE_NONE])[0], keeper: o2(KEEPER), know: o2(KNOW), knowTech: o2(KNOW_TECH), share: { text: O.shareText, url: O.shareUrl },
+};
+const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: lang === 'es' ? 'es-MX' : 'en-US', mainEntity: O.faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }];
+const shareHref = lang === 'es' ? `https://wa.me/?text=${encodeURIComponent(`${O.shareText} ${O.shareUrl}`)}` : `mailto:?subject=${encodeURIComponent(O.name)}&body=${encodeURIComponent(`${O.shareText} ${O.shareUrl}`)}`;
+---
+<Landing lang={lang} path={O.path} title={O.title} description={O.description} schema={schema} tag={O.name} ogImage={O.og} langs={langs} focus
+  alt={{ href: PATHS[market][other], label: lang === 'es' ? 'English' : 'Español', hreflang: other }} blurb={O.description}>
+<main class="ap" data-hero={hero}>
+<div id="offer">
+  <section class="ap-hero">
+    {hero === 'poster' ? (
+      <div class="poster">
+        <div class="top"><span>{O.name} 2027</span><span>{O.place}</span></div>
+        <h1><span style={fill(O.wanted)}>{O.wanted}</span>{' '}<span class="n" style={fill(noun, 94)}>{noun}</span></h1>
+        <div class="rw"><small>{O.reward}</small><b>{O.rewardV}</b></div>
+        <p>{O.posterP}</p>
+      </div>
+    ) : (
+      <div class="seats">
+        <div class="top"><span>{picked ? `${O.wanted} ${noun}` : `${O.name} 2027`}</span><span>{O.place}</span></div>
+        <h1>{O.placesH}</h1>
+        <div class="row" aria-hidden="true">{Array.from({ length: PLACES }, (_, i) => i < PLACES - left ? <i class="gone">{O.taken}</i> : <i class={i === PLACES - left ? 'me' : ''}>{i === PLACES - left ? O.you : i + 1}</i>)}</div>
+        <p>{O.placesP}</p>
+      </div>
+    )}
+    <div class="ask" id="apply">
+      <h2>{O.q1}</h2>
+      <div class="tiles">{SECTORS.map(s => <button type="button" data-sector={s.k} class={picked?.k === s.k ? 'on' : ''}><Fragment set:html={`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">${ICONS[s.icon]}</svg>`} /><span>{s.l[L]}</span></button>)}</div>
+      <p class="hint">{O.q1p}</p>
+      {hero === 'poster' && <p class="left"><i aria-hidden="true">{Array.from({ length: PLACES }, (_, i) => <u class={i < left ? '' : 'gone'}></u>)}</i>{O.leftT}</p>}
+    </div>
+  </section>
+
+  <section class="ap-sec"><h2 class="big">{O.putsH}</h2>
+    <div class="stack">{O.puts.map(x => <div><b>{x.h}</b><span class="v">{x.v}</span><p>{x.p}</p></div>)}<div><b>{O.pay.h}</b><span class="v">{O.pay.v}</span><p>{O.pay.p}</p></div></div>
+  </section>
+  <section class="ap-sec"><h2 class="big">{O.dealH}</h2>
+    <div class="deal">{O.dealRows.map(([h, p]) => <div><b>{h}</b><p>{p}</p></div>)}</div>
+    <details class="terms" id="bases"><summary>{O.termsH}</summary><dl>{O.terms.map(([h, p]) => <div><dt>{h}</dt><dd>{p}</dd></div>)}</dl></details>
+  </section>
+  <section class="ap-sec two"><div class="yes"><h3>{O.yesH}</h3><ul>{O.yes.map(x => <li>{x}</li>)}</ul></div><div class="no"><h3>{O.noH}</h3><ul>{O.no.map(x => <li>{x}</li>)}</ul></div></section>
+  <section class="when"><h2 class="big">{O.whenH}</h2><p>{O.whenP}</p></section>
+  <section class="ap-sec"><h2 class="big">{O.workH}</h2><div class="wk">{O.work.map(([h, p]) => <div><b>{h}</b><span>{p}</span></div>)}</div><p class="more"><a href="/work">{O.workA}</a></p></section>
+  <section class="ap-sec">{O.faq.map((f, i) => <details open={i === 0}><summary>{f.q}</summary><p>{f.a}</p></details>)}
+    <p class="more"><a href={shareHref} target="_blank" rel="noopener" data-share="page">{O.shareL}</a></p><p class="legal">{O.legal}</p></section>
+</div>
+<div id="flow" hidden></div>
+<div class="sticky" id="sticky"><span>{O.leftT}</span><button type="button" class="cta" id="start">{O.apply} →</button></div>
+<template id="shareT"><a class="share" href={shareHref} target="_blank" rel="noopener" data-share="done">{O.shareL}</a></template>
+<template id="shareL">{O.shareDone}</template>
+</main>
+</Landing>
+
+<script is:inline define:vars={{ C: client }}>
+(function () {
+  var $ = function (s, e) { return (e || document).querySelector(s); }, F = C.f, T0 = Date.now(), q = new URLSearchParams(location.search), KEY = 'db.apply.' + C.market;
+  var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var utm = {}; ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'fbclid'].forEach(function (k) { var x = q.get(k); if (x) utm[k] = x.slice(0, 100); });
+  var vid = (q.get('v') || '').slice(0, 16);
+  var blank = function () { return { s: '', sub: '', free: '', stage: '', size: '', pains: [], know: [], keeper: '', name: '', biz: '', code: C.code, phone: '', mail: '', step: 0, began: false }; };
+  var st = blank(), sent = null, sending = false;
+  try { st = Object.assign(st, JSON.parse(sessionStorage.getItem(KEY) || '{}')); } catch (e) {}
+  var keep = function () { try { sessionStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+
+  // tally's script is deferred and this one is not: events wait for it, so the first tap is never lost.
+  var wait = [];
+  function ev(name, p) {
+    p = Object.assign({ variant: vid || 'default', lang: C.lang, market: C.market, hero: C.hero, sector: st.s }, p || {});
+    try { (window.dataLayer = window.dataLayer || []).push(Object.assign({ event: name, program: C.path }, p)); } catch (e) {}
+    if (window.tally) { try { window.tally(name, p); } catch (e) {} } else wait.push([name, p]);
+  }
+  window.addEventListener('load', function () { wait.splice(0).forEach(function (x) { try { if (window.tally) window.tally(x[0], x[1]); } catch (e) {} }); });
+  function beacon(e) { try { var b = JSON.stringify({ e: e, s: C.market + '-' + C.lang }); if (!(navigator.sendBeacon && navigator.sendBeacon('/api/e', new Blob([b], { type: 'application/json' })))) fetch('/api/e', { method: 'POST', body: b, headers: { 'Content-Type': 'application/json' }, keepalive: true }); } catch (x) {} }
+
+  var sector = function () { return C.sectors.filter(function (s) { return s.k === st.s; })[0]; };
+  var codeOf = function () { return C.codes.filter(function (c) { return c.code === st.code; })[0] || C.codes[C.codes.length - 1]; };
+  var digits = function () { return st.phone.replace(/\D/g, ''); };
+  var phoneOk = function () { var n = digits().length, c = codeOf(); return n >= c.len[0] && n <= c.len[1]; };
+  var mailOk = function () { return /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(st.mail.trim()); };
+  function fmt(d) {
+    var f = codeOf().fmt; d = d.replace(/\D/g, '').slice(0, 15);
+    if (f === 'mx' && d.length > 2) return d.length <= 6 ? d.slice(0, 2) + ' ' + d.slice(2) : d.slice(0, 2) + ' ' + d.slice(2, 6) + ' ' + d.slice(6, 10);
+    if (f === 'us' && d.length > 3) return d.length <= 6 ? '(' + d.slice(0, 3) + ') ' + d.slice(3) : '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6, 10);
+    return d;
+  }
+  function ok() {
+    if (st.step === 1) return !!((sector().sub.length ? st.sub : st.free.trim()) && st.stage && st.size);
+    if (st.step === 2) return !!(st.pains.length && st.know.length && st.keeper);
+    return !!(st.name.trim() && st.biz.trim() && (C.market === 'mx' ? phoneOk() && (!st.mail.trim() || mailOk()) : mailOk() && (!digits() || phoneOk())));
+  }
+  var ic = function (d) { return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">' + d + '</svg>'; };
+  function chips(name, opts, many) {
+    return '<div class="chips" role="' + (many ? 'group' : 'radiogroup') + '" aria-labelledby="q-' + name + '">' + opts.map(function (o) {
+      var on = many ? st[name].indexOf(o[0]) >= 0 : st[name] === o[0];
+      return '<button type="button" ' + (many ? 'aria-pressed' : 'role="radio" aria-checked') + '="' + on + '" data-set="' + name + '" data-many="' + (many || '') + '" data-k="' + esc(o[0]) + '">' + esc(o[1]) + '</button>';
+    }).join('') + '</div>';
+  }
+  var ask = function (name, text, hint, body) { return '<div class="q"><b id="q-' + name + '">' + text + (hint ? '<small>' + hint + '</small>' : '') + '</b>' + body + '</div>'; };
+  var input = function (id, label, hint, attrs) { return '<label for="f-' + id + '">' + label + (hint ? '<small>' + hint + '</small>' : '') + '</label><input class="in" id="f-' + id + '" data-in="' + id + '" value="' + esc(st[id]) + '" ' + attrs + '>'; };
+  function form() {
+    var s = sector(), tech = s.k === 'tech', b;
+    if (st.step === 1) b = '<h2 tabindex="-1">' + F.s1 + '</h2><div class="picked">' + ic(s.icon) + '<span>' + esc(s.l) + '</span><button type="button" data-act="change">' + F.change + '</button></div>' +
+      (s.sub.length ? ask('sub', F.sub, '', chips('sub', s.sub)) : '<div class="q">' + input('free', F.free, '', 'maxlength="80" autocomplete="off"') + '</div>') +
+      ask('stage', s.stage ? F.stageTech : F.stage, '', chips('stage', s.stage || C.stage)) + ask('size', tech ? F.sizeTech : F.size, F.sizeH, chips('size', (tech ? [C.none] : []).concat(C.size)));
+    else if (st.step === 2) b = '<h2 tabindex="-1">' + F.s2 + '</h2>' + ask('pains', F.pains, F.upTo2, chips('pains', s.pains, 2)) + ask('know', F.know, F.upTo2, chips('know', tech ? C.knowTech : C.know, 2)) + ask('keeper', F.keeper, '', chips('keeper', C.keeper));
+    else {
+      var ph = '<div class="q"><label for="f-phone">' + F.phone + '<small>' + F.phoneH + '</small></label><div class="phone"><select class="in" id="f-code" aria-label="' + F.code + '">' + C.codes.map(function (c) { return '<option value="' + c.code + '"' + (c.code === st.code ? ' selected' : '') + '>' + c.label + '</option>'; }).join('') + '</select><input class="in" id="f-phone" data-in="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="22" placeholder="' + F.phonePh + '" value="' + esc(st.phone) + '"></div><p class="ferr" id="e-phone" hidden>' + F.phoneErr + '</p></div>';
+      var em = '<div class="q">' + input('mail', F.email, F.emailH, 'type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120" placeholder="' + F.emailPh + '"') + '<div class="doms">' + C.doms.map(function (d) { return '<button type="button" data-dom="' + d + '">@' + d + '</button>'; }).join('') + '</div><p class="ferr" id="e-mail" hidden>' + F.emailErr + '</p></div>';
+      b = '<h2 tabindex="-1">' + F.s3 + '</h2><div class="q">' + input('name', F.name, '', 'autocomplete="name" autocapitalize="words" maxlength="80"') + '</div><div class="q">' + input('biz', F.biz, F.bizH, 'autocomplete="organization" autocapitalize="words" maxlength="160"') + '<p class="found" id="found" hidden></p></div>' + (C.market === 'mx' ? ph + em : em + ph) +
+        '<input class="hp" id="f-hp" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="consent">' + F.consent + '</p>';
+    }
+    var bar = [1, 2, 3].map(function (i) { return '<i class="' + (i <= st.step ? 'on' : '') + '"></i>'; }).join('');
+    return '<form class="form" id="appform" novalidate><div class="bar" role="img" aria-label="' + F.step.replace('{n}', st.step) + '">' + bar + '</div>' + b +
+      '<p class="err" id="err" role="alert" hidden>' + F.err + ' <a id="errWa" target="_blank" rel="noopener">WhatsApp</a>.</p>' +
+      '<div class="nav"><button type="button" class="back" data-act="back">← ' + F.back + '</button><button type="submit" class="cta" id="nx"' + (ok() ? '' : ' disabled') + '>' + (st.step === 3 ? F.send : F.next) + ' →</button></div></form>';
+  }
+  function receipt() {
+    var s = sector(), r = function (k, v) { return '<div class="r"><span>' + k + '</span><span>' + esc(v) + '</span></div>'; }, biz = st.biz.trim(), first = st.name.trim().split(' ')[0];
+    var fix = s.pains.filter(function (p) { return st.pains.indexOf(p[0]) >= 0; }).map(function (p) { return p[1]; }).join(', ');
+    return '<div class="rec"><div class="ok">' + F.stamp + '</div><h2 tabindex="-1">' + esc(F.doneH.replace('{name}', first)) + '</h2><p>' + F.doneP + (sent.receipt ? ' ' + esc(F.mailed.replace('{e}', st.mail.trim())) : '') + '</p><hr>' +
+      r(F.num, '#' + sent.id.toUpperCase()) + r(F.rBiz, biz) + r(F.rType, s.l) + r(F.rFirst, fix) + '<hr><ol>' + F.steps.map(function (x, i) { return '<li class="' + (i ? '' : 'd') + '">' + x + '</li>'; }).join('') + '</ol></div>' +
+      (sent.claim ? '<section class="ty" id="ty"><div class="logo">TALLY</div><h2>' + esc(F.tyH.replace('{biz}', biz)) + '</h2><p>' + F.tyP + '</p><div class="mini" aria-hidden="true">' + F.tyTiles.map(function (x) { return '<div><span>' + x + '</span><i></i></div>'; }).join('') + '</div><a class="tb" id="tyGo" href="' + esc(sent.claim) + '">' + F.tyGo + '</a><button type="button" class="tb0" id="tyNo">' + F.tyNo + '</button><p class="opt">' + F.tyOpt + '</p></section>' : '') +
+      '<p class="pass">' + $('#shareL').innerHTML + '</p>' + $('#shareT').innerHTML;
+  }
+  function show(focus) {
+    var on = st.step > 0 || !!sent;
+    $('#offer').hidden = on; $('#flow').hidden = !on; $('#flow').innerHTML = sent ? receipt() : on ? form() : '';
+    if (focus) { window.scrollTo(0, 0); var h = on && $('#flow h2'); if (h) h.focus({ preventScroll: true }); }
+    if (st.step === 3) found();
+    stick();
+  }
+  function stick() { $('#sticky').classList.toggle('in', !$('#offer').hidden && $('#apply .tiles').getBoundingClientRect().bottom < 40); }
+  function go(step, replace) { st.step = step; keep(); history[replace ? 'replaceState' : 'pushState']({ step: step }, ''); if (step > 1) ev('application_step', { step: step }); show(true); }
+  function found() {
+    var t = st.biz.trim(), ig = t.match(/^@([A-Za-z0-9._]{2,30})$/) || t.match(/instagram\.com\/([A-Za-z0-9._]{2,30})/i), url = !ig && t.match(/^(https?:\/\/)?((?:[a-z0-9-]+\.)+[a-z]{2,})(\/\S*)?$/i), p = $('#found');
+    if (p) { p.hidden = !(ig || url); p.textContent = ig ? 'Instagram · @' + ig[1] : url ? F.site + ' · ' + url[2].toLowerCase() : ''; }
+  }
+  var bad = function (id, on) { var e = $('#e-' + id); if (e) { e.hidden = !on; $('#f-' + id).classList.toggle('bad', on); } };
+  var check = function () { keep(); var n = $('#nx'); if (n) n.disabled = sending || !ok(); };
+  function submit() {
+    if (sending || !ok()) return;
+    sending = true; var n = $('#nx'); n.disabled = true; n.textContent = F.sending; $('#err').hidden = true;
+    fetch('/api/apply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+      form: 'application', market: C.market, lang: C.lang, variant: vid, hero: C.hero, hp: $('#f-hp').value, sector: st.s, sub: st.sub, free: st.free, stage: st.stage, size: st.size, pains: st.pains, know: st.know, keeper: st.keeper,
+      nombre: st.name, negocio: st.biz, phone: digits() ? '+' + st.code + digits() : '', phone_code: st.code, email: st.mail.trim(), utm: utm,
+      meta: { tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || ''), lang: navigator.language || '', sw: screen.width, ref: document.referrer.slice(0, 200), landing: (location.pathname + location.search).slice(0, 300), secs: Math.round((Date.now() - T0) / 1000) } }) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok || !j.id) throw new Error('x'); return j; }); })
+      .then(function (j) {
+        sending = false; sent = j; ev('application_submitted', { stage: st.stage, size: st.size });
+        try { if (window.fbq) window.fbq('track', 'Lead', { content_name: C.path }); } catch (e) {}
+        try { sessionStorage.removeItem(KEY); } catch (e) {}
+        history.replaceState({ sent: 1 }, ''); show(true);
+      })
+      .catch(function () {
+        sending = false; n.disabled = false; n.textContent = F.send + ' →';
+        $('#errWa').href = 'https://wa.me/' + C.wa + '?text=' + encodeURIComponent(F.waIntro + ' ' + C.program + ': ' + st.biz.trim() + ' · ' + sector().l); $('#err').hidden = false;
+      });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('button,a'); if (!b) return; var d = b.dataset;
+    if (d.sector) {
+      if (!st.began) { st.began = true; st.s = d.sector; ev('application_started'); beacon('application_started'); }
+      if (st.s !== d.sector) Object.assign(st, { s: d.sector, sub: '', free: '', stage: '', size: '', pains: [], know: [] });
+      return go(1);
+    }
+    if (d.set) {
+      if (d.many) { var a = st[d.set], i = a.indexOf(d.k); if (i >= 0) a.splice(i, 1); else if (a.length < +d.many) a.push(d.k); else return; b.setAttribute('aria-pressed', String(i < 0)); }
+      else { st[d.set] = d.k; b.parentElement.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); }); }
+      return check();
+    }
+    if (d.dom) { st.mail = st.mail.trim().split('@')[0] + '@' + d.dom; var m = $('#f-mail'); m.value = st.mail; bad('mail', false); if (st.mail[0] === '@') { m.focus(); m.setSelectionRange(0, 0); } return check(); }
+    if (d.act) return history.back();
+    if (b.id === 'start') { if (st.s && sector()) return go(1); $('#apply').scrollIntoView({ behavior: 'smooth' }); return; }
+    if (b.id === 'tyGo') return ev('tally_create_clicked');
+    if (b.id === 'tyNo') { ev('tally_declined'); $('#ty').innerHTML = '<div class="logo">TALLY</div><p>' + (sent.receipt ? F.tyLater : F.tyLaterWa) + '</p>'; return; }
+    if (d.share) { ev('share_clicked', { where: d.share }); if (C.lang === 'en' && navigator.share) { e.preventDefault(); navigator.share({ title: C.program, text: C.share.text, url: C.share.url }).catch(function () {}); } return; }
+    if (b.classList.contains('lang-sw')) { var n = new URLSearchParams(location.search); if (st.step && !sent) n.set('go', st.step); else n.delete('go'); b.href = b.getAttribute('href').split('?')[0] + (String(n) ? '?' + n : ''); }
+  });
+  document.addEventListener('input', function (e) {
+    var k = e.target.dataset && e.target.dataset.in; if (!k) return;
+    if (k === 'phone') { var v = fmt(e.target.value); e.target.value = v; st.phone = v; bad('phone', false); } else st[k] = e.target.value;
+    if (k === 'mail') bad('mail', false); if (k === 'biz') found(); check();
+  });
+  document.addEventListener('change', function (e) { if (e.target.id === 'f-code') { st.code = e.target.value; st.phone = fmt(st.phone); $('#f-phone').value = st.phone; check(); } });
+  document.addEventListener('focusout', function (e) { if (e.target.id === 'f-phone') bad('phone', !!digits() && !phoneOk()); if (e.target.id === 'f-mail') bad('mail', !!st.mail.trim() && !mailOk()); });
+  document.addEventListener('submit', function (e) { if (e.target.id !== 'appform') return; e.preventDefault(); if (!ok()) return; if (st.step < 3) go(st.step + 1); else submit(); });
+  window.addEventListener('popstate', function (e) { if (sent) { sent = null; st = blank(); } st.step = (e.state && e.state.step) || 0; if (st.step && !sector()) st.step = 0; show(true); });
+  window.addEventListener('scroll', stick, { passive: true });
+
+  var cont = +q.get('go') || 0;                          // they switched language halfway: same step, same answers
+  if (cont && sector()) { q.delete('go'); history.replaceState(null, '', location.pathname + (String(q) ? '?' + q : '')); go(Math.min(3, cont, st.step || 1)); }
+  else if (history.state && history.state.step && sector()) { st.step = history.state.step; show(false); }
+  else { st.step = 0; if (history.state) history.replaceState(null, ''); }
+})();
+</script>
+
+<style is:global>
+.ap [hidden]{display:none!important}
+.ap{font:450 17px/1.5 var(--cond);padding-bottom:40px}
+.ap button,.ap input,.ap select{font:inherit;color:inherit;border-radius:0}
+.ap button{cursor:pointer}
+.ap :focus-visible{outline:3px solid #2459c9;outline-offset:2px}.ap h2:focus{outline:0}
+.ap-hero{display:grid;gap:22px;padding:18px 0 34px}
+@media(min-width:900px){.ap-hero{grid-template-columns:1.08fr .92fr;gap:40px;padding:36px 0 60px;align-items:start}}
+.ap .top{display:flex;justify-content:space-between;gap:10px;font:700 13px/1.3 var(--mono);text-transform:uppercase}
+.poster{background:var(--acid);border:1.5px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:16px;min-width:0}
+.poster h1{container-type:inline-size;font-weight:900;font-stretch:62%;text-transform:uppercase;line-height:.84;margin:12px 0 10px}
+.poster h1 span{display:block;white-space:nowrap}
+.poster h1 .n{font-family:var(--display);font-weight:400;background:var(--ink);color:var(--acid);padding:.1em .07em .03em;margin-top:.04em}
+.poster .rw{border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);padding:9px 0}
+.poster small{display:block;font:700 13px/1.1 var(--mono);text-transform:uppercase;margin-bottom:5px}
+.poster .rw b{display:block;font-weight:900;font-stretch:62%;font-size:clamp(34px,5vw,58px);line-height:1;text-transform:uppercase;text-wrap:balance}
+.poster p{line-height:1.38;margin-top:12px}
+.seats{background:var(--ink);color:var(--paper);padding:16px;box-shadow:6px 6px 0 var(--acid)}
+.seats h1{font-weight:900;font-stretch:62%;text-transform:uppercase;font-size:clamp(46px,7.4vw,96px);line-height:.94;margin:14px 0 16px;text-wrap:balance;color:var(--acid)}
+.seats .row{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:16px}
+.seats .row i{aspect-ratio:3/4;border:2px dashed #8b897f;display:grid;place-items:center;font:900 clamp(22px,3.6vw,46px)/1 var(--cond);font-stretch:62%;font-style:normal}
+.seats .row .me{background:var(--acid);color:var(--ink);border:0}.seats .row .gone{border-style:solid;color:#A9A79E;font-size:14px}
+.seats p{color:#DAD8CF;line-height:1.4}
+.ask h2,.form h2,.rec h2{font-weight:900;font-stretch:62%;text-transform:uppercase;font-size:32px;line-height:1.02}
+.ask h2{margin-bottom:12px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tiles button{display:flex;align-items:center;gap:10px;text-align:left;background:#fff;border:1.5px solid var(--ink);padding:9px 11px;min-height:58px;font-weight:650;font-size:16px;line-height:1.15}
+.tiles button:hover{background:var(--paper2)}.tiles button.on{background:var(--ink);color:var(--acid)}.tiles svg,.picked svg{flex:none}
+.ap .hint{font-size:16px;color:var(--ink2);margin-top:12px}
+.ap .left{display:flex;align-items:center;gap:9px;font-weight:700;margin-top:10px}.ap .left i{display:inline-flex;gap:3px;flex:none}.ap .left u{width:12px;height:18px;border:1.5px solid var(--ink);background:var(--acid)}.ap .left u.gone{background:none}
+.ap-sec{border-top:1.5px solid var(--ink);padding:40px 0}
+.ap .big{font-weight:900;font-stretch:62%;text-transform:uppercase;font-size:clamp(40px,6.4vw,76px);line-height:.96;margin-bottom:20px;max-width:14em;text-wrap:balance}
+.stack{border:1.5px solid var(--ink);background:#FFFDF6}
+.stack>div{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:15px 16px;border-bottom:1.5px solid var(--ink)}.stack>div:last-child{border:0;background:var(--acid)}
+.stack b{font-weight:800;font-size:20px;line-height:1.15}.stack .v{font:700 17px/1.3 var(--mono);white-space:nowrap}.stack p{grid-column:1/-1;color:var(--ink2);max-width:46em}
+@media(min-width:800px){.deal{display:grid;grid-template-columns:1fr 1fr;column-gap:40px}}
+.deal div{border-top:1.5px solid var(--ink);padding:13px 0}.deal b{display:block;font-weight:800;font-size:19px}.deal p{color:var(--ink2)}
+.ap details{border-top:1.5px solid var(--ink);padding:12px 0}.ap summary{font-weight:750;font-size:19px;cursor:pointer;min-height:32px}.ap details p{margin-top:8px;max-width:44em}
+.terms dl div{padding:12px 0;border-bottom:1px solid var(--hair)}.terms dt{font-weight:750}.terms dd{max-width:46em;color:var(--ink2)}
+.two{display:grid;gap:14px}@media(min-width:800px){.two{grid-template-columns:1fr 1fr}}.two>div{padding:18px;border:1.5px solid var(--ink);background:#F6F5F0}.two .yes{background:var(--acid)}
+.two h3{font-weight:900;font-stretch:62%;text-transform:uppercase;font-size:30px;line-height:1;margin-bottom:10px}.two li{margin:0 0 8px 20px}
+.when{background:var(--ink);color:var(--paper);padding:28px 18px}@media(min-width:900px){.when{padding:44px 40px}}.when .big{color:var(--acid);margin-bottom:14px}.when p{max-width:38em;font-size:18px;color:#DAD8CF}.when+.ap-sec{border-top:0}
+.wk div{display:grid;gap:2px 24px;border-top:1.5px solid var(--ink);padding:12px 0}@media(min-width:800px){.wk div{grid-template-columns:260px 1fr}}.wk b{font-weight:800;font-size:19px}
+.ap .more{margin-top:16px;font-weight:650}.ap .more a,.consent a,.ap .err a{text-underline-offset:3px}.ap .legal{font-size:14px;line-height:1.45;color:var(--mute);margin-top:22px;max-width:60em}
+header.top .lang-sw{font-size:15px;text-transform:none;letter-spacing:0;padding:9px 0 3px}
+#flow{padding:20px 0}
+.form{background:#F6F5F0;border:1.5px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:18px 16px;max-width:680px;margin:0 auto}@media(min-width:700px){.form{padding:28px}}
+.form .bar{display:flex;gap:5px;margin-bottom:14px}.form .bar i{flex:1;height:8px;border:1.5px solid var(--ink)}.form .bar .on{background:var(--acid)}
+.picked{display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--acid);padding:8px 12px;margin-top:12px;font-weight:650}.picked button{margin-left:auto;background:none;border:0;color:#fff;text-decoration:underline;text-underline-offset:3px;min-height:36px}
+.form .q{margin-top:22px}.form .q>b,.form .q>label{display:block;font-weight:750;font-size:18px;line-height:1.3;margin-bottom:9px}.form small{display:block;font-weight:450;font-size:15px;color:var(--mute);margin-top:2px}
+.form .chips{display:flex;flex-wrap:wrap;gap:8px}.form .chips button{background:#fff;border:1.5px solid var(--ink);border-radius:999px;padding:10px 14px;min-height:44px;font-weight:600;font-size:16px;line-height:1.15}
+.form .chips button[aria-checked=true],.form .chips button[aria-pressed=true]{background:var(--ink);color:var(--acid)}
+.form .in{width:100%;border:1.5px solid var(--ink);background:#fff;padding:12px;font-size:16px;min-height:48px}.form .in.bad{border-color:#B93A0A}.form .phone{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
+.doms{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.doms button{background:none;border:1px solid var(--mute);padding:7px 9px;min-height:36px;font-size:15px}
+.ferr,.ap .err{color:#A33208;font-weight:600;font-size:16px;margin-top:8px}.found{font-size:15px;margin-top:8px;font-weight:650;overflow-wrap:anywhere}.consent{font-size:15px;line-height:1.45;color:var(--ink2);margin-top:18px}
+.form .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.form .nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:26px}.form .back{background:none;border:0;font-weight:650;min-height:44px;padding:0 6px 0 0}
+.ap .cta{color:var(--acid);font:900 24px/1 var(--cond);font-stretch:62%;padding:15px 20px;min-height:54px}.ap .cta[disabled]{background:#B9B6AB;color:#55524A;cursor:not-allowed;transform:none;box-shadow:none}
+.rec,.ty,.pass,.ap .share{max-width:560px;margin-left:auto;margin-right:auto}
+.rec{background:#FFFDF6;padding:24px 18px 30px;-webkit-mask:radial-gradient(circle 6px at 50% 100%,transparent 98%,#000) 0 0/16px 100% repeat-x;mask:radial-gradient(circle 6px at 50% 100%,transparent 98%,#000) 0 0/16px 100% repeat-x}
+.rec .ok{display:inline-block;border:3px solid #B93A0A;color:#B93A0A;font-weight:900;font-stretch:62%;font-size:23px;line-height:1;text-transform:uppercase;padding:8px 10px;transform:rotate(-3deg);margin-bottom:16px}
+.rec h2{font-size:36px;margin-bottom:8px;overflow-wrap:anywhere}.rec p{overflow-wrap:anywhere}.rec hr{border:0;border-top:2px dashed #aaa;margin:14px 0}
+.rec .r{display:flex;justify-content:space-between;gap:16px;font:400 15px/1.5 var(--mono)}.rec .r span:first-child{white-space:nowrap}.rec .r span:last-child{text-align:right;overflow-wrap:anywhere;min-width:0}
+.rec ol{list-style:none}.rec li{display:grid;grid-template-columns:18px 1fr;gap:10px;padding:5px 0}.rec li:before{content:"";width:16px;height:16px;border:2px solid var(--ink);margin-top:5px}.rec .d:before{background:var(--acid)}
+/* the tally card looks like the other product it is (tally's own colours) */
+.ty{background:#f4efe4;color:#16140f;border:1px solid #d9d2c3;border-radius:18px;padding:22px 18px;margin-top:24px;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.ty .logo{font-weight:800;letter-spacing:-.02em;font-size:20px;display:flex;align-items:center;gap:7px}.ty .logo:after{content:"";width:8px;height:8px;border-radius:9px;background:#e8431f}
+.ty h2{font-size:25px;line-height:1.2;font-weight:750;margin:14px 0 8px;overflow-wrap:anywhere;text-wrap:balance}.ty p{color:#4b463c;font-size:17px}.ty .opt{font-size:15px;text-align:center}
+.ty .mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}.ty .mini div{background:#fffdf8;border:1px solid #e3dccd;border-radius:12px;padding:10px}.ty .mini span{display:block;font-size:14px;line-height:1.25;min-height:2.5em}.ty .mini i{display:block;height:12px;width:62%;border-radius:6px;background:#e3dccd;margin-top:8px}.ty .mini div:first-child{background:#16140f;color:#f4efe4}.ty .mini div:first-child i{background:#4b463c}
+.ty .tb{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:12px;background:#16140f;color:#fff;font-weight:650;text-decoration:none}.ty .tb0{width:100%;background:none;border:0;min-height:46px;color:#4b463c;text-decoration:underline;text-underline-offset:3px}
+.pass{margin-top:26px}.ap .share{display:block;width:max-content;max-width:100%;margin-top:8px;border:1.5px solid var(--ink);padding:12px 16px;font-weight:700;text-decoration:none}@media(min-width:592px){.pass,.ap .share{margin-left:calc(50% - 280px)}}
+.sticky{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:var(--paper);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:60;transform:translateY(110%);visibility:hidden;transition:transform .2s,visibility .2s}
+.sticky.in{transform:none;visibility:visible}.sticky span{font-weight:650;font-size:16px;line-height:1.2}.sticky .cta{background:var(--acid);color:var(--ink);font-size:21px;padding:12px 16px;min-height:46px;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.sticky{transition:none}}
+</style>

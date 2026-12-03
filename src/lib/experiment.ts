@@ -1,5 +1,6 @@
 // Homepage A/B (Golden Frijoles project `despachobonsai`, experiment `pe_home_copy_test`, flag `landing.pe_home_enabled`).
 // A = product management homepage (Studio), B = product engineering homepage (Engineering). Split 50/50 by the experiment.
+// A second one runs on /socios and /portfolio (heroVersion, below). Both share the visitor cookie and this code.
 // Kept deliberately small: one flag read on the server, one exposure event, one first-party visitor cookie. No keys reach
 // the browser; the browser reports contacts through /api/e, which forwards them here.
 //
@@ -53,35 +54,51 @@ type AstroLike = {
   locals: { cfContext?: { waitUntil(p: Promise<unknown>): void } };
 };
 
-/** Decides which homepage this visitor sees, sets the visitor cookie, and records the exposure in the background. */
-export async function homeVersion(Astro: AstroLike): Promise<'A' | 'B'> {
-  const ua = Astro.request.headers.get('user-agent') || '';
-  if (BOT.test(ua)) return 'A';
-  const v = Astro.url.searchParams.get('v');
-  if (v && v in VARIANTS && v !== 'default') return 'A';
-  if (Astro.cookies.get(AD_PAGE)?.value === '1') return 'B';
-  if (Astro.request.headers.get('sec-fetch-mode') !== 'navigate') return 'A';
+/** A person opening a page, not a bot, a probe, a link preview or a prefetch. */
+const isPerson = (req: Request) => !BOT.test(req.headers.get('user-agent') || '') && req.headers.get('sec-fetch-mode') === 'navigate';
 
+/** Puts this visitor in the flag's experiment: sets the visitor cookie, reads the flag, records the exposure in the background. */
+async function assign(Astro: AstroLike, flag: string): Promise<boolean> {
   let visitor = Astro.cookies.get(VID)?.value;
   if (!visitor || !/^[0-9a-f-]{36}$/.test(visitor)) visitor = crypto.randomUUID();
   Astro.cookies.set(VID, visitor, { path: '/', maxAge: 60 * 60 * 24 * 365, sameSite: 'lax', secure: true, httpOnly: true });
-
   try {
     const p = await flags();
-    if (!p) return 'A';
-    const d = p.resolveBooleanEvaluation(FLAG, false, { targetingKey: visitor });
+    if (!p) return false;
+    const d = p.resolveBooleanEvaluation(flag, false, { targetingKey: visitor });
     const experiment = experimentForResolution(d);
     const g = growth(visitor);
     const snapshotVersion = p.getStatus().snapshotVersion;
     if (g && experiment && d.flagVersion !== undefined && d.variant && snapshotVersion !== undefined) {
       const sent = g.trackFlagEvaluation({
-        flagKey: FLAG, flagVersion: d.flagVersion, variant: d.variant, reason: d.reason ?? 'unknown', snapshotVersion,
+        flagKey: flag, flagVersion: d.flagVersion, variant: d.variant, reason: d.reason ?? 'unknown', snapshotVersion,
         environment: ENVIRONMENT, subject: { type: 'visitor', id: visitor }, experiment,
       });
       Astro.locals.cfContext?.waitUntil(sent);
     }
-    return d.value ? 'B' : 'A';
+    return d.value;
   } catch {
-    return 'A';
+    return false;
   }
+}
+
+/** Which homepage this visitor sees. */
+export async function homeVersion(Astro: AstroLike): Promise<'A' | 'B'> {
+  if (BOT.test(Astro.request.headers.get('user-agent') || '')) return 'A';
+  const v = Astro.url.searchParams.get('v');
+  if (v && v in VARIANTS && v !== 'default') return 'A';
+  if (Astro.cookies.get(AD_PAGE)?.value === '1') return 'B';
+  if (!isPerson(Astro.request)) return 'A';
+  return await assign(Astro, FLAG) ? 'B' : 'A';
+}
+
+/** Which hero /socios and /portfolio open with: A = the wanted poster, B = the five places (experiment on
+ *  `socios.five_places_enabled`, all four pages, every visitor including the ones from ads: both heroes name the
+ *  industry the ad named). ?h=poster|places shows one without counting anyone; test and smoke visits aren't counted. */
+export const HERO_FLAG = 'socios.five_places_enabled';
+export async function heroVersion(Astro: AstroLike): Promise<'poster' | 'places'> {
+  const q = Astro.url.searchParams, h = q.get('h');
+  if (h === 'poster' || h === 'places') return h;
+  if (/smoke|test/i.test(q.get('utm_source') ?? '') || q.get('tally') || !isPerson(Astro.request)) return 'poster';
+  return await assign(Astro, HERO_FLAG) ? 'places' : 'poster';
 }

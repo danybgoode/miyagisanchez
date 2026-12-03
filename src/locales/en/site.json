@@ -272,7 +272,7 @@
     },
     {
       "h": "Socios Bonsai and Bonsai Portfolio applications",
-      "p": "When you apply at /socios or /portfolio, we keep what you send (your answers, name, business or website, phone and email) together with the context needed to review it: the ad or page you came from, your browser’s language and timezone, the kind of device, and the city and country our hosting provider (Cloudflare) infers from its network. Your IP address is not stored. We keep it for up to one year, only to review your application and contact you, and we delete it whenever you ask."
+      "p": "When you apply at /socios or /portfolio, we keep what you send (your answers, name, business or website, phone and email) together with the context needed to review it: the ad or page you came from, your browser’s language and timezone, the kind of device, and the city and country our hosting provider (Cloudflare) infers from its network. Your IP address is not stored. We keep it for up to one year, only to review your application and contact you, and we delete it whenever you ask. Applying does not create an account. If you leave an email, we send you a receipt and at most two reminders that you can create your tally from what you told us; every reminder has a link to stop them."
     },
     {
       "h": "How we use it",
@@ -304,7 +304,7 @@
     },
     {
       "h": "First-party analytics",
-      "p": "We also run tally, our own analytics. It counts page views, page speed and errors, sets no cookies, keeps a random visitor ID in your browser's local storage and never stores your IP address. It respects Do Not Track and Global Privacy Control."
+      "p": "We also run tally, our own analytics. It counts page views, page speed and errors, sets no cookies, keeps a random visitor ID in your browser's local storage and never stores your IP address. It respects Do Not Track and Global Privacy Control. To compare two versions of a page, we set one first-party cookie with a random ID, so you keep seeing the same version; it holds nothing about you."
     },
     {
       "h": "Booking",

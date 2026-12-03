@@ -21,6 +21,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm test
       - run: npm run build
       - name: Check _redirects for duplicate sources (Cloudflare rejects them)
         run: |
@@ -47,8 +48,8 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' https://despachobonsai.com/privacy)" = 200
           test "$(curl -s -o /dev/null -w '%{http_code}' https://despachobonsai.com/es)" = 301
           test "$(curl -s -o /dev/null -w '%{http_code}' https://despachobonsai.com/work)" = 200
-          curl -s https://despachobonsai.com/socios | grep -q 'id="appform"'
-          curl -s https://despachobonsai.com/portfolio | grep -q 'id="appform"'
+          for p in /socios /socios/en /portfolio /portfolio/es; do curl -s "https://despachobonsai.com$p" | grep -q 'id="apply"'; done   # four pages, server-rendered (curl is a bot: the poster)
+          curl -s 'https://despachobonsai.com/socios?h=places' | grep -q 'data-hero="places"'
           test "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' https://despachobonsai.com/api/apply)" = 422   # route + KV binding live; empty form refused
           test "$(curl -s -o /dev/null -w '%{http_code}' https://despachobonsai.com/work/dineros)" = 200
           test "$(curl -s -o /dev/null -w '%{http_code}' https://despachobonsai.com/bonsai-os)" = 301

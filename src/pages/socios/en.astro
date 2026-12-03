@@ -1,0 +1,12 @@
+---
+// /socios/en: the Mexico offer, in English. The hero is the A/B test, so the page is rendered per visitor and never cached. View: src/views/Apply.astro.
+import Apply from '../../views/Apply.astro';
+import { heroVersion } from '../../lib/experiment';
+import { placesLeft } from '../../lib/places';
+
+export const prerender = false;
+const [hero, left] = await Promise.all([heroVersion(Astro), placesLeft('mx')]);
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+Astro.response.headers.set('Vary', 'Cookie');
+---
+<Apply market="mx" lang="en" hero={hero} left={left} />
