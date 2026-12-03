@@ -20,7 +20,7 @@ export const VALUE: Record<Market, readonly string[]> = { mx: ['$90,000', '$30,0
 /** Width of each poster word at font-size 1 (Archivo 900 condensed; DB Matriz for the nouns), so it fills its line without JavaScript. */
 export const WIDTH: Record<string, number> = { 'Se busca': 3.544, Wanted: 3.193, restaurante: 5.417, restaurant: 4.955, 'clínica': 3.064, clinic: 2.544, tienda: 2.794, shop: 2.061,
   instalador: 4.865, contractor: 5.215, distribuidor: 5.419, distributor: 5.069, startup: 3.399, despacho: 4.056, firm: 1.734, negocio: 3.393, business: 3.803,
-  Agencia: 3.396, Agency: 3.069, 'Agencia SEO': 4.991, 'SEO agency': 4.664, 'Fábrica': 3.208, 'de software': 5.296, 'Dev shop': 3.632, 'Taquería': 3.758,
+  Agencia: 3.396, Agency: 3.069, 'Agencia SEO': 4.991, 'SEO agency': 4.664, 'Fábrica': 3.208, 'de software': 5.296, 'Dev shop': 3.632, 'Taquería': 3.758, 'Tortillería': 4.979, 'Tortilla shop': 5.786,
   Restaurante: 5.417, Restaurant: 4.955, 'Clínica': 3.064, Clinic: 2.544, Startup: 3.399, Instalador: 4.865, Contractor: 5.215 };
 
 const MONTHS: readonly Pair[] = [['enero', 'January'], ['febrero', 'February'], ['marzo', 'March'], ['abril', 'April'], ['mayo', 'May'], ['junio', 'June'], ['julio', 'July'], ['agosto', 'August'], ['septiembre', 'September'], ['octubre', 'October'], ['noviembre', 'November'], ['diciembre', 'December']];

@@ -41,7 +41,7 @@ export const AUDIENCES: Record<string, Audience> = {
     p: ['Pedidos, comisiones, merma, caja. Dinos qué te estorba y lo construimos.', 'Orders, delivery fees, waste, the till. Tell us what’s in your way and we build it.'], q: ['¿Qué tipo de lugar es?', 'What kind of place?'],
     num: ['Qué platillo te deja y qué día se te va el dinero.', 'Which dishes make money and which days lose it.'], who: ['“¿abro otra sucursal?”, “¿subo precios?”', '“do I open a second one?”, “do I raise prices?”'],
     first: [[['Pedidos directos', 'Direct orders'], ['Te piden a ti, sin comisión de la app.', 'Customers order from you, with no app fee.']], [['Inventario que avisa', 'Stock that warns you'], ['Qué se va a acabar y qué se está echando a perder.', 'What’s about to run out and what’s going to waste.']], [['Corte sin calculadora', 'Closing without a calculator'], ['Efectivo, terminal y apps, cuadrados al cerrar.', 'Cash, cards and apps, matched at closing time.']]],
-    k: { taqueria: { word: ['Taquería', 'Taquería'], sub: 'taqueria' } } },
+    k: { taqueria: { word: ['Taquería', 'Taquería'], sub: 'taqueria' }, tortilleria: { word: ['Tortillería', 'Tortilla shop'], sub: 'tortilleria' } } },
   health: { l: ['Clínicas', 'Clinics'], path: ['clinicas', 'clinics'], word: ['Clínica', 'Clinic'],
     p: ['Citas, faltas, mensajes a medianoche. Dinos qué te estorba y lo construimos.', 'Bookings, no-shows, midnight messages. Tell us what’s in your way and we build it.'], q: ['¿Qué tipo de lugar es?', 'What kind of place?'],
     num: ['Cuántas citas se pierden y qué servicio te deja más.', 'How many appointments you lose and which service earns most.'], who: ['“¿contrato a otro doctor?”, “¿subo precios?”', '“do I hire another doctor?”, “do I raise prices?”'],
