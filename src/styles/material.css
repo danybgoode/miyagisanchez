@@ -1,0 +1,38 @@
+/* The material: concrete underneath, ink and spray paint on top. Guide: docs/design-system.md.
+   Every page wears it (body.concrete, set by Landing.astro) unless it passes `paper`. Nothing here moves on its own:
+   the wall is the body's own background, so it scrolls with the page. */
+@font-face{font-family:"DB Fayre";src:url("/fonts/DBFayre.woff2") format("woff2");font-weight:900;font-display:swap}
+
+body.concrete{
+  --wall:#B1AEA8; --slab:#DDDAD3; --chalk:#F1EFE8; --cross:#FF5A1F;
+  --mute:#45433D; --hair:rgba(14,14,14,.34);
+  --head:"DB Fayre","Archivo",sans-serif;
+  --joint:rgba(20,19,17,.62); --joint-l:rgba(255,255,255,.42);
+  /* uneven ink (soft) and tiny holes (hard) for big type */
+  --wash:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><filter id='w' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='.012 .02' numOctaves='3' seed='5' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .9 0 0 0 .56'/></filter><rect width='100%' height='100%' filter='url(%23w)'/></svg>");
+  --speck:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='g' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='9' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -40 0 0 0 31.4'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
+  background:var(--wall) url("/textures/concrete.webp") 50% 0/730px auto;
+}
+html:has(>body.concrete){background:var(--wall)}
+
+/* headlines: wood type */
+body.concrete :is(.grit,.hl,.fayre){font-family:var(--head);font-weight:900;font-stretch:normal;text-transform:uppercase;letter-spacing:.004em;
+  -webkit-mask-image:var(--wash),var(--speck);mask-image:var(--wash),var(--speck);-webkit-mask-size:600px,260px;mask-size:600px,260px;-webkit-mask-composite:source-in;mask-composite:intersect;
+  padding-top:.16em} /* the lines are tight: without it the mask cuts the accents (Í, É) off the first line */
+/* the sprayed word in a headline: one per page section at most */
+.sprayed{background:var(--acid);color:var(--ink);padding:0 .07em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+/* each section is a pour: a joint carved across the whole wall, and a tie hole at each end of it */
+body.concrete section.band{position:relative;border-top:0}
+body.concrete section.band::before{content:"";position:absolute;top:0;left:50%;width:100vw;height:34px;margin-left:-50vw;pointer-events:none;
+  background:
+    radial-gradient(circle at 50% 42%,#2a2926 0 4.5px,#57544e 5.5px,#8e8b84 7px,transparent 8px) 10px 16px/17px 17px no-repeat,
+    radial-gradient(circle at 50% 42%,#2a2926 0 4.5px,#57544e 5.5px,#8e8b84 7px,transparent 8px) calc(100% - 10px) 16px/17px 17px no-repeat,
+    linear-gradient(var(--joint) 2px,var(--joint-l) 2px 4px,transparent 4px)}
+@media(max-width:1330px){body.concrete section.band::before{height:4px;background:linear-gradient(var(--joint) 2px,var(--joint-l) 2px 4px,transparent 4px)}}
+
+/* slabs: smoother, lighter concrete. Anything longer than a couple of lines sits on one. */
+.slab,body.concrete .legal{background:var(--slab);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 0 1.5px var(--joint)}
+.slab{padding:20px}
+body.concrete .legal{margin:28px 0 48px;padding:32px 18px 36px}
+@media(min-width:700px){.slab{padding:26px 28px}body.concrete .legal{padding:44px 48px 52px;margin:44px 0 72px}}
