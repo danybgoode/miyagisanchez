@@ -1,7 +1,6 @@
 ---
 // "Get your tally" from anywhere on the site (plan: tally/plans/get-your-tally.md, S2). The form lives on /tally (es)
-// and /en/tally (en), apart from the investment applications. Used as a band on both homepage arms (A Studio, B Engineering) and at
-// the end of /work pages. Same copy in both arms so the homepage A/B stays a fair comparison.
+// and /en/tally (en), apart from the investment applications. Used as a band at the end of the /work pages.
 interface Props { lang?: 'es' | 'en'; src: string }
 const { lang = 'en', src } = Astro.props;
 const C = lang === 'es'

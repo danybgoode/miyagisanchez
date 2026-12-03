@@ -1,16 +1,18 @@
 ---
-// Homepage (campaign 2026-11, v2): embedded full-stack product managers. One action: book a 20-min call
-// (US buyers live on calendars, not WhatsApp). Quiet alternatives: "Scope it" (brief builder → call notes), WhatsApp, email.
-// ?v=<variant> swaps the headline to match the ad and preselects the brief. Copy/data: src/data/offer.ts.
+// Homepage: the product engineering studio. What it is, what changed, ways to work together, how we behave inside a team,
+// the products we run. Staffing a forward deployed engineer has its own page (/fde). Copy: STUDIO, SHIFT, INSIDE in src/data/offer.ts.
 import Landing from '../layouts/Landing.astro';
-import TallyCta from '../components/TallyCta.astro';
-import BonsaiArt from '../components/BonsaiArt.astro';
-import { ORG, SOCIAL, LOOP, MODES, STEPS, WORK, FAQ, STAGES, NEEDS, TOOLS, WHEN, VARIANTS, FDE, waLink } from '../data/offer';
+import Art from '../components/Art.astro';
+import PageScript from '../components/PageScript.astro';
+import PrintDefs from '../components/PrintDefs.astro';
+import TeamMap from '../components/TeamMap.astro';
+import { ORG, SOCIAL, WORK, SHIFT, STUDIO, waLink } from '../data/offer';
+import '../styles/studio.css';
 
-interface Props { home?: 'A' | 'B' }
-const { home } = Astro.props;
-const D = VARIANTS.default;
-const [hlPre, hlPost] = D.h1.split(D.dot);
+interface Props { hero: keyof typeof STUDIO.heroes }
+const { hero } = Astro.props;
+const H = STUDIO.heroes[hero];
+const [pre, post] = H.h1.split(H.spray);
 const schema = [
   {
     '@context': 'https://schema.org',
@@ -22,399 +24,115 @@ const schema = [
     sameAs: SOCIAL.map(s => s.url),
     image: `${ORG.url}/assets/brand/og-studio-1200x630.png`,
     description: ORG.oneLiner,
-    slogan: 'Product management that ships.',
+    slogan: STUDIO.heroes.business.h1,
     email: ORG.email,
     address: { '@type': 'PostalAddress', addressLocality: 'Mexico City', addressCountry: 'MX' },
     areaServed: { '@type': 'Country', name: 'United States' },
-    knowsAbout: ['Product management', 'Forward deployed engineering', 'Fractional product management', 'AI-assisted software delivery', 'Product strategy', 'Product manager coaching'],
+    knowsAbout: ['Product engineering', 'Forward deployed engineering', 'AI in business operations', 'AI-assisted software delivery'],
     contactPoint: { '@type': 'ContactPoint', contactType: 'sales', url: ORG.booking, email: ORG.email, availableLanguage: ['English', 'Spanish'] },
+    makesOffer: STUDIO.ways.map(x => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: x.h, description: x.p } })),
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: FAQ.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
-  },
-  { '@context': 'https://schema.org', '@type': 'WebSite', name: ORG.name, url: ORG.url, publisher: { '@id': `${ORG.url}/#org` } },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: STUDIO.faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
 ];
-const BRIEF = { STAGES, NEEDS, WHEN, VARIANTS, wa: ORG.whatsapp, email: ORG.email, booking: ORG.booking };
 ---
-<Landing
-  home={home}
-  title="Despacho Bonsai · Full-stack product managers, embedded in your team"
-  description="We embed a senior product manager who runs the whole loop: user feedback, decisions, specs, builds with AI agents, tests, releases and the report. In your tools, under your method. Mexico City, on US time."
-  schema={schema}>
-<main>
-<section class="hero" aria-labelledby="hl">
-  <div class="ruler hero-ruler" aria-hidden="true"></div>
-  <div class="hero-txt">
-  <div class="code" id="eyebrow">{D.eyebrow}</div>
-  <h1 class="cond grit hl" id="hl">{hlPre}<span class="display dotword">{D.dot}</span>{hlPost}</h1>
-  <div class="cond grit acid hl-sub" id="hlsub">{D.sub}</div>
-  <script is:inline define:vars={{ V: VARIANTS }}>
-    // Match the ad before first paint (no flash). Variant strings are ours, but build nodes anyway (no innerHTML).
-    (function(){
-      var v = V[new URLSearchParams(location.search).get('v')];
-      if (!v) return;
-      document.getElementById('eyebrow').textContent = v.eyebrow;
-      var h = document.getElementById('hl'), i = v.h1.indexOf(v.dot);
-      h.textContent = '';
-      if (i < 0) { h.textContent = v.h1; } else {
-        var dot = document.createElement('span'); dot.className = 'display dotword'; dot.textContent = v.dot;
-        h.append(v.h1.slice(0, i), dot, v.h1.slice(i + v.dot.length));
-      }
-      document.getElementById('hlsub').textContent = v.sub;
-    })();
-  </script>
-  <p class="lede">AI agents made code cheap. Deciding what to build, and proving it worked, didn’t get any easier. We embed a senior product manager who runs the whole loop: user feedback, decisions, specs, builds with AI agents, tests, releases and the report. In your tools, under your method. Everything stays yours.</p>
-  <div class="actions">
-    <button type="button" class="cta book-link" data-src="hero">Book a 20-min call <span aria-hidden="true">→</span></button>
-    <a class="ghost" href="#scope">Or scope it first ↓</a>
-  </div>
-  <p class="fine alt-routes">Prefer to write? <a class="wa-link" href={waLink(D.wa)} data-src="hero" target="_blank" rel="noopener">WhatsApp</a> · <a href={`mailto:${ORG.email}`} class="mail-link" data-src="hero">{ORG.email}</a> · We reply within one business day, usually the same day.</p>
-  <div class="dots hero-dots" aria-hidden="true"></div>
-  </div>
-  <BonsaiArt class="hero-art" />
-</section>
-
-<section class="band" aria-labelledby="loop-h">
-  <div class="bandhd"><h2 class="code" id="loop-h">01 — The loop we run</h2><span class="code">One person · end to end</span></div>
-  <ol class="loop">
-    {LOOP.map(s => <li class="lstep"><span class="tile worn" aria-hidden="true"><b>{s.n}</b></span><h3 class="label">{s.h}</h3><p>{s.p}</p></li>)}
-  </ol>
-  <div class="modes">
-    {MODES.map(m => <div class="mode"><span class="code">Work with us as</span><h3 class="cond grit">{m.h}</h3><p>{m.p}</p></div>)}
-  </div>
-</section>
-
-<section class="band" id="forward-deployed" aria-labelledby="fde-h">
-  <div class="bandhd"><h2 class="code" id="fde-h">02 — Our take on forward deployed engineering</h2><span class="code">Product first</span></div>
-  <div class="fde">
-    <div class="fde-txt">
-      <p class="cond grit fde-h">Forward deployed, product <span class="display dotword">first.</span></p>
-      {FDE.p.map(t => <p class="fde-p">{t}</p>)}
+<Landing studio home={hero} path="/" title="Despacho Bonsai · Product engineering studio" description={ORG.oneLiner} schema={schema}>
+<PrintDefs />
+<main class="st" data-hero={hero}>
+<section class="st-hero" aria-labelledby="hl">
+  <div>
+    <div class="code">{STUDIO.eyebrow}</div>
+    <h1 class="grit st-hl" id="hl">{pre}<span class="sprayed">{H.spray}</span>{post}</h1>
+    <p class="st-p">{H.sub}</p>
+    <div class="actions">
+      <button type="button" class="cta book-link" data-src="hero">Book a 20-min call <span aria-hidden="true">→</span></button>
+      <span class="fine alt-routes"><a class="wa-link" href={waLink(STUDIO.wa)} data-src="hero" target="_blank" rel="noopener">WhatsApp</a> · <a href={`mailto:${ORG.email}`} class="mail-link" data-src="hero">{ORG.email}</a></span>
     </div>
-    <ol class="fde-list">
-      {FDE.principles.map((r, i) => <li><span class="num-lg" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><h3 class="label">{r.h}</h3><p>{r.p}</p></li>)}
-    </ol>
+    <p>You tell us what’s stuck. We tell you who’d join, and when.</p>
+  </div>
+  <div class="sheet"><Art name="bonsai" label="A bonsai printed in black ink over a lime green sun" /></div>
+</section>
+
+<section class="band" aria-labelledby="s01h">
+  <div class="bandhd"><span class="code">01 — What changed</span></div>
+  <h2 class="shift-was" id="s01h"><span>More and more clients abroad aren’t asking us for a</span> <s>{SHIFT.was}</s></h2>
+  <div class="shift slab">
+    <p>They’re asking for someone who can</p>
+    <ol>{SHIFT.now.map(x => <li><Art name={x.icon} /><b>{x.h}</b></li>)}</ol>
+    <p>Abroad, they call it a <a href="/fde">forward deployed engineer</a>.</p>
   </div>
 </section>
 
-<section class="band" aria-labelledby="how-h">
-  <div class="bandhd"><h2 class="code" id="how-h">03 — How it starts</h2><span class="code">No pitch deck, no long forms</span></div>
-  <div class="steps">
-    {STEPS.map(s => <div class="step"><span class="num-lg" aria-hidden="true">{s.n}</span><h3 class="label">{s.h}</h3><p>{s.p}</p></div>)}
-  </div>
-</section>
-
-<section class="band" id="scope" aria-labelledby="scope-h">
-  <div class="bandhd"><h2 class="code" id="scope-h">04 — Scope it in 60 seconds</h2><span class="code">Tap what fits · we write the brief</span></div>
-  <div class="builder">
-    <form class="pick" id="pick" autocomplete="off">
-      <fieldset><legend class="label">1 · What’s stuck?</legend>
-        <div class="chips">{STAGES.map((s, i) => <label class="opt"><input type="radio" name="stage" value={s.id} checked={i === 0}><span>{s.label}</span></label>)}</div>
-      </fieldset>
-      <fieldset><legend class="label">2 · Where does it hurt? <span class="fine">Tap any</span></legend>
-        <div class="chips">{NEEDS.map(n => <label class="opt"><input type="checkbox" name="need" value={n.id}><span>{n.label}</span></label>)}</div>
-      </fieldset>
-      <fieldset><legend class="label">3 · Your team works in</legend>
-        <div class="chips">{TOOLS.map(t => <label class="opt"><input type="radio" name="tool" value={t} checked={t === 'Not sure'}><span>{t}</span></label>)}</div>
-      </fieldset>
-      <fieldset><legend class="label">4 · When?</legend>
-        <div class="chips">{WHEN.map((w, i) => <label class="opt"><input type="radio" name="when" value={w.id} checked={i === 1}><span>{w.label}</span></label>)}</div>
-      </fieldset>
-      <fieldset><legend class="label">5 · Anything else? <span class="fine">Optional</span></legend>
-        <input class="field" id="link" type="url" inputmode="url" placeholder="Link to your product" aria-label="Link to your product">
-        <input class="field" id="note" type="text" maxlength="200" placeholder="One sentence about your team" aria-label="One sentence about your team">
-      </fieldset>
-    </form>
-
-    <article class="brief" id="brief" aria-live="polite">
-      <div class="brief-hd"><span class="code">Your brief</span><span class="code" id="ref">DB-0000</span></div>
-      <div class="brief-body">
-        <p class="brief-sum" id="b-sum"></p>
-        <h4 class="code">What this involves</h4>
-        <div id="b-parts"></div>
-        <p class="note" id="b-flag" hidden></p>
-        <h4 class="code">Done looks like</h4>
-        <p id="b-done"></p>
-        <h4 class="code">What we’ll ask you</h4>
-        <ol id="b-ask"></ol>
-      </div>
-      <div class="brief-ft">
-        <button type="button" class="cta book-link" id="b-book" data-src="brief">Book a call with this brief <span aria-hidden="true">→</span></button>
-        <span class="fine">No price here. You get a plan and a fixed quote after the call.</span>
-        <span class="fine brief-alt"><a id="b-wa" href={waLink(D.wa)} target="_blank" rel="noopener">Send it on WhatsApp</a> · <a id="b-mail" href={`mailto:${ORG.email}`}>Email it</a> · <button type="button" class="linkish" id="b-copy">Copy brief</button></span>
-      </div>
-    </article>
-  </div>
-</section>
-
-<section class="band" aria-labelledby="work-h">
-  <div class="bandhd"><h2 class="code" id="work-h">05 — Products we’ve run end to end</h2><span class="code">Live · click through</span></div>
-  <div class="work">
-    {WORK.map(w => <a class="proj" href={w.url} target="_blank" rel="noopener" data-proj={w.name}><span class="code">{w.kind}</span><h3 class="cond grit">{w.name}</h3><p>{w.p}</p><span class="code go">Open ↗</span></a>)}
-  </div>
-</section>
-
-<section class="band" aria-labelledby="faq-h">
-  <div class="bandhd"><h2 class="code" id="faq-h">06 — Questions</h2><span class="code">Straight answers</span></div>
-  <div class="faq">
-    {FAQ.map((f, i) => (
-      <details open={i === 0}>
-        <summary><span class="num">{String(i + 1).padStart(2, '0')}</span><span class="label">{f.q}</span></summary>
-        <p>{f.a}</p>
-      </details>
+<section class="band" id="s02" aria-labelledby="s02h">
+  <div class="bandhd"><span class="code">02 — Ways to work with us</span></div>
+  <h2 class="grit st-h" id="s02h">Three ways in.</h2>
+  <div class="cards">
+    {STUDIO.ways.map(x => (
+      <article class="card"><Art name={x.art} /><div><h3>{x.h}</h3><p>{x.p}</p>
+        {'href' in x ? <a class="go" href={x.href}>{x.cta} →</a> : <button type="button" class="go book-link" data-src={`way-${x.art}`} data-note={x.h}>Talk about it →</button>}
+      </div></article>
     ))}
   </div>
 </section>
 
-<TallyCta src="home-a" />
+<section class="band" aria-labelledby="s03h">
+  <div class="bandhd"><span class="code">03 — How we work</span></div>
+  <h2 class="grit st-h" id="s03h">Inside your team, not next to it.</h2>
+  <TeamMap />
+</section>
 
-<section class="band closer" aria-labelledby="end-h">
-  <h2 class="cond grit closer-h" id="end-h">Tell us what’s <span class="display dotword">stuck.</span></h2>
+<section class="band" aria-labelledby="s04h">
+  <div class="bandhd"><span class="code">04 — Live · click through</span></div>
+  <h2 class="grit st-h" id="s04h">We run our own products.</h2>
+  <div class="posters">
+    {WORK.map(x => <a class="poster-w" href={`/work/${x.slug}`} data-proj={x.name}><img src={`/assets/work/${x.slug}.webp`} alt="" width="640" height="370" loading="lazy" decoding="async" /><span class="code">{x.kind}</span><b>{x.name}</b><span>{x.p}</span></a>)}
+  </div>
+</section>
+
+<section class="band" aria-labelledby="mfh">
+  <div class="dark">
+    <div class="term" aria-hidden="true"><span>&gt; build the feature users will pay for</span><i></i></div>
+    <h2 class="grit st-h" id="mfh">Code is cheap. <span class="sprayed">Judgment</span> isn’t.</h2>
+    <p class="st-p">Agents write the code. Our engineers bring the judgment: they learn how your business works, and build what helps it.</p>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="s05h">
+  <div class="bandhd"><span class="code">05 — Questions</span></div>
+  <h2 class="grit st-h" id="s05h">Straight answers.</h2>
+  <div class="faq">{STUDIO.faq.map((f, i) => <details open={i === 0}><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
+</section>
+
+<section class="band closer" aria-labelledby="endh">
+  <h2 class="grit st-h" id="endh">Tell us what’s <span class="sprayed">stuck.</span></h2>
   <div class="actions"><button type="button" class="cta book-link" data-src="closer">Book a 20-min call <span aria-hidden="true">→</span></button></div>
-  <p class="fine alt-routes">{ORG.hours} · <a class="wa-link" href={waLink(D.wa)} data-src="closer" target="_blank" rel="noopener">WhatsApp</a> · <a href={`mailto:${ORG.email}`} class="mail-link" data-src="closer">{ORG.email}</a></p>
+  <p class="fine alt-routes">{ORG.hours} · <a class="wa-link" href={waLink(STUDIO.wa)} data-src="closer" target="_blank" rel="noopener">WhatsApp</a> · <a href={`mailto:${ORG.email}`} class="mail-link" data-src="closer">{ORG.email}</a></p>
 </section>
 </main>
-
-<button type="button" class="sticky-cta book-link" data-src="sticky">Book a 20-min call</button>
+<PageScript page="home" note="Product engineering studio" engaged="studio_engaged" />
 </Landing>
 
-<script is:inline define:vars={{ B: BRIEF }}>
-(function () {
-  var w = window, $ = function (id) { return document.getElementById(id); };
-  var params = new URLSearchParams(location.search);
-  var vid = params.get('v'); var V = B.VARIANTS[vid] || B.VARIANTS.default;
-  var ref = 'DB-' + String(Math.floor(Date.now() / 1000) % 10000).padStart(4, '0');
-  var tag = ' (ref ' + ref + (vid ? ' · ' + vid : '') + ')';
-  var wa = function (t) { return 'https://wa.me/' + B.wa + '?text=' + encodeURIComponent(t); };
-  var by = function (list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; };
-  var form = $('pick');
-  var track = function (e, p) { if (w.dbTrack) w.dbTrack(e, p); };
-
-  // Every plain WhatsApp button carries the ad's own first message and a reference code.
-  document.querySelectorAll('a.wa-link').forEach(function (a) {
-    a.href = wa(V.wa + tag);
-    a.addEventListener('click', function () { track('whatsapp_click', { source: a.dataset.src, ref: ref }); });
-  });
-  document.querySelectorAll('.mail-link').forEach(function (a) { a.addEventListener('click', function () { track('email_click', { source: a.dataset.src }); }); });
-  document.querySelectorAll('.proj').forEach(function (a) { a.addEventListener('click', function () { track('project_open', { project: a.dataset.proj }); }); });
-
-  // Preselect the brief for the ad that was clicked.
-  if (V.stage) { var r = form.querySelector('input[name=stage][value="' + V.stage + '"]'); if (r) r.checked = true; }
-  (V.needs || []).forEach(function (n) { var c = form.querySelector('input[name=need][value="' + n + '"]'); if (c) c.checked = true; });
-
-  function read() {
-    var f = new FormData(form);
-    return { stage: by(B.STAGES, f.get('stage')), needs: f.getAll('need').map(function (n) { return by(B.NEEDS, n); }),
-      tool: f.get('tool'), when: by(B.WHEN, f.get('when')), link: $('link').value.trim(), note: $('note').value.trim() };
-  }
-  var list = function (a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; };
-  var lower = function (s) { return s.charAt(0).toLowerCase() + s.slice(1); };
-
-  function compose(b) {
-    var needs = b.needs.filter(function (n) { return n.id !== 'unsure'; });
-    var tools = (b.tool === 'Nothing formal') ? ' We don’t have a formal product process yet.' : (b.tool === 'Not sure') ? '' : ' The team works in ' + b.tool + '.';
-    var sum = b.stage.sum + '.' + tools;
-    if (needs.length) sum += ' Where it hurts: ' + list(needs.map(function (n) { return lower(n.label); })) + '.';
-    else sum += ' We are not sure yet where to start.';
-    sum += ' Timing: ' + lower(b.when.label) + '.';
-    if (b.note) sum += ' ' + b.note.replace(/\.?$/, '.');
-
-    var has = function (id) { return needs.some(function (n) { return n.id === id; }); };
-    var ask = [];
-    if (b.stage.id === 'decisions') ask.push('Which decisions wait on you today, and what did the team build last month without you?');
-    if (b.stage.id === 'hiring') ask.push('What has to keep moving while you hire, and when do you expect the new PM to start?');
-    if (b.stage.id === 'team') ask.push('How many PMs, and how does a ticket get from them to production today?');
-    if (b.stage.id === 'idea') ask.push('Who is the first user, and what is the one thing they must be able to do?');
-    if (has('feedback')) ask.push('Where does user feedback land today: support tool, calls, reviews, a spreadsheet?');
-    if (has('metrics') || has('reporting')) ask.push('Which number does your board or leadership watch most closely?');
-    if (has('build')) ask.push('Do you have engineers we would hand specs to, or should we build it ourselves?');
-    if (b.when.id === 'week') ask.push('What has to be true by the end of the week, and what can wait?');
-    if (ask.length < 3) ask.push('What did the last thing you shipped change for users?');
-    if (ask.length < 3) ask.push('Is there a date, a board meeting or a launch this has to be ready for?');
-
-    var flag = has('prototype') ? 'AI-built prototypes often ship with open database rules or exposed keys. We check for that first on every project like this.' : '';
-    return { sum: sum, needs: needs, done: b.stage.done, ask: ask.slice(0, 3), flag: flag, b: b };
-  }
-
-  function text(c) {
-    var out = ['Brief ' + ref, '', c.sum, ''];
-    if (c.needs.length) { out.push('What this involves:'); c.needs.forEach(function (n) { out.push('- ' + n.label + ': ' + n.items.join('; ')); }); out.push(''); }
-    out.push('Done looks like: ' + c.done);
-    if (c.b.link) out.push('Link: ' + c.b.link);
-    return out.join('\n');
-  }
-  function waText(c) {
-    var t = 'Hi Despacho Bonsai. ' + c.sum;
-    if (c.b.link) t += ' Link: ' + c.b.link;
-    return t + tag;
-  }
-  var esc = function (s) { return s.replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); };
-
-  var current;
-  function render() {
-    var c = current = compose(read());
-    $('ref').textContent = ref;
-    $('b-sum').textContent = c.sum;
-    $('b-parts').innerHTML = c.needs.length
-      ? c.needs.map(function (n) { return '<div class="part"><span class="label">' + esc(n.label) + '</span><ul>' + n.items.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul></div>'; }).join('')
-      : '<p class="fine">Tap where it hurts above, or leave it: we’ll find the first thing worth fixing together.</p>';
-    $('b-flag').hidden = !c.flag; $('b-flag').textContent = c.flag;
-    $('b-done').textContent = c.done;
-    $('b-ask').innerHTML = c.ask.map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('');
-    $('b-wa').href = wa(waText(c));
-    $('b-mail').href = 'mailto:' + B.email + '?subject=' + encodeURIComponent('Project brief ' + ref) + '&body=' + encodeURIComponent(text(c));
-  }
-  var touched = false;
-  form.addEventListener('input', function () { render(); if (!touched) { touched = true; track('brief_started', {}); } });
-  render();
-
-  $('b-wa').addEventListener('click', function () { var b = current.b; track('whatsapp_click', { source: 'brief', ref: ref, stage: b.stage.id, needs: current.needs.map(function (n) { return n.id; }).join(','), tool: b.tool, when: b.when.id }); });
-  var briefTouched = function () { return touched; };
-  $('b-mail').addEventListener('click', function () { track('email_click', { source: 'brief' }); });
-  $('b-copy').addEventListener('click', function (e) {
-    var btn = e.currentTarget;
-    (navigator.clipboard ? navigator.clipboard.writeText(text(current)) : Promise.reject()).then(function () { btn.textContent = 'Copied ✓'; }, function () { btn.textContent = 'Copy failed'; });
-    setTimeout(function () { btn.textContent = 'Copy brief'; }, 2000);
-    track('brief_copied', { ref: ref });
-  });
-  document.querySelectorAll('.book-link').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var src = btn.dataset.src;
-      track('book_click', { source: src, ref: ref, variant: vid || 'default' });
-      var notes = (src === 'brief' || briefTouched()) ? text(current) : (vid ? 'Came from ad: ' + vid : '');
-      if (w.openBookingModal) w.openBookingModal({ source: src, notes: notes, meta: { ref: ref, variant: vid || 'default' } });
-      else w.open(B.booking, '_blank', 'noopener');
-    });
-  });
-  // Mobile: the pinned booking button only appears once the hero button is off screen, and steps aside near the other CTAs.
-  var sticky = document.querySelector('.sticky-cta');
-  if (sticky && 'IntersectionObserver' in w) {
-    var seen = {};
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { seen[e.target.dataset.watch] = e.isIntersecting; });
-      sticky.classList.toggle('on', !seen.hero && !seen.closer && !seen.brief && seen.hero !== undefined);
-    });
-    var hero = document.querySelector('.hero .actions'), closer = document.querySelector('.closer .actions'), bb = $('b-book');
-    hero.dataset.watch = 'hero'; closer.dataset.watch = 'closer'; bb.dataset.watch = 'brief'; io.observe(hero); io.observe(closer); io.observe(bb);
-  } else if (sticky) { sticky.classList.add('on'); }
-  document.querySelectorAll('.faq details').forEach(function (d, i) { d.addEventListener('toggle', function () { if (d.open) track('faq_opened', { faq: i + 1 }); }); });
-})();
-</script>
-
-<style is:global>
-.hero{position:relative;display:grid;gap:8px;padding:40px 0 40px}
-@media(min-width:960px){.hero{grid-template-columns:1.3fr .7fr;gap:24px;align-items:center;padding:64px 0 72px}}
-.hero-txt{position:relative;z-index:1;min-width:0}
-.hero-ruler{position:absolute;top:14px;left:0;right:0}
-#eyebrow{margin-bottom:16px}
-.hl{font-family:var(--cond);font-stretch:62%;font-weight:900;text-transform:uppercase;line-height:.88;font-size:clamp(44px,7.4vw,104px)}
-.dotword{white-space:nowrap;font-size:1.02em;line-height:.86;background:var(--acid);padding:0 .08em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.hl-sub{display:inline-block;margin-top:14px;font-size:clamp(24px,3.6vw,48px);padding:.08em .16em .02em}
-.hero-dots{position:static;width:120px;height:36px;margin-top:28px}
-.bonsai-art{-webkit-mask-image:var(--grit);mask-image:var(--grit);-webkit-mask-size:300px;mask-size:300px}
-.hero-art{width:100%;max-width:460px;justify-self:center}
-@media(max-width:959px){.hero-art{max-width:320px;margin-top:8px}.hero-dots{display:none}}
-.lede{font-family:var(--cond);font-weight:450;font-size:clamp(17px,1.7vw,21px);line-height:1.4;max-width:640px;margin-top:24px;color:var(--ink2)}
-.actions{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;margin-top:28px}
-.ghost{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;text-decoration:underline;padding:10px 0}
-.alt-routes{margin-top:16px}
-.linkish{background:none;border:0;padding:0;font:inherit;color:inherit;letter-spacing:inherit;text-decoration:underline;cursor:pointer}
-.alt-routes a,.brief-alt a{color:inherit}
-.steps{display:grid;gap:0}
-@media(min-width:800px){.steps{grid-template-columns:repeat(3,1fr)}}
-.step{border-top:1.5px solid var(--ink);padding:16px 0 22px;display:grid;gap:10px;align-content:start}
-@media(min-width:800px){.step{border-top:0;border-left:1.5px solid var(--ink);padding:0 20px 6px}.step:first-child{border-left:0;padding-left:0}}
-.tile{width:76px;height:76px;display:grid;place-items:center;position:relative;isolation:isolate}
-.tile:before{content:"";position:absolute;inset:0;background:var(--ink);z-index:-1}
-.tile b{font:900 46px/1 var(--cond);font-stretch:62%;color:var(--acid)}
-.worn b{-webkit-mask-image:var(--grit);mask-image:var(--grit);-webkit-mask-size:300px;mask-size:300px}
-.worn:before{
-  --blot:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='b'><feTurbulence type='fractalNoise' baseFrequency='.05' numOctaves='4' seed='3'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -16 0 0 0 11.6'/></filter><rect width='100%' height='100%' filter='url(%23b)'/></svg>");
-  -webkit-mask-image:var(--grit),var(--blot);mask-image:var(--grit),var(--blot);
-  -webkit-mask-size:300px,180px;mask-size:300px,180px;
-  -webkit-mask-composite:source-in;mask-composite:intersect;
-}
-.step .label{font-size:clamp(22px,2.4vw,30px)}
-.step p,.svc p,.proj p{font:450 17px/1.4 var(--cond);color:var(--ink2);max-width:420px}
-.services{display:grid}
-@media(min-width:800px){.services{grid-template-columns:repeat(2,1fr);column-gap:40px}}
-.svc{border-top:1.5px solid var(--ink);padding:14px 0 18px;display:grid;gap:6px}
-.svc .label{font-size:clamp(22px,2.4vw,28px)}
-.builder{display:grid;gap:28px;align-items:start}
-@media(min-width:1000px){.builder{grid-template-columns:1fr 1fr;gap:40px}}
-.pick fieldset{border:0;padding:0 0 20px;min-width:0}
-.pick legend{font-size:20px;margin-bottom:10px;display:flex;gap:10px;align-items:baseline}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.opt{position:relative;cursor:pointer}
-.opt input{position:absolute;opacity:0;width:1px;height:1px}
-.opt span{display:inline-block;font:600 15px/1 var(--cond);border:1.5px solid var(--ink);padding:10px 12px;background:transparent;user-select:none}
-.opt:hover span{background:var(--paper2)}
-.opt input:checked+span{background:var(--ink);color:var(--acid)}
-.opt input:focus-visible+span{outline:3px solid var(--acid);outline-offset:2px}
-.field{display:block;width:100%;font:500 16px/1.3 var(--cond);border:1.5px solid var(--ink);background:#F7F6F1;padding:12px;margin-bottom:8px;color:var(--ink);border-radius:0}
-.field::placeholder{color:var(--mute)}
-.brief{background:#F7F6F1;border:2px solid var(--ink);box-shadow:8px 8px 0 var(--ink)}
-@media(min-width:1000px){.brief{position:sticky;top:20px}}
-.brief-hd{display:flex;justify-content:space-between;background:var(--ink);padding:10px 14px}
-.brief-hd .code{color:var(--acid)}
-.brief-body{padding:20px 20px 4px;display:grid;gap:10px}
-.brief-body h4{margin-top:10px;color:var(--mute)}
-.brief-sum{font:500 19px/1.45 var(--cond)}
-.part{border-top:1.5px solid var(--hair);padding:8px 0}
-.part .label{font-size:17px}
-.part ul,#b-ask{margin:6px 0 0 18px;font:450 15.5px/1.45 var(--cond);color:var(--ink2)}
-.note{padding:10px 12px;border-left:4px solid var(--acid);background:var(--paper);font:500 15px/1.4 var(--cond)}
-#b-done{font:450 16px/1.45 var(--cond);color:var(--ink2)}
-.brief-ft{padding:18px 20px 22px;display:grid;gap:10px;justify-items:start}
-.work{display:grid;gap:0}
-@media(min-width:800px){.work{grid-template-columns:repeat(2,1fr);column-gap:40px}}
-.proj{display:grid;gap:8px;border-top:1.5px solid var(--ink);padding:16px 0 22px;text-decoration:none;color:var(--ink)}
-.proj .cond{font-size:clamp(38px,5vw,64px)}
-.proj:hover .cond{background:var(--acid);justify-self:start;padding:0 .08em}
-.proj .go{text-decoration:underline}
-.faq{display:grid;max-width:900px}
-.faq details{border-top:1.5px solid var(--ink)}
-.faq details:last-child{border-bottom:1.5px solid var(--ink)}
-.faq summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:12px 0}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary:after{content:"+";font:900 28px/1 var(--cond);font-stretch:62%}
-.faq details[open] summary:after{content:"–"}
-.faq summary .num{width:40px;height:30px;font-size:18px}
-.faq summary .label{font-size:clamp(20px,2.2vw,26px)}
-.faq details p{font:450 17px/1.5 var(--cond);color:var(--ink2);max-width:720px;padding:0 0 18px 54px}
-.closer-h{font-family:var(--cond);font-stretch:62%;font-weight:900;text-transform:uppercase;line-height:.9;font-size:clamp(40px,6.4vw,88px)}
-.sticky-cta{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;display:none;border:0;cursor:pointer;background:var(--ink);color:var(--acid);font:900 19px/1 var(--cond);font-stretch:62%;text-transform:uppercase;padding:14px 18px;box-shadow:3px 3px 0 var(--acid)}
-@media(max-width:899px){.sticky-cta{display:inline-flex;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .2s,transform .2s}.sticky-cta.on{opacity:1;transform:none;pointer-events:auto}footer.foot{padding-bottom:84px}}
-@media(prefers-reduced-motion:reduce){.sticky-cta{transition:none}}
-button.cta{border:0;cursor:pointer}
-.loop{list-style:none;margin:0;padding:0;display:grid;gap:0}
-@media(min-width:700px){.loop{grid-template-columns:repeat(2,1fr);column-gap:32px}}
-@media(min-width:1100px){.loop{grid-template-columns:repeat(3,1fr)}}
-.lstep{border-top:1.5px solid var(--ink);padding:16px 0 22px;display:grid;grid-template-columns:76px 1fr;gap:6px 16px;align-content:start}
-.lstep .tile{grid-row:span 2}
-.lstep .label{font-size:clamp(24px,2.6vw,32px);align-self:end}
-.lstep p{font:450 17px/1.4 var(--cond);color:var(--ink2);max-width:420px}
-.lstep:nth-child(2) .tile:before{border-radius:50%}
-.lstep:nth-child(6) .tile:before{background:var(--acid)}.lstep:nth-child(6) .tile b{color:var(--ink)}
-.lstep:nth-child(3n+2) .worn:before{-webkit-mask-position:0 0,40px 70px;mask-position:0 0,40px 70px}
-.lstep:nth-child(3n) .worn:before{-webkit-mask-position:0 0,10px 130px;mask-position:0 0,10px 130px}
-.modes{display:grid;gap:16px;margin-top:28px}
-@media(min-width:800px){.modes{grid-template-columns:1fr 1fr;gap:24px}}
-.mode{background:var(--ink);color:#ECEAE3;padding:22px 22px 24px;display:grid;gap:8px;align-content:start}
-.mode .code{color:var(--acid)}
-.mode .cond{font-size:clamp(40px,5vw,64px);color:var(--acid);line-height:.9}
-.mode p{font:450 17px/1.45 var(--cond);color:#D8D6CE;max-width:460px}
-.fde{display:grid;gap:28px}
-@media(min-width:960px){.fde{grid-template-columns:1.1fr .9fr;gap:48px;align-items:start}}
-.fde-h{font-size:clamp(40px,5.6vw,80px);line-height:.9;margin-bottom:20px}
-.fde-p{font:450 clamp(17px,1.6vw,20px)/1.45 var(--cond);color:var(--ink2);max-width:620px;margin-top:12px}
-.fde-list{list-style:none;margin:0;padding:0;display:grid}
-.fde-list li{border-top:1.5px solid var(--ink);padding:14px 0 18px;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:start}
-.fde-list .num-lg{grid-row:span 2;font-size:34px}
-.fde-list .label{font-size:clamp(20px,2.2vw,26px)}
-.fde-list p{font:450 16.5px/1.45 var(--cond);color:var(--ink2)}
-.num-lg{font:900 46px/1 var(--cond);font-stretch:62%;color:var(--ink);background:var(--acid);justify-self:start;padding:4px 8px 0}
-@media(max-width:599px){.faq details p{padding-left:0}.cta{font-size:22px}}
+<style>
+.shift-was{font:500 clamp(20px,2vw,26px)/1.3 var(--cond);margin:8px 0 30px}
+.shift-was span{display:block;margin-bottom:8px}
+.shift-was s{font:900 clamp(38px,6.6vw,92px)/.96 var(--head);text-transform:uppercase;text-decoration:line-through .1em var(--cross)}
+.shift>p{font:750 clamp(19px,1.9vw,24px)/1.3 var(--cond)}
+.shift ol{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:26px 18px;margin:24px 0 28px}
+@media(min-width:900px){.shift ol{grid-template-columns:repeat(4,1fr)}}
+.shift li{display:grid;gap:14px;align-content:start}
+.shift li :global(svg){width:clamp(72px,8vw,104px);height:auto}
+.shift li b{font:900 clamp(25px,2.5vw,34px)/1 var(--cond);font-stretch:62%;text-transform:uppercase;max-width:8em}
+.shift a{background:var(--acid);padding:2px 6px;text-decoration:none}.shift a:hover{text-decoration:underline}
+.posters{display:grid;gap:26px 22px}
+@media(min-width:640px){.posters{grid-template-columns:1fr 1fr}}
+@media(min-width:1080px){.posters{grid-template-columns:repeat(4,1fr)}}
+.poster-w{background:var(--chalk);padding:12px 12px 18px;display:grid;gap:6px;align-content:start;text-decoration:none;box-shadow:0 1px 0 rgba(255,255,255,.6),0 2px 7px rgba(14,14,14,.4);transition:transform .15s}
+.poster-w:nth-child(odd){transform:rotate(-1.1deg)}.poster-w:nth-child(even){transform:rotate(.8deg)}.poster-w:hover{transform:none}
+.poster-w img{width:100%;height:auto;display:block;mix-blend-mode:multiply;border:1.5px solid var(--ink);margin-bottom:8px}
+.poster-w b{font:900 33px/1 var(--head);text-transform:uppercase}
+.poster-w span:last-child{font:450 16px/1.4 var(--cond);color:var(--ink2)}
+.poster-w:hover b{background:var(--acid)}
+.term{background:var(--chalk);color:var(--ink);font:400 clamp(14px,1.7vw,20px)/1.4 var(--mono);padding:15px 18px;display:flex;justify-content:space-between;align-items:center;gap:14px;max-width:620px;margin-bottom:26px}
+.term i{width:9px;height:24px;background:var(--ink);flex:none;animation:bl 1.1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.term i{animation:none}.poster-w{transition:none}}
 </style>

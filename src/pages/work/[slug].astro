@@ -42,7 +42,7 @@ const blocks = [
   { h: 'What we learned', body: [c.learned], list: false },
 ];
 ---
-<Landing title={`${c.name} · ${c.kind} · Work · Despacho Bonsai`} description={c.answer} path={path} schema={schema} tag="Product engineering on demand">
+<Landing title={`${c.name} · ${c.kind} · Work · Despacho Bonsai`} description={c.answer} path={path} schema={schema} studio>
   <main class="legal case">
     <div class="code"><a href="/work">Work</a> / {c.kind} · Updated {c.updated}</div>
     <h1 class="cond grit">{c.name}</h1>
@@ -55,12 +55,12 @@ const blocks = [
       </section>
     ))}
     <section class="case-end">
-      <h2>Want this loop on your product?</h2>
-      <p>Senior product engineers, forward deployed into your team: on your customer calls, shipping behind a switch, and showing you whether it moved the number.</p>
-      <div class="actions"><button type="button" class="cta book-link" data-src={`work-${c.slug}`}>Book a 20-min call <span aria-hidden="true">→</span></button> <a class="fine" href="/product-engineering">How we work →</a></div>
+      <h2>Want this on your product?</h2>
+      <p>Senior product engineers, forward deployed into your team: in your standup the first week, shipping through your own review.</p>
+      <div class="actions"><button type="button" class="cta book-link" data-src={`work-${c.slug}`}>Book a 20-min call <span aria-hidden="true">→</span></button> <a class="fine" href="/fde">How we work →</a></div>
     </section>
   </main>
-  <div class="page-cta"><TallyCta src={`work-${c.slug}`} /></div>
+  <TallyCta src={`work-${c.slug}`} />
 </Landing>
 
 <script is:inline>
