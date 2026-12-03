@@ -4,6 +4,7 @@
 // pages push dataLayer events via window.dbTrack(). window.openBookingModal() is the one booking entry point.
 import { ORG, SOCIAL } from '../data/offer';
 import '../styles/brand.css';
+import '../styles/material.css';
 
 interface Props {
   title: string;
@@ -14,6 +15,8 @@ interface Props {
   schema?: object[];
   /** 'es' for the Spanish /negocios page (Mexico City owner-operators); everything else is English. */
   lang?: 'en' | 'es';
+  /** Keep the old paper look instead of the concrete. */
+  paper?: boolean;
   /** Homepage A/B version this page belongs to (A = product management, B = product engineering), tagged on every event. */
   home?: 'A' | 'B';
   /** Header tag line override (the product engineering pages say "Product engineering on demand"). */
@@ -29,7 +32,7 @@ interface Props {
   /** The footer's sentence, when the page is about something else than its language's default offer. */
   blurb?: string;
 }
-const { title, description, path = '/', noindex = false, schema = [], lang = 'en', home, tag, ogImage: ogPath, alt, langs = [], focus = false, blurb } = Astro.props;
+const { title, description, path = '/', noindex = false, schema = [], lang = 'en', home, tag, ogImage: ogPath, alt, langs = [], focus = false, blurb, paper = false } = Astro.props;
 const T = lang === 'es'
   ? { locale: 'es_MX', tag: 'Automatización para negocios', where: 'Ciudad de México', when: 'Vamos a verte', alt: 'Despacho Bonsai: automatización para negocios en la Ciudad de México.',
       blurb: 'Despacho Bonsai automatiza lo que le quita el día a los negocios de la Ciudad de México: WhatsApp, agenda, cobros y seguimiento. Con una persona detrás.',
@@ -51,7 +54,7 @@ const CAL = { link: 'despachobonsai/bonsaidiscovery', ns: 'bonsaidiscovery', url
   <title>{title}</title>
   <meta name="description" content={description}>
   <meta name="robots" content={noindex ? 'noindex,follow' : 'index,follow,max-image-preview:large'}>
-  <meta name="theme-color" content="#ECEAE3">
+  <meta name="theme-color" content={paper ? '#ECEAE3' : '#B1AEA8'}>
   <meta name="facebook-domain-verification" content="fcqunu0nvrcwg5w994pg4p0yisq85t">
   <link rel="canonical" href={canonical}>
   {langs.map(x => <link rel="alternate" hreflang={x.hreflang} href={ORG.url + x.href}>)}
@@ -75,7 +78,7 @@ const CAL = { link: 'despachobonsai/bonsaidiscovery', ns: 'bonsaidiscovery', url
   <link rel="manifest" href="/site.webmanifest">
   <link rel="alternate" type="text/markdown" title="llms.txt" href="/llms.txt">
   <link rel="preload" href="/fonts/Archivo-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/DBMatriz.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href={paper ? '/fonts/DBMatriz.woff2' : '/fonts/DBFayre.woff2'} as="font" type="font/woff2" crossorigin>
   {schema.map(s => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
   <!-- Google Tag Manager -->
   <script is:inline>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -87,10 +90,10 @@ const CAL = { link: 'despachobonsai/bonsaidiscovery', ns: 'bonsaidiscovery', url
   <!-- tally: first-party analytics (page views, Web Vitals, errors; no cookies). ~/dobby/tally -->
   <script is:inline defer src="https://tally.goldenfrijoles.com/t.js" data-site="despachobonsai"></script>
 </head>
-<body>
+<body class:list={{ concrete: !paper }}>
   <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WNMX9KMS"
   height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-  <i class="paper-noise" aria-hidden="true"></i>
+  {paper && <i class="paper-noise" aria-hidden="true"></i>}
   <div class="page">
     <header class="top">
       <a class="wm" href="/" aria-label="Despacho Bonsai home"><span class="sq">DB</span><span>Despacho Bonsai ▲<small>{T.tag}</small></span></a>
