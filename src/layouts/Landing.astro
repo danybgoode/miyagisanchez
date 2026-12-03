@@ -27,10 +27,10 @@ const { title, description, path = '/', noindex = false, schema = [], lang = 'en
 const T = lang === 'es'
   ? { locale: 'es_MX', tag: 'Automatización para negocios', where: 'Ciudad de México', when: 'Vamos a verte', alt: 'Despacho Bonsai: automatización para negocios en la Ciudad de México.',
       blurb: 'Despacho Bonsai automatiza lo que le quita el día a los negocios de la Ciudad de México: WhatsApp, agenda, cobros y seguimiento. Con una persona detrás.',
-      tally: 'Saca tu tally', tallyHref: '/socios#aplicar' }
+      tally: 'Saca tu tally', tallyHref: '/tally', enter: 'Entrar a mi tally', enterHref: '/entrar' }
   : { locale: 'en_US', tag: 'Full-stack product managers', where: 'Mexico City', when: 'On US Central time', alt: 'Despacho Bonsai: product management that ships. Full-stack product managers, embedded in your team.',
       blurb: 'Despacho Bonsai embeds full-stack product managers in US startups and product teams: from user feedback to shipped, measured releases. From Mexico City, on US time.',
-      tally: 'Get your tally', tallyHref: '/portfolio#aplicar' };
+      tally: 'Get your tally', tallyHref: '/en/tally', enter: 'Open my tally', enterHref: '/en/entrar' };
 if (tag) T.tag = tag;
 const canonical = ORG.url + (path === '/' ? '/' : path);
 const ogImage = `${ORG.url}${ogPath ?? '/assets/brand/og-studio-1200x630.png'}`;
@@ -98,7 +98,7 @@ const CAL = { link: 'despachobonsai/bonsaidiscovery', ns: 'bonsaidiscovery', url
     <footer class="foot">
       <div class="wm"><span class="sq">DB</span><span>Despacho Bonsai ▲<small>{T.tag}</small></span></div>
       <p class="fine" style="max-width:360px">{T.blurb}</p>
-      <div class="code foot-links"><a href={`mailto:${ORG.email}`}>{ORG.email}</a><br>{SOCIAL.map(s => <><a href={s.url} rel="me noopener" target="_blank">{s.name}</a> · </>)}<br><a href={T.tallyHref} data-tally-cta="footer">{T.tally}</a> · <a href="/work">Work</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/cookies">Cookies</a> · © 2026</div>
+      <div class="code foot-links"><a href={`mailto:${ORG.email}`}>{ORG.email}</a><br>{SOCIAL.map(s => <><a href={s.url} rel="me noopener" target="_blank">{s.name}</a> · </>)}<br><a href={T.tallyHref} data-tally-cta="footer">{T.tally}</a> · <a href={T.enterHref} data-tally-cta="enter">{T.enter}</a> · <a href="/work">Work</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/cookies">Cookies</a> · © 2026</div>
       <p class="fine foot-legal">{lang === 'es' ? `${ORG.name} es el nombre comercial de ${ORG.legalName} · Ciudad de México` : `${ORG.name} is the trade name of ${ORG.legalName} · Mexico City`}</p>
     </footer>
   </div>
