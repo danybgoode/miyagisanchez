@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readdirSync, readFileSync } from 'node:fs';
-import { remind, retryPending } from '../src/lib/tally.ts';
+import { remind, retryPending, syncClaims } from '../src/lib/tally.ts';
 import { calendar, offer, PATHS } from '../src/data/apply.ts';
 import { SECTORS, SIZE, STAGE, KNOW, KNOW_TECH, KEEPER } from '../src/data/bank.ts';
 
@@ -79,4 +79,21 @@ test('every answer has a unique key that fits', () => {
   for (const o of [...SECTORS.flatMap(s => [s.sub, s.pains, s.stage ?? []]), SIZE.mx, SIZE.us, STAGE, KNOW, KNOW_TECH, KEEPER]) {
     assert.equal(new Set(o.map(x => x[0])).size, o.length); for (const x of o) { assert.equal(x.length, 3); assert.match(x[0], /^[a-z0-9+-]{1,24}$/i); }
   }
+});
+
+test('a claim reaches D1 within one cron run, with or without an email (the first real application, 4 Dec 2026)', async () => {
+  const D = db(), calls = tally(b => ({ ok: true, states: Object.fromEntries(b.applications.map(id => [id, id === 'open' ? 'applied' : 'active'])) }));
+  add(D, 'xilo', 0.01); add(D, 'nomail', 1, { email: null }); add(D, 'open', 1); add(D, 'old', 200); add(D, 'smoke', 0.5, { status: 'test' });
+  const r = await syncClaims({ DB: D, TALLY_TENANTS_KEY: 'k' }, NOON);
+  assert.deepEqual(r, { asked: 3, claimed: 2 });
+  assert.equal(calls[0][0], '/api/applications/state');
+  assert.deepEqual([get(D, 'xilo').tally_status, get(D, 'xilo').tenant], ['created', 'xilo']);
+  assert.equal(get(D, 'nomail').tally_status, 'created');
+  assert.equal(get(D, 'open').tally_status, 'applied');
+  assert.equal(get(D, 'old').tally_status, 'applied');
+});
+test('claim sync: tally down changes nothing', async () => {
+  const D = db(); tally(() => ({})); add(D, 'a1', 1);
+  assert.deepEqual(await syncClaims({ DB: D, TALLY_TENANTS_KEY: 'k' }, NOON), { asked: 1, claimed: 0 });
+  assert.equal(get(D, 'a1').tally_status, 'applied');
 });

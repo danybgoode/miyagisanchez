@@ -136,3 +136,23 @@ export async function remind(e: TallyEnv & { DB?: D1Read }, now = Date.now()): P
   }
   return { asked: results.length, sent };
 }
+
+/** Claims, as tally sees them. An applicant who turns the application into a tally does it on tally, which doesn't tell
+ *  us: until 2026-12 D1 only learned it on the day-3 reminder check, and never for an applicant with no email. Every
+ *  10 minutes, ask tally about the open applications of the last 180 days (the claim link's life) and copy what changed. */
+export async function syncClaims(e: TallyEnv & { DB?: D1Read }, now = Date.now()): Promise<{ asked: number; claimed: number }> {
+  if (!e.DB || !e.TALLY_TENANTS_KEY) return { asked: 0, claimed: 0 };
+  const { results = [] } = await e.DB.prepare(
+    "SELECT id FROM applications WHERE tally_status = 'applied' AND sector IS NOT NULL AND status != 'test' AND created_at >= ? ORDER BY created_at DESC LIMIT 100",
+  ).bind(new Date(now - 180 * DAY).toISOString()).all();
+  if (!results.length) return { asked: 0, claimed: 0 };
+  const r = await post<{ ok: boolean; states?: Record<string, string>; error?: string }>(e, '/api/applications/state', { applications: results.map(x => String(x.id)) });
+  if (!r.ok || !r.states) { console.error('claim sync:', r.error ?? 'no states'); return { asked: results.length, claimed: 0 }; }
+  let claimed = 0;
+  for (const [id, st] of Object.entries(r.states)) {
+    if (st !== 'active' && st !== 'paused') continue;
+    await e.DB.prepare("UPDATE applications SET tenant = ?, tally_status = 'created' WHERE id = ? AND tally_status = 'applied'").bind(id, id).run();
+    claimed++;
+  }
+  return { asked: results.length, claimed };
+}

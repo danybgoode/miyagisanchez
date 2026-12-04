@@ -35,7 +35,7 @@ export function calendar(now = new Date()) {
 export function offer(market: Market, lang: Lang, left = PLACES, now = new Date(), R?: Recipe) {
   const L = lang === 'en' ? 1 : 0, t = (p: Pair) => p[L], mx = market === 'mx', v = VALUE[market], c = calendar(now);
   const cap = mx ? t(['$200,000', 'MX$200,000']) : t(['US$40,000', '$40,000']);
-  const name = mx ? 'Socios Bonsai' : 'The Bonsai Portfolio', place = mx ? R?.anywhere ? t(['México', 'Mexico']) : t(['Ciudad de México', 'Mexico City']) : t(['Estados Unidos', 'United States']);
+  const name = mx ? 'Socios Bonsai' : 'The Bonsai Portfolio', place = mx ? t(['México', 'Mexico']) : t(['Estados Unidos', 'United States']);
   const deal = t(['Ganamos hasta el 5% de lo que crezcas, y solo si creces.', 'We earn up to 5% of the growth, and only if you grow.']);
   const leftT = left > 0 ? t([left === 1 ? `Queda 1 de ${PLACES} lugares` : `Quedan ${left} de ${PLACES} lugares`, `${left} of ${PLACES} places left`]) : t(['Los 5 lugares están tomados: aplica para la siguiente ronda', 'All 5 places are taken: apply for the next round']);
   const path = pathOf(market, lang, R), word = R ? t(R.word).replace('|', ' ') : '', pays = t(['Tú pagas $0.', 'You pay $0.']);
@@ -43,8 +43,8 @@ export function offer(market: Market, lang: Lang, left = PLACES, now = new Date(
   return {
     path, name, place, cap, left, leftT, deal,
     title: R ? t([`${name} · Se busca ${/SEO/.test(word) ? word : word.toLowerCase()}: hasta ${cap} en tecnología`, `${name} · Wanted: ${/SEO/.test(word) ? word : word.toLowerCase()}. Up to ${cap} of technology`]) : t([`${name} · Se busca negocio: hasta ${cap} en tecnología`, `${name} · Wanted: a business. Up to ${cap} of technology`]),
-    description: R ? `${t(R.p)} ${t([`Hasta ${cap} en tecnología.`, `Up to ${cap} of technology.`])} ${pays} ${deal}` : t([`Buscamos ${PLACES} negocios en ${mx ? 'la Ciudad de México' : 'Estados Unidos'} para ponerles hasta ${cap} en tecnología. Tú pagas $0. ${deal}`,
-      `We’re looking for ${PLACES} businesses in ${mx ? 'Mexico City' : 'the US'} to put up to ${cap} of technology into. You pay $0. ${deal}`]),
+    description: R ? `${t(R.p)} ${t([`Hasta ${cap} en tecnología.`, `Up to ${cap} of technology.`])} ${pays} ${deal}` : t([`Buscamos ${PLACES} negocios en ${mx ? 'México' : 'Estados Unidos'} para ponerles hasta ${cap} en tecnología. Tú pagas $0. ${deal}`,
+      `We’re looking for ${PLACES} businesses in ${mx ? 'Mexico' : 'the US'} to put up to ${cap} of technology into. You pay $0. ${deal}`]),
     wanted: t(['Se busca', 'Wanted']), reward: t(['Recompensa', 'Reward']), rewardV: t([`Hasta ${cap} en tecnología`, `Up to ${cap} of technology`]),
     posterP: R ? `${t(R.p)} ${pays} ${deal}` : t([`La construimos, la operamos 12 meses y tú pagas $0. ${deal}`, `We build it, run it for 12 months, and you pay $0. ${deal}`]),
     placesH: left === 1 ? t(['Queda un lugar. Puede ser tuyo.', 'One place left. It could be yours.']) : t([`${left === 5 ? 'Cinco' : left} lugares. Uno puede ser tuyo.`, `${left === 5 ? 'Five' : left} places. One could be yours.`]),
@@ -79,7 +79,7 @@ export function offer(market: Market, lang: Lang, left = PLACES, now = new Date(
       [t(['Si el negocio cierra', 'If it closes']), t(['Perdemos nosotros. No nos debes nada, y te quedas con el sistema y tus datos.', 'We lose. You owe us nothing, and you keep the software and your data.'])],
       [t(['Salida', 'Exit']), t(['Solo podemos venderle nuestra parte a ti. Nunca llega un tercero a tu puerta.', 'We can only sell our share back to you. No third party ever shows up at your door.'])],
       ...(R?.terms ?? []).map(([h, p]) => [t(h), t(p)] as [string, string]),
-      [t(['Quién puede aplicar', 'Who can apply']), R?.can ? t(R.can[mx ? 0 : 1]) : mx ? t(['Negocios que ya venden, o con un producto ya en vivo, que tú operas, en la Ciudad de México o área metropolitana, dispuestos a compartir 30 días de números.', 'Businesses already selling, or with a live product, that you run yourself, in Mexico City or its metro area, willing to share 30 days of numbers.'])
+      [t(['Quién puede aplicar', 'Who can apply']), R?.can ? t(R.can[mx ? 0 : 1]) : mx ? t(['Negocios que ya venden, o con un producto ya en vivo, que tú operas, en cualquier parte de México, dispuestos a compartir 30 días de números.', 'Businesses already selling, or with a live product, that you run yourself, anywhere in Mexico, willing to share 30 days of numbers.'])
         : t(['Negocios que ya venden, o con un producto ya en vivo, que tú operas, en Estados Unidos, dispuestos a compartir 30 días de números.', 'Businesses already selling, or with a live product, that you run yourself, in the US, willing to share 30 days of numbers.'])],
     ] as [string, string][],
     yesH: t(['Es para ti si', 'It’s for you if']), yes: R?.yes?.map(t) ?? [t(['Ya vendes, o tu producto ya está en vivo.', 'You already sell, or your product is live.']), t(['Tú lo operas todos los días.', 'You run it every day.']), t(['Nos dejas ver 30 días de números.', 'You’ll share 30 days of numbers.'])],
@@ -116,12 +116,12 @@ export function formCopy(market: Market, lang: Lang) {
     size: t(['¿Cuánto vendes al mes?', 'Monthly sales?']), sizeTech: t(['¿Cuánto entra al mes?', 'Monthly revenue?']), sizeH: t(['Más o menos. Solo lo vemos nosotros.', 'Roughly. Only we see this.']),
     pains: t(['Si resolviéramos una cosa primero, ¿cuál?', 'If we fixed one thing first, what is it?']), know: t(['¿Qué te gustaría saber cada lunes?', 'What would you like to know every Monday?']), keeper: t(['Hoy, ¿quién lleva las cuentas?', 'Who keeps the books today?']),
     name: t(['Tu nombre', 'Your name']), biz: t(['Tu negocio', 'Your business']), bizH: t(['Nombre, página o @instagram.', 'Name, website or @instagram.']), site: t(['Sitio web', 'Website']),
-    phone: 'WhatsApp', phoneH: mx ? t(['Te escribimos aquí en menos de 24 horas.', 'We write to you here within 24 hours.']) : t(['Opcional.', 'Optional.']), phonePh: mx ? '55 1234 5678' : '(713) 555-0100', phoneErr: t(['Revisa el número.', 'Check the number.']), code: t(['Clave de país', 'Country code']),
-    email: t(['Correo', 'Email']), emailH: mx ? t(['Opcional. Ahí te llega tu comprobante.', 'Optional. Your receipt goes here.']) : t(['Ahí te llegan tu comprobante y nuestra respuesta.', 'Your receipt and our answer go here.']), emailPh: t(['tu@correo.com', 'you@business.com']), emailErr: t(['Revisa el correo.', 'Check the email address.']),
+    phone: 'WhatsApp', phoneH: mx ? t(['Opcional. Por si no te llega el correo.', 'Optional. In case our email doesn’t reach you.']) : t(['Opcional.', 'Optional.']), phonePh: mx ? '55 1234 5678' : '(713) 555-0100', phoneErr: t(['Revisa el número.', 'Check the number.']), code: t(['Clave de país', 'Country code']),
+    email: t(['Correo', 'Email']), emailH: mx ? t(['Aquí te escribimos en menos de 24 horas.', 'We write to you here within 24 hours.']) : t(['Ahí te llegan tu comprobante y nuestra respuesta.', 'Your receipt and our answer go here.']), emailPh: t(['tu@correo.com', 'you@business.com']), emailErr: t(['Revisa el correo.', 'Check the email address.']),
     consent: t(['Al enviar aceptas la <a href="/privacy">política de privacidad</a>. Aplicar no crea ninguna cuenta ni te compromete.', 'By sending this you accept our <a href="/privacy">privacy policy</a>. Applying creates no account and commits you to nothing.']),
     err: t(['No pudimos enviar tu aplicación. Intenta otra vez, o mándanosla por', 'We couldn’t send your application. Try again, or send it on']), waIntro: t(['Hola, quiero aplicar a', 'Hi, I’d like to apply to']),
     stamp: t(['Aplicación recibida', 'Application received']), doneH: t(['Listo, {name}.', 'Done, {name}.']),
-    doneP: mx ? t(['La lee una persona. Te escribimos por WhatsApp en menos de 24 horas.', 'A person reads it. We’ll write on WhatsApp within 24 hours.']) : t(['La lee una persona. Te contestamos por correo en un día hábil.', 'A person reads it. We’ll email you within one business day.']),
+    doneP: mx ? t(['La lee una persona. Te escribimos por correo en menos de 24 horas.', 'A person reads it. We’ll email you within 24 hours.']) : t(['La lee una persona. Te contestamos por correo en un día hábil.', 'A person reads it. We’ll email you within one business day.']),
     num: t(['Folio', 'Number']), rBiz: t(['Negocio', 'Business']), rType: t(['Giro', 'Type']), rFirst: t(['Lo primero', 'Fix first']),
     steps: [t(['Recibida hoy', 'Received today']), t(['La leemos y te contestamos', 'We read it and answer']), t(['Platicamos 20 minutos', 'We talk for 20 minutes']), t(['Medimos 30 días, gratis', 'We measure for 30 days, free'])], mailed: t(['Te mandamos este comprobante a {e}.', 'We sent this receipt to {e}.']),
     // Promise only what a tally does today: sales, reviews and the monthly target. The finance module will change this line.

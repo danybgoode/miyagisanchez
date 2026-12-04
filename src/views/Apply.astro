@@ -121,7 +121,7 @@ const shareHref = lang === 'es' ? `https://wa.me/?text=${encodeURIComponent(`${O
   function ok() {
     if (st.step === 1) return !!((sector().sub.length ? st.sub : st.free.trim()) && st.stage && st.size);
     if (st.step === 2) return !!(st.pains.length && st.know.length && st.keeper);
-    return !!(st.name.trim() && st.biz.trim() && (C.market === 'mx' ? phoneOk() && (!st.mail.trim() || mailOk()) : mailOk() && (!digits() || phoneOk())));
+    return !!(st.name.trim() && st.biz.trim() && mailOk() && (!digits() || phoneOk()));
   }
   var ic = function (d) { return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">' + d + '</svg>'; };
   function chips(name, opts, many) {
@@ -141,7 +141,7 @@ const shareHref = lang === 'es' ? `https://wa.me/?text=${encodeURIComponent(`${O
     else {
       var ph = '<div class="q"><label for="f-phone">' + F.phone + '<small>' + F.phoneH + '</small></label><div class="phone"><select class="in" id="f-code" aria-label="' + F.code + '">' + C.codes.map(function (c) { return '<option value="' + c.code + '"' + (c.code === st.code ? ' selected' : '') + '>' + c.label + '</option>'; }).join('') + '</select><input class="in" id="f-phone" data-in="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="22" placeholder="' + F.phonePh + '" value="' + esc(st.phone) + '"></div><p class="ferr" id="e-phone" hidden>' + F.phoneErr + '</p></div>';
       var em = '<div class="q">' + input('mail', F.email, F.emailH, 'type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120" placeholder="' + F.emailPh + '"') + '<div class="doms">' + C.doms.map(function (d) { return '<button type="button" data-dom="' + d + '">@' + d + '</button>'; }).join('') + '</div><p class="ferr" id="e-mail" hidden>' + F.emailErr + '</p></div>';
-      b = '<h2 tabindex="-1">' + F.s3 + '</h2><div class="q">' + input('name', F.name, '', 'autocomplete="name" autocapitalize="words" maxlength="80"') + '</div><div class="q">' + input('biz', F.biz, F.bizH, 'autocomplete="organization" autocapitalize="words" maxlength="160"') + '<p class="found" id="found" hidden></p></div>' + (C.market === 'mx' ? ph + em : em + ph) +
+      b = '<h2 tabindex="-1">' + F.s3 + '</h2><div class="q">' + input('name', F.name, '', 'autocomplete="name" autocapitalize="words" maxlength="80"') + '</div><div class="q">' + input('biz', F.biz, F.bizH, 'autocomplete="organization" autocapitalize="words" maxlength="160"') + '<p class="found" id="found" hidden></p></div>' + em + ph +
         '<input class="hp" id="f-hp" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="consent">' + F.consent + '</p>';
     }
     var bar = [1, 2, 3].map(function (i) { return '<i class="' + (i <= st.step ? 'on' : '') + '"></i>'; }).join('');
