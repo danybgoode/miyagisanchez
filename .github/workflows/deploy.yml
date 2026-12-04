@@ -35,12 +35,10 @@ jobs:
           command: deploy
       - name: Smoke the live site
         run: |
-          set -eu
-          for i in $(seq 1 12); do
-            code=$(curl -s -o /dev/null -w '%{http_code}' https://despachobonsai.com/ || true)
-            [ "$code" = 200 ] && break; sleep 10
-          done
-          echo "/ → $code"; [ "$code" = 200 ]
+          # Cloudflare keeps serving the previous version for a few seconds after a deploy, and the old page also
+          # answers 200: so the whole list is retried (up to 2 minutes) until the new version passes all of it.
+          cat > smoke.sh <<'SMOKE'
+          test "$(curl -s -o /dev/null -w '%{http_code}' https://despachobonsai.com/)" = 200
           curl -s https://despachobonsai.com/ | grep -q 'data-hero="business"'   # curl is treated as a bot: always the first hero
           curl -s 'https://despachobonsai.com/?h=products' | grep -q 'data-hero="products"'
           curl -s https://despachobonsai.com/fde | grep -q 'data-hero="standup"'
@@ -57,6 +55,9 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' https://despachobonsai.com/api/apply)" = 422   # route + KV binding live; empty form refused
           test "$(curl -s -o /dev/null -w '%{http_code}' https://despachobonsai.com/work/dineros)" = 200
           test "$(curl -s -o /dev/null -w '%{http_code}' https://despachobonsai.com/bonsai-os)" = 301
+          SMOKE
+          for i in $(seq 1 12); do bash -eu smoke.sh && { echo "smoke ✓ (try $i)"; exit 0; }; sleep 10; done
+          bash -eux smoke.sh   # the last try prints each check, so the failing one is visible
       - name: "Tell search engines what changed (IndexNow: Bing, Yandex, Seznam, Naver; ChatGPT search reads Bing)"
         continue-on-error: true
         run: |
