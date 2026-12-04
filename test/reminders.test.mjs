@@ -81,7 +81,7 @@ test('every answer has a unique key that fits', () => {
   }
 });
 
-test('a claim reaches D1 within one cron run, with or without an email (Xiló 44, 4 Dec 2026)', async () => {
+test('a claim reaches D1 within one cron run, with or without an email (the first real application, 4 Dec 2026)', async () => {
   const D = db(), calls = tally(b => ({ ok: true, states: Object.fromEntries(b.applications.map(id => [id, id === 'open' ? 'applied' : 'active'])) }));
   add(D, 'xilo', 0.01); add(D, 'nomail', 1, { email: null }); add(D, 'open', 1); add(D, 'old', 200); add(D, 'smoke', 0.5, { status: 'test' });
   const r = await syncClaims({ DB: D, TALLY_TENANTS_KEY: 'k' }, NOON);
