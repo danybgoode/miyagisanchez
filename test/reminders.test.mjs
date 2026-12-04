@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readdirSync, readFileSync } from 'node:fs';
-import { remind, retryPending, syncClaims } from '../src/lib/tally.ts';
+import { remind, retryPending, syncClaims, syncStages, stageOf } from '../src/lib/tally.ts';
 import { calendar, offer, PATHS } from '../src/data/apply.ts';
 import { SECTORS, SIZE, STAGE, KNOW, KNOW_TECH, KEEPER } from '../src/data/bank.ts';
 
@@ -96,4 +96,24 @@ test('claim sync: tally down changes nothing', async () => {
   const D = db(); tally(() => ({})); add(D, 'a1', 1);
   assert.deepEqual(await syncClaims({ DB: D, TALLY_TENANTS_KEY: 'k' }, NOON), { asked: 1, claimed: 0 });
   assert.equal(get(D, 'a1').tally_status, 'applied');
+});
+test('the card on their tally: every stage, from reading it to partners', () => {
+  const s = (o, now = NOON) => stageOf({ id: 'a1b2c3d4', status: 'new', decision: null, call_at: null, ...o }, now);
+  assert.equal(s({}).stage, 'review');
+  assert.equal(s({ decision: 'invite' }).stage, 'review');                              // first email still in its undo window
+  assert.deepEqual(s({ status: 'contacted', decision: 'invite' }), { stage: 'invite', book: 'https://cal.com/despachobonsai/socios-20?metadata%5Bapplication%5D=a1b2c3d4' });
+  assert.deepEqual(s({ status: 'call', decision: 'invite', call_at: new Date(NOON + DAY).toISOString() }), { stage: 'call', call_at: new Date(NOON + DAY).toISOString() });
+  assert.equal(s({ status: 'call', decision: 'invite', call_at: new Date(NOON - 3600_000).toISOString() }).stage, 'after_call');
+  for (const st of ['measuring', 'proposal', 'partner']) assert.equal(s({ status: st, decision: 'invite' }).stage, st);
+  for (const o of [{ status: 'declined', decision: 'decline' }, { status: 'hold', decision: 'hold' }, { status: 'test' }]) assert.equal(s(o).stage, 'none');
+});
+test('stage sync: only applicants with a tally, all of them every run, tally keeps what changed', async () => {
+  const D = db(), calls = tally(b => ({ ok: true, changed: b.stages.length }));
+  add(D, 'shop', 0.2, { tally_status: 'created', tenant: 'shop', status: 'contacted', decision: 'invite' });
+  add(D, 'gone', 1, { tally_status: 'created', tenant: 'gone', status: 'declined', decision: 'decline' });
+  add(D, 'notally', 1); add(D, 'old', 200, { tally_status: 'created', tenant: 'old' });
+  assert.deepEqual(await syncStages({ DB: D, TALLY_TENANTS_KEY: 'k' }, NOON), { sent: 2, changed: 2 });
+  assert.equal(calls[0][0], '/api/applications/stage');
+  assert.deepEqual(calls[0][1].stages.map(x => [x.application, x.stage]), [['shop', 'invite'], ['gone', 'none']]);
+  tally(() => ({})); assert.deepEqual(await syncStages({ DB: D, TALLY_TENANTS_KEY: 'k' }, NOON), { sent: 2, changed: 0 });
 });
