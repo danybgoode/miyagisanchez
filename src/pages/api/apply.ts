@@ -23,6 +23,8 @@ import { SECTORS, STAGE, SIZE, SIZE_NONE, KEEPER, knowOf, label, sectorOf, type 
 import { PROGRAM, type Market } from '../../data/apply';
 import { createTenant, postApplication, tallyLines, claimLines, type Tally, type Claim } from '../../lib/tally';
 import { growth, VID } from '../../lib/experiment';
+import { fit, BAND } from '../../lib/fit';
+import { reviewUrl, type SeqEnv } from '../../lib/sequence';
 
 export const prerender = false;
 const ONE_YEAR = 60 * 60 * 24 * 365;
@@ -114,11 +116,11 @@ function describe(a: App) {
   return { W, giro, rows, wa, maps, where, sec };
 }
 
-function telegramText(a: App, t?: Tally, c?: Claim) {
+function telegramText(a: App, t?: Tally, c?: Claim, review: string[] = []) {
   const { W, giro, rows, wa, maps, where, sec } = describe(a);
   const pick = (k: string) => rows.find(r => r[0] === k)?.[1] ?? '';
   if (sec) return [
-    `🌱 Despacho Bonsai · ${W.title} · ${W.program}`, `${a.negocio || W.noName} · ${giro}`,
+    `🌱 Despacho Bonsai · ${W.title} · ${W.program}`, `${a.negocio || W.noName} · ${giro}`, ...review,
     ...rows.slice(2, rows.findIndex(x => x[0] === W.website)).map(([k, v]) => `${k}: ${v}`),
     `${a.nombre} · ${a.phone || '—'} · ${a.email || '—'}`, a.website || a.instagram ? `${W.website}: ${a.website || a.instagram}` : '',
     `${W.where}: ${where || '—'} · ${a.device || '—'}`, `${W.source}: ${pick(W.source)} · ${a.hero} · #${a.id}`,
@@ -141,11 +143,11 @@ function telegramText(a: App, t?: Tally, c?: Claim) {
   ].filter(Boolean).join('\n');
 }
 
-function emailHtml(a: App) {
+function emailHtml(a: App, review?: { url: string; score: number; band: string }) {
   const { W, rows, wa, maps } = describe(a);
   const tr = rows.map(([k, v]) => `<tr><td style="padding:8px 12px 8px 0;border-bottom:1px solid #E1DED4;color:#6A685F;font:12px/1.4 ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;vertical-align:top">${esc(k)}</td><td style="padding:8px 0;border-bottom:1px solid #E1DED4;font:15px/1.45 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#0E0E0E">${esc(v)}</td></tr>`).join('');
   const btn = (href: string, label: string, bg: string) => `<a href="${esc(href)}" style="display:inline-block;background:${bg};color:#0E0E0E;font:700 14px/1 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;text-transform:uppercase;letter-spacing:.04em;text-decoration:none;padding:12px 16px;margin:0 8px 8px 0;border:1.5px solid #0E0E0E">${esc(label)}</a>`;
-  const buttons = [a.email && btn(`mailto:${a.email}`, W.replyMail, '#CDE030'), wa && btn(wa, W.reply, '#FFFFFF'),
+  const buttons = [review?.url && btn(review.url, `Revisar y decidir · ${review.score}/100 ${review.band}`, '#0E0E0E').replace('color:#0E0E0E;font', 'color:#CDE030;font'), a.email && btn(`mailto:${a.email}`, W.replyMail, '#CDE030'), wa && btn(wa, W.reply, '#FFFFFF'),
     (a.website || a.instagram) && btn(a.website || a.instagram, W.site, '#FFFFFF'), maps && btn(maps, W.maps, '#FFFFFF')].filter(Boolean).join('');
   return `<!doctype html><html lang="${a.lang}"><body style="margin:0;background:#ECEAE3;padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#FFFDF6;border:1.5px solid #0E0E0E">
@@ -160,16 +162,21 @@ function emailHtml(a: App) {
 
 async function alert(e: Env, a: App, t?: Tally, c?: Claim) {
   const { W } = describe(a);
+  // Applications (not tally sign-ups) get the fit check and the link to decide: nothing goes to the applicant before that.
+  const F = a.sector ? fit({ program: a.program, sector: a.sector, years: a.anos, revenue: a.ventas, country: a.country, email: a.email, phone: a.phone,
+    website: a.website, instagram: a.instagram, business: a.negocio, tally_status: null, keeper: a.keeper, form_secs: a.secs, pains: a.dolor.join(',') }) : null;
+  const url = F ? await reviewUrl(e as unknown as SeqEnv, a.id).catch(() => '') : '';
+  const review = F ? [`🎯 Ajuste ${F.score}/100 · ${BAND[F.band][0]}${F.flags.length ? ` · ⚠ ${F.flags.map(f => f[0]).join('; ')}` : ''}`, ...(url ? [`👉 Revisar y decidir: ${url}`] : [])] : [];
   const jobs: Promise<unknown>[] = [];
   if (e.TELEGRAM_REPORTS_BOT_TOKEN && e.TELEGRAM_REPORTS_CHAT_ID) {
     jobs.push(fetch(`https://api.telegram.org/bot${e.TELEGRAM_REPORTS_BOT_TOKEN}/sendMessage`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: e.TELEGRAM_REPORTS_CHAT_ID, text: telegramText(a, t, c), disable_web_page_preview: true }),
+      body: JSON.stringify({ chat_id: e.TELEGRAM_REPORTS_CHAT_ID, text: telegramText(a, t, c, review), disable_web_page_preview: true }),
     }).then(r => { if (!r.ok) throw new Error(`telegram ${r.status}`); }));
   }
   if (e.MAIL) {
     jobs.push(e.MAIL.send({ from: ALERT_FROM, to: e.ALERT_EMAIL_TO || ALERT_TO,
-      subject: `${W.title} · ${a.negocio || describe(a).giro} · ${W.program}`, text: telegramText(a), html: emailHtml(a) }));
+      subject: `${W.title}${F ? ` · ${F.score}/100` : ''} · ${a.negocio || describe(a).giro} · ${W.program}`, text: telegramText(a, undefined, undefined, review), html: emailHtml(a, F && url ? { url, score: F.score, band: BAND[F.band][0] } : undefined) }));
   }
   const r = await Promise.allSettled(jobs);
   r.forEach(x => { if (x.status === 'rejected') console.error('socios alert failed:', String(x.reason).slice(0, 200)); });
