@@ -1,0 +1,61 @@
+---
+// /work and /es/trabajo: the ship logs, one card each. Data: src/data/work.ts and work.es.ts.
+import Landing from '../layouts/Landing.astro';
+import TallyCta from '../components/TallyCta.astro';
+import { ORG, BUILT_AT } from '../data/offer';
+import { casesIn } from '../data/work.es';
+import { to, type Lang } from '../data/site';
+
+interface Props { lang?: Lang }
+const { lang = 'en' } = Astro.props;
+const es = lang === 'es', path = to(lang, '/work'), cases = casesIn(lang);
+const U = es ? {
+  name: 'Trabajo · Despacho Bonsai', title: 'Trabajo · Productos que operamos de principio a fin · Despacho Bonsai', d: 'Bitácoras de los productos que operamos de principio a fin: Dineros, Miyagi Sánchez, Golden Frijoles y tally. El problema, qué lanzamos y cómo sabemos que funcionó.',
+  eyebrow: 'Trabajo · Bitácoras', h: 'Lanzado y en marcha.', p: 'Productos que operamos de principio a fin, contados como trabajamos: el problema, qué lanzamos y cómo lo sabemos. Todos están en vivo; entra y revisa.', read: 'Lee la bitácora', built: 'Antes de esto, nuestra gente construyó productos en',
+} : {
+  name: 'Work · Despacho Bonsai', title: 'Work · Products we run end to end · Despacho Bonsai', d: 'Ship logs from the products we run end to end: Dineros, Miyagi Sánchez, Golden Frijoles and tally. The problem, what shipped and how we know it worked.',
+  eyebrow: 'Work · Ship logs', h: 'Shipped and running.', p: 'Products we run end to end, told the way we work: the problem, what shipped, and how we know. Every one is live; click through and check.', read: 'Read the ship log', built: 'Before this, our people built products at',
+};
+
+const schema = [{
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: U.name,
+  inLanguage: es ? 'es-MX' : 'en',
+  url: ORG.url + path,
+  publisher: { '@id': `${ORG.url}/#org` },
+  hasPart: cases.map(c => ({ '@type': 'Article', headline: c.name, url: ORG.url + to(lang, `/work/${c.slug}`) })),
+}];
+---
+<Landing lang={lang} title={U.title} description={U.d} path={path} schema={schema}>
+  <main class="legal case">
+    <div class="code">{U.eyebrow}</div>
+    <h1 class="cond grit">{U.h}</h1>
+    <p class="intro">{U.p}</p>
+    {cases.map((c, i) => (
+      <section>
+        <h2><span class="num">{String(i + 1).padStart(2, '0')}</span><a href={to(lang, `/work/${c.slug}`)}>{c.name}</a></h2>
+        <p><span class="code">{c.kind}</span> · {c.answer}</p>
+        <p class="fine"><a href={to(lang, `/work/${c.slug}`)}>{U.read} →</a></p>
+      </section>
+    ))}
+    <div class="built"><h2 class="code">{U.built}</h2><ul>{BUILT_AT.map(x => <li>{x}</li>)}</ul></div>
+  </main>
+  <TallyCta src="work" lang={lang} />
+</Landing>
+
+<style is:global>
+.case{max-width:820px;padding:48px 0 64px}
+.case h1{font-family:var(--cond);font-weight:900;font-stretch:62%;text-transform:uppercase;font-size:clamp(52px,9vw,112px);line-height:.88;margin:14px 0 18px}
+.case .intro{font:450 20px/1.5 var(--cond);color:var(--ink2);margin-bottom:26px;max-width:760px}
+.case section{border-top:1.5px solid var(--ink);padding:16px 0 18px}
+.case h2{display:flex;gap:12px;align-items:center;font:800 24px/1.1 var(--cond);font-stretch:75%;text-transform:uppercase;margin-bottom:8px}
+.case h2 .num{width:40px;height:28px;font-size:16px}
+.case p{font:450 17px/1.55 var(--cond);color:var(--ink2)}
+.case h2 a{text-decoration:none}.case h2 a:hover{background:var(--acid)}
+.case .fine a{text-decoration:underline}
+.case .built{border-top:1.5px solid var(--ink);padding-top:16px;margin-top:22px}
+.case .built h2{font:inherit;text-transform:uppercase;display:block}
+.case .built ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:12px}
+.case .built li{font:900 clamp(24px,3vw,38px)/1.1 var(--head);text-transform:uppercase;color:var(--ink2)}
+</style>

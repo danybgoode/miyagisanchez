@@ -262,15 +262,19 @@
   "privacy_body": [
     {
       "h": "Quiénes somos",
-      "p": "Despacho Bonsai es un estudio de producto agéntico fundado por Daniel Vásquez, con sede en la Ciudad de México. Esta política cubre este sitio web."
+      "p": "Despacho Bonsai es un estudio de ingeniería de producto con sede en la Ciudad de México. Esta política cubre este sitio web."
     },
     {
       "h": "Qué recopilamos",
-      "p": "Cuando agendas una llamada, el formulario envía tu nombre, tu correo y lo que decidas contarnos a Cal.com, que programa la llamada. También usamos Google Tag Manager y Google Analytics para entender qué páginas son útiles, Microsoft Clarity para ver cómo se usa la página, y las etiquetas de Microsoft Advertising, Reddit, LinkedIn y Meta para medir si nuestros anuncios llevan a llamadas agendadas. Esto instala cookies de analítica y de publicidad. La herramienta de estimación funciona en tu navegador; lo que escribes solo se envía a Cal.com si decides agendar."
+      "p": "Cuando agendas una llamada, el formulario envía tu nombre, tu correo y lo que decidas contarnos a Cal.com, que programa la llamada. También usamos Google Tag Manager y Google Analytics para entender qué páginas son útiles, Microsoft Clarity para ver cómo se usa la página, y las etiquetas de Microsoft Advertising, Reddit, LinkedIn y Meta para medir si nuestros anuncios llevan a llamadas agendadas. Esto instala cookies de analítica y de publicidad."
     },
     {
-      "h": "El asistente de chat",
-      "p": "El chat en la esquina de cada página es un asistente de IA. Lo que escribes se envía al servicio Gemini de Google en Google Cloud para redactar la respuesta, y la conversación se guarda en Google Cloud para que Daniel pueda leerla y darle seguimiento. Si dejas un mensaje, tu nombre, tu correo y tu nota le llegan a Daniel. Por favor no compartas información sensible en el chat."
+      "h": "WhatsApp y correo",
+      "p": "Cuando nos escribes por WhatsApp, tu número y tus mensajes los maneja WhatsApp (Meta) y los lee nuestro equipo para contestarte. Los correos que nos mandas se leen igual. Por favor no compartas contraseñas ni otra información sensible por ninguno de estos canales."
+    },
+    {
+      "h": "Aplicaciones a Socios Bonsai y The Bonsai Portfolio",
+      "p": "Cuando aplicas en /socios o /portfolio, guardamos lo que nos mandas (tus respuestas, nombre, negocio o sitio web, teléfono y correo) junto con el contexto necesario para revisarlo: el anuncio o la página de donde llegaste, el idioma y la zona horaria de tu navegador, el tipo de dispositivo, y la ciudad y el país que nuestro proveedor de hosting (Cloudflare) deduce de su red. No guardamos tu dirección IP. Lo conservamos hasta un año, solo para revisar tu aplicación y contactarte, y lo borramos cuando nos lo pidas. Aplicar no crea una cuenta. Si dejas un correo, te mandamos un comprobante y como máximo dos recordatorios de que puedes crear tu tally con lo que nos contaste; cada recordatorio trae un enlace para dejar de recibirlos."
     },
     {
       "h": "Cómo lo usamos",
@@ -284,11 +288,11 @@
   "terms_body": [
     {
       "h": "Este sitio",
-      "p": "Este sitio describe los servicios de Despacho Bonsai y te permite agendar una llamada. Puedes usarlo para eso. Su contenido es nuestro salvo que se indique lo contrario."
+      "p": "Este sitio describe los servicios de Despacho Bonsai y te permite contactarnos o agendar una llamada. Puedes usarlo para eso. Su contenido es nuestro salvo que se indique lo contrario."
     },
     {
       "h": "Proyectos",
-      "p": "Cualquier trabajo pagado se rige por un alcance y un acuerdo escritos por separado, firmados antes de empezar. Nada en este sitio es una oferta vinculante; los precios mostrados son puntos de partida."
+      "p": "Cualquier trabajo pagado se rige por un alcance y un acuerdo escritos por separado, firmados antes de empezar. Nada en este sitio es una oferta vinculante, y los precios se acuerdan en privado antes de empezar cualquier trabajo."
     },
     {
       "h": "Sin garantía",
@@ -299,6 +303,10 @@
     {
       "h": "Cookies de analítica",
       "p": "Google Tag Manager, Google Analytics y Microsoft Clarity instalan cookies que nos dicen qué páginas se visitan y cómo se mueve la gente por el sitio. Las etiquetas de Microsoft Advertising (UET), Reddit, LinkedIn Insight y Meta Pixel instalan cookies que nos dicen si alguien que vio nuestros anuncios terminó agendando una llamada."
+    },
+    {
+      "h": "Analítica propia",
+      "p": "También usamos tally, nuestra propia analítica. Cuenta visitas, velocidad de la página y errores, no instala cookies, guarda un identificador de visitante al azar en el almacenamiento local de tu navegador y nunca guarda tu dirección IP. Respeta Do Not Track y Global Privacy Control. Para comparar dos versiones de una página, instalamos una cookie propia con un identificador al azar, para que sigas viendo la misma versión; no guarda nada sobre ti."
     },
     {
       "h": "Agenda",

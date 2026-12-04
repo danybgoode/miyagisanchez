@@ -1,0 +1,7 @@
+---
+import Case from '../../../views/Case.astro';
+import { casesIn } from '../../../data/work.es';
+
+export const getStaticPaths = () => casesIn('es').map(c => ({ params: { slug: c.slug }, props: { c } }));
+---
+<Case c={Astro.props.c} lang="es" />

@@ -46,7 +46,10 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' 'https://despachobonsai.com/product-engineering?v=a3&utm_source=smoke')" = '301 https://despachobonsai.com/fde?v=a3&utm_source=smoke'
           curl -s https://despachobonsai.com/llms.txt | grep -qi 'product engineering studio'
           test "$(curl -s -o /dev/null -w '%{http_code}' https://despachobonsai.com/privacy)" = 200
-          test "$(curl -s -o /dev/null -w '%{http_code}' https://despachobonsai.com/es)" = 301
+          for p in /es /es/fde /es/trabajo /es/trabajo/dineros /es/privacidad /es/terminos /es/cookies; do curl -s "https://despachobonsai.com$p" | grep -q '<html lang="es"'; done   # the Spanish site
+          curl -s https://despachobonsai.com/en/businesses | grep -q '<html lang="en"'
+          curl -s https://despachobonsai.com/es/fde | grep -q 'class="lang-sw" href="/fde"'   # the switch lands on the twin
+          test "$(curl -s -o /dev/null -w '%{http_code}' https://despachobonsai.com/es/privacy)" = 301
           test "$(curl -s -o /dev/null -w '%{http_code}' https://despachobonsai.com/work)" = 200
           for p in /socios /socios/en /portfolio /portfolio/es; do curl -s "https://despachobonsai.com$p" | grep -q 'id="apply"'; done   # four pages, server-rendered (curl is a bot: the poster)
           for p in /socios/agencias /socios/en/agencies /portfolio/agencies /portfolio/es/agencias /socios/restaurantes /portfolio/contractors; do curl -s "https://despachobonsai.com$p" | grep -q 'id="kinds"'; done   # a page for each kind of business

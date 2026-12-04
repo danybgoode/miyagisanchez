@@ -6,11 +6,31 @@ import Art from '../components/Art.astro';
 import PageScript from '../components/PageScript.astro';
 import PrintDefs from '../components/PrintDefs.astro';
 import TeamMap from '../components/TeamMap.astro';
-import { ORG, SOCIAL, WORK, BUILT_AT, SHIFT, STUDIO, waLink } from '../data/offer';
+import { ORG, SOCIAL, WORK, BUILT_AT, SHIFT as SHIFT_EN, STUDIO as STUDIO_EN, waLink } from '../data/offer';
+import { ORG_ES, WORK_ES, SHIFT_ES, STUDIO_ES } from '../data/offer.es';
+import { to, type Lang } from '../data/site';
 import '../styles/studio.css';
 
-interface Props { hero: keyof typeof STUDIO.heroes }
-const { hero } = Astro.props;
+/** The Spanish homepage (/es) has no A/B test: it always opens on the first headline and reports no engagement. */
+interface Props { hero?: keyof typeof STUDIO_EN.heroes; lang?: Lang }
+const { hero = 'business', lang = 'en' } = Astro.props;
+const es = lang === 'es';
+const STUDIO = es ? STUDIO_ES : STUDIO_EN, SHIFT = es ? SHIFT_ES : SHIFT_EN;
+const one = es ? ORG_ES.oneLiner : ORG.oneLiner, hours = es ? ORG_ES.hours : ORG.hours;
+const work = WORK.map(x => (es ? { ...x, ...WORK_ES[x.slug] } : x));
+const U = es ? {
+  title: 'Despacho Bonsai · Estudio de ingeniería de producto', book: 'Agenda 20 minutos', tell: 'Nos cuentas qué está atorado. Te decimos quién se sumaría, y cuándo.',
+  art: 'Un bonsái impreso en tinta negra sobre un sol verde lima', s1: '01 — Qué cambió', was: 'Cada vez más clientes ya no nos piden un', ask: 'Nos piden a alguien que pueda', call: 'Le dicen',
+  s2: '02 — Formas de trabajar con nosotros', h2: 'Tres formas de entrar.', talk: 'Platiquemos', s3: '03 — Cómo trabajamos', h3: 'Dentro de tu equipo, no al lado.', s4: '04 — En vivo · entra y revisa', h4: 'Operamos nuestros propios productos.',
+  built: 'Nuestra gente ha construido productos en', term: 'construye lo que sí van a pagar', m1: 'El código es barato. El', m2: 'criterio', m3: 'no.', mp: 'Los agentes escriben el código. Nuestros ingenieros ponen el criterio: aprenden cómo funciona tu negocio y construyen lo que le sirve.',
+  s5: '05 — Preguntas', h5: 'Respuestas directas.', e1: 'Cuéntanos qué está', e2: 'atorado.',
+} : {
+  title: 'Despacho Bonsai · Product engineering studio', book: 'Book a 20-min call', tell: 'You tell us what’s stuck. We tell you who’d join, and when.',
+  art: 'A bonsai printed in black ink over a lime green sun', s1: '01 — What changed', was: 'More and more clients aren’t asking us for a', ask: 'They’re asking for someone who can', call: 'They call it a',
+  s2: '02 — Ways to work with us', h2: 'Three ways in.', talk: 'Talk about it', s3: '03 — How we work', h3: 'Inside your team, not next to it.', s4: '04 — Live · click through', h4: 'We run our own products.',
+  built: 'Our people have built products at', term: 'build the feature users will pay for', m1: 'Code is cheap.', m2: 'Judgment', m3: 'isn’t.', mp: 'Agents write the code. Our engineers bring the judgment: they learn how your business works, and build what helps it.',
+  s5: '05 — Questions', h5: 'Straight answers.', e1: 'Tell us what’s', e2: 'stuck.',
+};
 const H = STUDIO.heroes[hero];
 const [pre, post] = H.h1.split(H.spray);
 const schema = [
@@ -23,19 +43,19 @@ const schema = [
     logo: `${ORG.url}/assets/brand/logo-480.png`,
     sameAs: SOCIAL.map(s => s.url),
     image: `${ORG.url}/assets/brand/og-studio-1200x630.png`,
-    description: ORG.oneLiner,
+    description: one,
     slogan: STUDIO.heroes.business.h1,
     email: ORG.email,
     address: { '@type': 'PostalAddress', addressLocality: 'Mexico City', addressCountry: 'MX' },
-    areaServed: { '@type': 'Country', name: 'United States' },
+    areaServed: ['United States', 'Mexico'].map(name => ({ '@type': 'Country', name })),
     knowsAbout: ['Product engineering', 'Forward deployed engineering', 'AI in business operations', 'AI-assisted software delivery'],
     contactPoint: { '@type': 'ContactPoint', contactType: 'sales', url: ORG.booking, email: ORG.email, availableLanguage: ['English', 'Spanish'] },
     makesOffer: STUDIO.ways.map(x => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: x.h, description: x.p } })),
   },
-  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: STUDIO.faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: es ? 'es-MX' : 'en', mainEntity: STUDIO.faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
 ];
 ---
-<Landing studio home={hero} path="/" title="Despacho Bonsai · Product engineering studio" description={ORG.oneLiner} schema={schema}>
+<Landing lang={lang} home={es ? undefined : hero} path={to(lang, '/')} title={U.title} description={one} schema={schema} ogImage={es ? '/assets/brand/og-studio-es-1200x630.png' : undefined}>
 <PrintDefs />
 <main class="st" data-hero={hero}>
 <section class="st-hero" aria-labelledby="hl">
@@ -44,72 +64,73 @@ const schema = [
     <h1 class="grit st-hl" id="hl">{pre}<span class="sprayed">{H.spray}</span>{post}</h1>
     <p class="st-p">{H.sub}</p>
     <div class="actions">
-      <button type="button" class="cta book-link" data-src="hero">Book a 20-min call <span aria-hidden="true">→</span></button>
+      <button type="button" class="cta book-link" data-src="hero">{U.book} <span aria-hidden="true">→</span></button>
       <span class="fine alt-routes"><a class="wa-link" href={waLink(STUDIO.wa)} data-src="hero" target="_blank" rel="noopener">WhatsApp</a> · <a href={`mailto:${ORG.email}`} class="mail-link" data-src="hero">{ORG.email}</a></span>
     </div>
-    <p>You tell us what’s stuck. We tell you who’d join, and when.</p>
+    <p>{U.tell}</p>
   </div>
-  <div class="sheet"><Art name="bonsai" label="A bonsai printed in black ink over a lime green sun" /></div>
+  <div class="sheet"><Art name="bonsai" label={U.art} lang={lang} /></div>
 </section>
 
 <section class="band" aria-labelledby="s01h">
-  <div class="bandhd"><span class="code">01 — What changed</span></div>
-  <h2 class="shift-was" id="s01h"><span>More and more clients aren’t asking us for a</span> <s class="x-out">{SHIFT.was}<svg viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true"><g filter="url(#spray)" fill="#FF5A1F"><path d="M-14 62C120 50 300 70 520 58S880 46 1014 40L1016 76C860 80 700 92 520 88S140 96-12 96Z" /><path d="M96 92h11v22a8 10 0 1 1-11 0z" /><path d="M318 90h8v14a6 7 0 1 1-8 0z" /><path d="M560 86h12v28a9 11 0 1 1-12 0z" /><path d="M760 82h7v12a5 6 0 1 1-7 0z" /><path d="M930 76h10v34a8 10 0 1 1-10 0z" /></g></svg></s></h2>
+  <div class="bandhd"><span class="code">{U.s1}</span></div>
+  <h2 class="shift-was" id="s01h"><span>{U.was}</span> <s class="x-out">{SHIFT.was}<svg viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true"><g filter="url(#spray)" fill="#FF5A1F"><path d="M-14 62C120 50 300 70 520 58S880 46 1014 40L1016 76C860 80 700 92 520 88S140 96-12 96Z" /><path d="M96 92h11v22a8 10 0 1 1-11 0z" /><path d="M318 90h8v14a6 7 0 1 1-8 0z" /><path d="M560 86h12v28a9 11 0 1 1-12 0z" /><path d="M760 82h7v12a5 6 0 1 1-7 0z" /><path d="M930 76h10v34a8 10 0 1 1-10 0z" /></g></svg></s></h2>
   <div class="shift slab">
-    <p>They’re asking for someone who can</p>
+    <p>{U.ask}</p>
     <ol>{SHIFT.now.map(x => <li><Art name={x.icon} /><b>{x.h}</b></li>)}</ol>
-    <p>They call it a <a href="/fde">forward deployed engineer</a>.</p>
+    <p>{U.call} <a href={to(lang, '/fde')}>forward deployed engineer</a>.</p>
   </div>
 </section>
 
 <section class="band" id="s02" aria-labelledby="s02h">
-  <div class="bandhd"><span class="code">02 — Ways to work with us</span></div>
-  <h2 class="grit st-h" id="s02h">Three ways in.</h2>
+  <div class="bandhd"><span class="code">{U.s2}</span></div>
+  <h2 class="grit st-h" id="s02h">{U.h2}</h2>
   <div class="cards">
     {STUDIO.ways.map(x => (
-      <article class="card"><Art name={x.art} /><div><h3>{x.h}</h3><p>{x.p}</p>
-        {'href' in x ? <a class="go" href={x.href}>{x.cta} →</a> : <button type="button" class="go book-link" data-src={`way-${x.art}`} data-note={x.h}>Talk about it →</button>}
+      <article class="card"><Art name={x.art} lang={lang} /><div><h3>{x.h}</h3><p>{x.p}</p>
+        {'href' in x ? <a class="go" href={x.href}>{x.cta} →</a> : <button type="button" class="go book-link" data-src={`way-${x.art}`} data-note={x.h}>{U.talk} →</button>}
       </div></article>
     ))}
   </div>
+  {es && <a class="slab biz" href="/negocios"><b>¿Tienes un negocio en la Ciudad de México?</b><span>Clínicas, consultorios, estudios y despachos: automatizamos WhatsApp, agenda, cobros y seguimiento.</span><span class="go">Para negocios →</span></a>}
 </section>
 
 <section class="band" aria-labelledby="s03h">
-  <div class="bandhd"><span class="code">03 — How we work</span></div>
-  <h2 class="grit st-h" id="s03h">Inside your team, not next to it.</h2>
-  <TeamMap />
+  <div class="bandhd"><span class="code">{U.s3}</span></div>
+  <h2 class="grit st-h" id="s03h">{U.h3}</h2>
+  <TeamMap lang={lang} />
 </section>
 
 <section class="band" aria-labelledby="s04h">
-  <div class="bandhd"><span class="code">04 — Live · click through</span></div>
-  <h2 class="grit st-h" id="s04h">We run our own products.</h2>
+  <div class="bandhd"><span class="code">{U.s4}</span></div>
+  <h2 class="grit st-h" id="s04h">{U.h4}</h2>
   <div class="posters">
-    {WORK.map(x => <a class="poster-w" href={`/work/${x.slug}`} data-proj={x.name}><img src={`/assets/work/${x.slug}.webp`} alt="" width="640" height="370" loading="lazy" decoding="async" /><span class="code">{x.kind}</span><b>{x.name}</b><span>{x.p}</span></a>)}
+    {work.map(x => <a class="poster-w" href={to(lang, `/work/${x.slug}`)} data-proj={x.name}><img src={`/assets/work/${x.slug}.webp`} alt="" width="640" height="370" loading="lazy" decoding="async" /><span class="code">{x.kind}</span><b>{x.name}</b><span>{x.p}</span></a>)}
   </div>
-  <div class="built"><h3 class="code">Our people have built products at</h3><ul>{BUILT_AT.map(x => <li>{x}</li>)}</ul></div>
+  <div class="built"><h3 class="code">{U.built}</h3><ul>{BUILT_AT.map(x => <li>{x}</li>)}</ul></div>
 </section>
 
 <section class="band" aria-labelledby="mfh">
   <div class="dark">
-    <div class="term" aria-hidden="true"><span>&gt; build the feature users will pay for</span><i></i></div>
-    <h2 class="grit st-h" id="mfh">Code is cheap. <span class="sprayed">Judgment</span> isn’t.</h2>
-    <p class="st-p">Agents write the code. Our engineers bring the judgment: they learn how your business works, and build what helps it.</p>
+    <div class="term" aria-hidden="true"><span>&gt; {U.term}</span><i></i></div>
+    <h2 class="grit st-h" id="mfh">{U.m1} <span class="sprayed">{U.m2}</span> {U.m3}</h2>
+    <p class="st-p">{U.mp}</p>
   </div>
 </section>
 
 <section class="band" aria-labelledby="s05h">
-  <div class="bandhd"><span class="code">05 — Questions</span></div>
-  <h2 class="grit st-h" id="s05h">Straight answers.</h2>
+  <div class="bandhd"><span class="code">{U.s5}</span></div>
+  <h2 class="grit st-h" id="s05h">{U.h5}</h2>
   <div class="faq">{STUDIO.faq.map((f, i) => <details open={i === 0}><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
 </section>
 
 <section class="band closer" aria-labelledby="endh">
-  <h2 class="grit st-h" id="endh">Tell us what’s <span class="sprayed">stuck.</span></h2>
-  <div class="actions"><button type="button" class="cta book-link" data-src="closer">Book a 20-min call <span aria-hidden="true">→</span></button></div>
-  <p class="fine alt-routes">{ORG.hours} · <a class="wa-link" href={waLink(STUDIO.wa)} data-src="closer" target="_blank" rel="noopener">WhatsApp</a> · <a href={`mailto:${ORG.email}`} class="mail-link" data-src="closer">{ORG.email}</a></p>
+  <h2 class="grit st-h" id="endh">{U.e1} <span class="sprayed">{U.e2}</span></h2>
+  <div class="actions"><button type="button" class="cta book-link" data-src="closer">{U.book} <span aria-hidden="true">→</span></button></div>
+  <p class="fine alt-routes">{hours} · <a class="wa-link" href={waLink(STUDIO.wa)} data-src="closer" target="_blank" rel="noopener">WhatsApp</a> · <a href={`mailto:${ORG.email}`} class="mail-link" data-src="closer">{ORG.email}</a></p>
 </section>
 </main>
-<PageScript page="home" note="Product engineering studio" engaged="studio_engaged" />
+<PageScript lang={lang} page={es ? 'home-es' : 'home'} note={es ? 'Estudio de ingeniería de producto' : 'Product engineering studio'} engaged={es ? '' : 'studio_engaged'} />
 </Landing>
 
 <style>
@@ -124,6 +145,11 @@ const schema = [
 .shift li :global(svg){width:clamp(72px,8vw,104px);height:auto}
 .shift li b{font:900 clamp(25px,2.5vw,34px)/1 var(--cond);font-stretch:62%;text-transform:uppercase;max-width:8em}
 .shift a{background:var(--acid);padding:2px 6px;text-decoration:none}.shift a:hover{text-decoration:underline}
+.biz{display:grid;gap:8px;margin-top:24px;text-decoration:none}
+.biz b{font:900 clamp(28px,2.6vw,36px)/.98 var(--cond);font-stretch:62%;text-transform:uppercase}.biz span{font:450 17px/1.42 var(--cond);color:var(--ink2)}
+.biz .go{justify-self:start;border-bottom:3px solid var(--acid);font-weight:750;color:var(--ink);padding:8px 0 3px}.biz:hover .go{background:var(--acid)}
+.biz:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media(min-width:900px){.biz{grid-template-columns:1fr auto;gap:6px 30px}.biz .go{grid-column:2;grid-row:1/3;align-self:center}}
 .posters{display:grid;gap:26px 22px}
 @media(min-width:640px){.posters{grid-template-columns:1fr 1fr}}
 @media(min-width:1080px){.posters{grid-template-columns:repeat(4,1fr)}}

@@ -2,22 +2,24 @@
 // "Inside your team, not next to it": the engineer in the middle of the client's team, and the habits that connect them.
 // Pointing at (or focusing) a habit lights up the people it touches. `all` = the seven (/fde); without it, the four for the homepage.
 import { INSIDE } from '../data/offer';
-interface Props { all?: boolean }
-const { all = false } = Astro.props;
-const items = INSIDE.filter(x => all || x.home);
+import { INSIDE_ES } from '../data/offer.es';
+interface Props { all?: boolean; lang?: 'en' | 'es' }
+const { all = false, lang = 'en' } = Astro.props;
+const es = lang === 'es';
+const items = (es ? INSIDE_ES : INSIDE).filter(x => all || x.home);
 const N: Record<string, [number, number, string, number]> = {
-  lead: [260, 56, 'Your lead', 130], devs: [92, 134, 'Devs', 96], design: [428, 134, 'Design', 106],
-  support: [96, 306, 'Support', 116], users: [428, 306, 'Users', 96], rituals: [260, 384, 'Standup · tracker', 196],
+  lead: [260, 56, es ? 'Tu líder' : 'Your lead', 130], devs: [92, 134, 'Devs', 96], design: [428, 134, es ? 'Diseño' : 'Design', 106],
+  support: [96, 306, es ? 'Soporte' : 'Support', 116], users: [428, 306, es ? 'Usuarios' : 'Users', es ? 120 : 96], rituals: [260, 384, es ? 'Daily · tablero' : 'Standup · tracker', 196],
 };
 ---
 <div class="tm">
-  <svg class="tm-map" viewBox="0 0 520 440" role="img" aria-label="A map of your company: our engineer in the middle, connected to your lead, devs, design, support, users, standup and tracker.">
+  <svg class="tm-map" viewBox="0 0 520 440" role="img" aria-label={es ? 'Un mapa de tu empresa: nuestro ingeniero al centro, conectado con tu líder, devs, diseño, soporte, usuarios, el daily y el tablero.' : 'A map of your company: our engineer in the middle, connected to your lead, devs, design, support, users, standup and tracker.'}>
     <circle cx="260" cy="220" r="200" fill="none" stroke="#0E0E0E" stroke-width="3" stroke-dasharray="3 8" filter="url(#brush)" />
-    <text x="16" y="28" class="tm-c">YOUR COMPANY</text>
+    <text x="16" y="28" class="tm-c">{es ? 'TU EMPRESA' : 'YOUR COMPANY'}</text>
     {Object.entries(N).map(([k, [x, y]]) => <line class="tm-e" data-k={k} x1="260" y1="220" x2={x} y2={y} />)}
     {Object.entries(N).map(([k, [x, y, t, w]]) => <g class="tm-n" data-k={k}><rect x={x - w / 2} y={y - 22} width={w} height="44" /><text x={x} y={y + 6}>{t}</text></g>)}
-    <rect x="186" y="190" width="148" height="60" fill="#CDE030" filter="url(#spray)" />
-    <text x="260" y="231" class="tm-us">OUR ENGINEER</text>
+    <rect x={es ? 150 : 186} y="190" width={es ? 220 : 148} height="60" fill="#CDE030" filter="url(#spray)" />
+    <text x="260" y="231" class="tm-us">{es ? 'NUESTRO INGENIERO' : 'OUR ENGINEER'}</text>
   </svg>
   <ol class="tm-l">
     {items.map((x, i) => <li tabindex="0" data-who={x.who.join(' ')} class={i === 0 ? 'on' : ''}><span class="num">{String(i + 1).padStart(2, '0')}</span><h3>{x.h}</h3><p>{x.p}</p></li>)}

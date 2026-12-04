@@ -1,26 +1,28 @@
 ---
-// Privacy, terms and cookies share one layout, in the brand v2 shell. English only (the site serves US teams;
-// /es/* redirects here). Copy lives in locales/en/site.json (<page>_body) and locales/en/<page>.json.
+// Privacy, terms and cookies share one layout, in the brand v2 shell. English and Spanish.
+// Copy lives in locales/<lang>/site.json (<page>_body) and locales/<lang>/<page>.json: change both languages together.
 import Landing from '../layouts/Landing.astro';
 import { SITE, useT } from '../i18n';
 import { ORG } from '../data/offer';
+import { to, type Lang } from '../data/site';
 
 interface Props {
   page: 'privacy' | 'terms' | 'cookies';
+  lang?: Lang;
 }
-const { page } = Astro.props;
-const t = useT('en', page);
-const s = SITE.en;
+const { page, lang = 'en' } = Astro.props;
+const t = useT(lang, page);
+const s = SITE[lang];
 const body = s[`${page}_body`];
-const contact = useT('en', 'privacy');
+const contact = useT(lang, 'privacy');
 const title = t(`${page}_title`);
 ---
-<Landing title={`${title} · Despacho Bonsai`} description={t('meta_description')} path={`/${page}`}>
+<Landing lang={lang} title={`${title} · Despacho Bonsai`} description={t('meta_description')} path={to(lang, `/${page}`)}>
   <main class="legal">
     <div class="code">{s.legal_updated}</div>
     <h1 class="display grit">{title}</h1>
     <p class="intro">{t(`${page}_intro`)}</p>
-    <p class="intro">This website is operated by {ORG.legalName}, trading as {ORG.name}.</p>
+    <p class="intro">{lang === 'es' ? `Este sitio lo opera ${ORG.legalName}, con el nombre comercial ${ORG.name}.` : `This website is operated by ${ORG.legalName}, trading as ${ORG.name}.`}</p>
     {body.map((section, i) => (
       <section>
         <h2><span class="num">{String(i + 1).padStart(2, '0')}</span>{section.h}</h2>
