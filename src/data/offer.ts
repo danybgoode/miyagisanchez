@@ -126,13 +126,6 @@ export const FDE = {
     { art: 'agency', h: 'Agency', p: ['Starts in weeks', 'Outside your team, on what you hand over', 'What they learned leaves with them'] },
     { art: 'fde', h: 'Forward deployed', p: ['Starts in days', 'Inside your team: your standup, repo and review', 'Written down and handed over'] },
   ],
-  /** Section 02, option B: the same comparison as a scorecard. Cells: hiring, agency, forward deployed. */
-  score: [
-    { k: 'Starts', v: [{ ok: false, t: 'In two to three months' }, { ok: true, t: 'In weeks' }, { ok: true, t: 'In days' }] },
-    { k: 'Where they sit', v: [{ ok: true, t: 'Inside your team, eventually' }, { ok: false, t: 'Outside, on what you hand over' }, { ok: true, t: 'Inside your team: standup, repo, review' }] },
-    { k: 'Learns your business', v: [{ ok: true, t: 'Over months' }, { ok: false, t: 'Only what the brief says' }, { ok: true, t: 'Week one: sits with the people who do the work' }] },
-    { k: 'When it ends', v: [{ ok: false, t: 'Notice periods, a new search' }, { ok: false, t: 'What they learned leaves with them' }, { ok: true, t: 'Written down and handed over' }] },
-  ],
   week: [
     { d: 'Mon', h: 'Plug in', team: 'Your standup. Time with your lead: what’s on fire, and who to ask.', biz: '', code: 'Accounts, the repo running, your deploy pipeline read end to end.' },
     { d: 'Tue', h: 'Shadow', team: 'Coffee with each dev: how they work, what they’d fix.', biz: 'Next to support, ops or sales while they do the real work.', code: 'Reading the code behind what we just watched.' },

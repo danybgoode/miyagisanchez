@@ -9,4 +9,4 @@ const hero = await fdeHero(Astro);
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 Astro.response.headers.set('Vary', 'Cookie');
 ---
-<Fde hero={hero} ad={Astro.url.searchParams.get('v') ?? undefined} vs={Astro.url.searchParams.get('vs') ?? undefined} />
+<Fde hero={hero} ad={Astro.url.searchParams.get('v') ?? undefined} />
