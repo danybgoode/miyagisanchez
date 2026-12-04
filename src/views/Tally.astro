@@ -23,7 +23,6 @@ const C = {
     err: 'No se pudo enviar. Intenta otra vez en un momento.',
     ex: 'Ejemplo', exBiz: 'Fonda Margarita', exSold: 'Vendido hoy', exGoal: 'Tu meta del mes', exOf: 'de $90,000', exDay: 'Tu mejor día', exDayV: 'Viernes', exAsk: '¿Cómo voy este mes?',
     how: [['Cuéntanos de tu negocio', 'Dos pasos, cinco preguntas.'], ['Conecta lo que ya usas', 'Mercado Pago, Clip, tu Excel, o una foto de tu libreta.'], ['Ábrelo cuando quieras', 'Tus números al día, y le puedes preguntar.']],
-    alt: { href: '/en/tally', label: 'EN', hreflang: 'en' },
   },
   en: {
     path: '/en/tally', title: 'Get your tally: your numbers, on their own · Despacho Bonsai',
@@ -39,7 +38,6 @@ const C = {
     err: 'That didn’t go through. Try again in a moment.',
     ex: 'Example', exBiz: 'Margarita’s Kitchen', exSold: 'Sold today', exGoal: 'Your target this month', exOf: 'of $90,000', exDay: 'Your best day', exDayV: 'Friday', exAsk: 'How am I doing this month?',
     how: [['Tell us about your business', 'Two steps, five questions.'], ['Connect what you already use', 'A spreadsheet, Mercado Pago, Clip, or a photo of your notebook.'], ['Open it whenever you like', 'Your numbers up to date, and you can ask it things.']],
-    alt: { href: '/tally', label: 'ES', hreflang: 'es' },
   },
 }[lang];
 const store = lang === 'es' ? { k: 'tienda', label: 'Tienda' } : { k: 'store', label: 'Store' };
@@ -48,7 +46,7 @@ const giros = [...F.giros.filter(g => !['startup', 'otro', 'other'].includes(g.k
 const tools = [{ k: 'sheets', label: 'Excel / Google Sheets' }, { k: 'mp', label: 'Mercado Pago' }, { k: 'clip', label: 'Clip' }, { k: 'libreta', label: lang === 'es' ? 'Libreta' : 'A notebook' }];
 const client = { lang, step: C.step, send: C.send, sending: C.sending, okP: C.okP, late: C.late };
 ---
-<Landing lang={lang} path={C.path} title={C.title} description={C.description} alt={C.alt}>
+<Landing lang={lang} path={C.path} title={C.title} description={C.description}>
 <main class="ty">
   <section class="ty-hero" aria-labelledby="ty-h">
     <div>

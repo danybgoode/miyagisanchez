@@ -6,23 +6,42 @@ import Art from '../components/Art.astro';
 import PageScript from '../components/PageScript.astro';
 import PrintDefs from '../components/PrintDefs.astro';
 import TeamMap from '../components/TeamMap.astro';
-import { ORG, SHIFT, FDE, waLink } from '../data/offer';
+import { ORG, SHIFT as SHIFT_EN, FDE as FDE_EN, waLink } from '../data/offer';
+import { ORG_ES, SHIFT_ES, FDE_ES } from '../data/offer.es';
+import { to, type Lang } from '../data/site';
 import '../styles/studio.css';
 
-interface Props { hero: keyof typeof FDE.heroes; ad?: string }
-const { hero, ad } = Astro.props;
+/** /es/fde has no A/B test and no ads of its own: it always opens on the first headline. */
+interface Props { hero?: keyof typeof FDE_EN.heroes; ad?: string; lang?: Lang }
+const { hero = 'standup', ad, lang = 'en' } = Astro.props;
+const es = lang === 'es', path = to(lang, '/fde');
+const FDE = es ? FDE_ES : FDE_EN, SHIFT = es ? SHIFT_ES : SHIFT_EN;
 const fromAd = ad && Object.hasOwn(FDE.ads, ad) ? FDE.ads[ad] : undefined;
 const H = fromAd ?? { ...FDE.heroes[hero], sub: FDE.sub };
 const art = FDE.heroes[hero].art;
 const [pre, post] = H.h1.split(H.spray);
-const alt = { job: 'A job post for a senior product engineer, open 63 days, sprayed over with: we start today', chat: 'A team chat: the eng lead says welcome, the new product engineer is already reading the billing code, and support asks them to sit in on a call' };
-const lanes = [['team', 'Your team'], ['biz', 'The business'], ['code', 'The code']] as const;
+const U = es ? {
+  title: 'Ingenieros de producto en tu equipo, por mes · Despacho Bonsai', name: 'Ingenieros de producto en tu equipo, por mes', book: 'Agenda 20 minutos', tell: 'Nos cuentas qué está atorado. Te decimos quién se sumaría, y cuándo.',
+  job: 'Una vacante de ingeniero de producto senior, abierta hace 9 semanas, con un grafiti encima: empezamos hoy', chat: 'El chat de un equipo: el líder da la bienvenida, el nuevo ingeniero ya está leyendo el código de cobros y soporte le pide que entre a una llamada',
+  s1: '01 — Qué es', h1: '¿Qué es un forward deployed engineer?', t1: 'Lo que pedían los clientes', t2: 'Lo que piden ahora',
+  s2: '02 — Tiempo al primer cambio', s2b: 'Típico, en semanas', h2: 'Meses, o esta semana.', race: 'Contratar a un ingeniero de producto senior: el primer cambio en vivo llega en dos o tres meses. Con un ingeniero nuestro en tu equipo: en la primera semana.', mo: '2–3 meses', w1: 'Semana uno', wk: '12 sem', pick: 'El bueno',
+  s3: '03 — La primera semana', h3: 'La primera semana, dentro de tu equipo.', p3: 'El lunes estamos en tu daily. El viernes ya hay algo en vivo. En medio, sobre todo escuchar.', s4: '04 — Cómo trabajamos', h4: 'Dentro de tu equipo, no al lado.',
+  s5: '05 — Formas de empezar', h5: 'Empieza con uno.', note: 'Ingeniero en tu equipo · lugar de equipo fundador', s6: '06 — Preguntas', h6: 'Respuestas directas.', e1: 'Apártanos lugar en el', e2: 'daily.', lanes: ['Tu equipo', 'El negocio', 'El código'],
+} : {
+  title: 'Forward deployed product engineers, on demand · Despacho Bonsai', name: 'Forward deployed product engineers, on demand', book: 'Book a 20-min call', tell: 'You tell us what’s stuck. We tell you who’d join, and when.',
+  job: 'A job post for a senior product engineer, open 63 days, sprayed over with: we start today', chat: 'A team chat: the eng lead says welcome, the new product engineer is already reading the billing code, and support asks them to sit in on a call',
+  s1: '01 — What it is', h1: 'What is a forward deployed engineer?', t1: 'What clients used to ask for', t2: 'What they ask for now',
+  s2: '02 — Time to the first change', s2b: 'Typical, in weeks', h2: 'Months, or this week.', race: 'Hiring a senior product engineer: first change live after about two to three months. Forward deployed: in week one.', mo: '2–3 months', w1: 'Week one', wk: '12 wks', pick: 'Our pick',
+  s3: '03 — Week one', h3: 'Week one, inside your team.', p3: 'Monday we’re in your standup. Friday something’s live. In between, mostly listening.', s4: '04 — How we work', h4: 'Inside your team, not next to it.',
+  s5: '05 — Ways to start', h5: 'Start with one.', note: 'Forward deployed · founding-team spot', s6: '06 — Questions', h6: 'Straight answers.', e1: 'Save us a seat at', e2: 'standup.', lanes: ['Your team', 'The business', 'The code'],
+};
+const lanes = (['team', 'biz', 'code'] as const).map((k, i) => [k, U.lanes[i]] as const);
 const schema = [
-  { '@context': 'https://schema.org', '@type': 'Service', name: 'Forward deployed product engineers, on demand', serviceType: 'Forward deployed engineering', description: FDE.sub, url: `${ORG.url}/fde`, provider: { '@id': `${ORG.url}/#org`, '@type': 'ProfessionalService', name: ORG.name, url: ORG.url }, areaServed: { '@type': 'Country', name: 'United States' } },
-  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: [{ q: 'What is a forward deployed engineer?', a: FDE.what }, ...FDE.faq].map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+  { '@context': 'https://schema.org', '@type': 'Service', name: U.name, serviceType: 'Forward deployed engineering', description: FDE.sub, url: ORG.url + path, provider: { '@id': `${ORG.url}/#org`, '@type': 'ProfessionalService', name: ORG.name, url: ORG.url }, areaServed: ['United States', 'Mexico'].map(name => ({ '@type': 'Country', name })) },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: es ? 'es-MX' : 'en', mainEntity: [{ q: U.h1, a: FDE.what }, ...FDE.faq].map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
 ];
 ---
-<Landing studio home={fromAd ? undefined : hero} path="/fde" title="Forward deployed product engineers, on demand · Despacho Bonsai" description={FDE.sub} schema={schema} ogImage="/assets/brand/og-fde-1200x630.png">
+<Landing lang={lang} home={fromAd || es ? undefined : hero} path={path} title={U.title} description={FDE.sub} schema={schema} ogImage={es ? '/assets/brand/og-fde-es-1200x630.png' : '/assets/brand/og-fde-1200x630.png'}>
 <PrintDefs />
 <main class="st" data-hero={hero}>
 <section class="st-hero" aria-labelledby="hl">
@@ -31,41 +50,41 @@ const schema = [
     <h1 class="grit st-hl" id="hl">{pre}<span class="sprayed">{H.spray}</span>{post}</h1>
     <p class="st-p">{H.sub}</p>
     <div class="actions">
-      <button type="button" class="cta book-link" data-src="hero">Book a 20-min call <span aria-hidden="true">→</span></button>
+      <button type="button" class="cta book-link" data-src="hero">{U.book} <span aria-hidden="true">→</span></button>
       <span class="fine alt-routes"><a class="wa-link" href={waLink(FDE.wa)} data-src="hero" target="_blank" rel="noopener">WhatsApp</a> · <a href={`mailto:${ORG.email}`} class="mail-link" data-src="hero">{ORG.email}</a></span>
     </div>
-    <p>You tell us what’s stuck. We tell you who’d join, and when.</p>
+    <p>{U.tell}</p>
   </div>
-  <div class="sheet"><Art name={art} label={alt[art]} /></div>
+  <div class="sheet"><Art name={art} label={U[art]} lang={lang} /></div>
 </section>
 
 <section class="band" aria-labelledby="s01h">
-  <div class="bandhd"><span class="code">01 — What it is</span></div>
-  <h2 class="grit st-h" id="s01h">What is a forward deployed engineer?</h2>
+  <div class="bandhd"><span class="code">{U.s1}</span></div>
+  <h2 class="grit st-h" id="s01h">{U.h1}</h2>
   <div class="what">
     <p class="st-p slab">{FDE.what}</p>
     <table>
-      <thead><tr><td></td><th scope="col">What clients used to ask for</th><th scope="col">What they ask for now</th></tr></thead>
+      <thead><tr><td></td><th scope="col">{U.t1}</th><th scope="col">{U.t2}</th></tr></thead>
       <tbody>{SHIFT.table.map(([k, a, b]) => <tr><th scope="row">{k}</th><td>{a}</td><td>{b}</td></tr>)}</tbody>
     </table>
   </div>
 </section>
 
 <section class="band" id="s02" aria-labelledby="s02h">
-  <div class="bandhd"><span class="code">02 — Time to the first change</span><span class="code">Typical, in weeks</span></div>
-  <h2 class="grit st-h" id="s02h">Months, or this week.</h2>
-  <div class="race slab" role="img" aria-label="Hiring a senior product engineer: first change live after about two to three months. Forward deployed: in week one.">
-    <div><b>Hiring</b><i class="slow"><span>2–3 months</span></i></div>
-    <div><b>Forward deployed</b><i class="fast"></i><span>Week one</span></div>
-    <p class="code"><span>0</span><span>4</span><span>8</span><span>12 wks</span></p>
+  <div class="bandhd"><span class="code">{U.s2}</span><span class="code">{U.s2b}</span></div>
+  <h2 class="grit st-h" id="s02h">{U.h2}</h2>
+  <div class="race slab" role="img" aria-label={U.race}>
+    <div><b>{FDE.versus[0].h}</b><i class="slow"><span>{U.mo}</span></i></div>
+    <div><b>{FDE.versus[2].h}</b><i class="fast"></i><span>{U.w1}</span></div>
+    <p class="code"><span>0</span><span>4</span><span>8</span><span>{U.wk}</span></p>
   </div>
-  <div class="cards vs vs-c">{FDE.versus.map(x => <article class:list={['card', x.art === 'fde' ? 'us' : 'other']}>{x.art === 'fde' && <em class="pick">Our pick</em>}<div class="vs-art"><Art name={x.art} />{x.art !== 'fde' && <svg class="vs-x" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M12 14L88 86M88 12L14 88" stroke="#FF5A1F" stroke-width="7" stroke-linecap="round" fill="none" filter="url(#spray)" /></svg>}</div><div><h3>{x.h}</h3><ul>{x.p.map(t => <li>{t}</li>)}</ul></div></article>)}</div>
+  <div class="cards vs vs-c">{FDE.versus.map(x => <article class:list={['card', x.art === 'fde' ? 'us' : 'other']}>{x.art === 'fde' && <em class="pick">{U.pick}</em>}<div class="vs-art"><Art name={x.art} lang={lang} />{x.art !== 'fde' && <svg class="vs-x" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M12 14L88 86M88 12L14 88" stroke="#FF5A1F" stroke-width="7" stroke-linecap="round" fill="none" filter="url(#spray)" /></svg>}</div><div><h3>{x.h}</h3><ul>{x.p.map(t => <li>{t}</li>)}</ul></div></article>)}</div>
 </section>
 
 <section class="band" aria-labelledby="s03h">
-  <div class="bandhd"><span class="code">03 — Week one</span></div>
-  <h2 class="grit st-h" id="s03h">Week one, inside your team.</h2>
-  <p class="st-p wk-p">Monday we’re in your standup. Friday something’s live. In between, mostly listening.</p>
+  <div class="bandhd"><span class="code">{U.s3}</span></div>
+  <h2 class="grit st-h" id="s03h">{U.h3}</h2>
+  <p class="st-p wk-p">{U.p3}</p>
   <ol class="wk">
     {FDE.week.map(x => (
       <li><h3><span>{x.d}</span>{x.h}</h3><dl>{lanes.map(([k, l]) => <div class:list={[k, !x[k] && 'none']}>{x[k] && <><dt class="code">{l}</dt><dd>{x[k]}</dd></>}</div>)}</dl></li>
@@ -74,36 +93,36 @@ const schema = [
 </section>
 
 <section class="band" aria-labelledby="s04h">
-  <div class="bandhd"><span class="code">04 — How we work</span></div>
-  <h2 class="grit st-h" id="s04h">Inside your team, not next to it.</h2>
-  <TeamMap all />
+  <div class="bandhd"><span class="code">{U.s4}</span></div>
+  <h2 class="grit st-h" id="s04h">{U.h4}</h2>
+  <TeamMap all lang={lang} />
 </section>
 
 <section class="band" aria-labelledby="s05h">
-  <div class="bandhd"><span class="code">05 — Ways to start</span></div>
-  <h2 class="grit st-h" id="s05h">Start with one.</h2>
+  <div class="bandhd"><span class="code">{U.s5}</span></div>
+  <h2 class="grit st-h" id="s05h">{U.h5}</h2>
   <div class="cards">{FDE.engagements.map(x => <article class="card"><div><span class="code">{x.tag}</span><h3>{x.h}</h3><p>{x.p}</p></div></article>)}</div>
   <div class="dark offer">
     <span class="code">{FDE.offer.tag}</span>
     <h3 class="grit st-h">{FDE.offer.h}</h3>
     <p class="st-p">{FDE.offer.p}</p>
-    <div class="actions"><button type="button" class="cta book-link" data-src="offer" data-note="Forward deployed · founding-team spot">{FDE.offer.cta} <span aria-hidden="true">→</span></button></div>
+    <div class="actions"><button type="button" class="cta book-link" data-src="offer" data-note={U.note}>{FDE.offer.cta} <span aria-hidden="true">→</span></button></div>
   </div>
 </section>
 
 <section class="band" aria-labelledby="s06h">
-  <div class="bandhd"><span class="code">06 — Questions</span></div>
-  <h2 class="grit st-h" id="s06h">Straight answers.</h2>
+  <div class="bandhd"><span class="code">{U.s6}</span></div>
+  <h2 class="grit st-h" id="s06h">{U.h6}</h2>
   <div class="faq">{FDE.faq.map((f, i) => <details open={i === 0}><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
 </section>
 
 <section class="band closer" aria-labelledby="endh">
-  <h2 class="grit st-h" id="endh">Save us a seat at <span class="sprayed">standup.</span></h2>
-  <div class="actions"><button type="button" class="cta book-link" data-src="closer">Book a 20-min call <span aria-hidden="true">→</span></button></div>
-  <p class="fine alt-routes">{ORG.hours} · <a class="wa-link" href={waLink(FDE.wa)} data-src="closer" target="_blank" rel="noopener">WhatsApp</a> · <a href={`mailto:${ORG.email}`} class="mail-link" data-src="closer">{ORG.email}</a></p>
+  <h2 class="grit st-h" id="endh">{U.e1} <span class="sprayed">{U.e2}</span></h2>
+  <div class="actions"><button type="button" class="cta book-link" data-src="closer">{U.book} <span aria-hidden="true">→</span></button></div>
+  <p class="fine alt-routes">{es ? ORG_ES.hours : ORG.hours} · <a class="wa-link" href={waLink(FDE.wa)} data-src="closer" target="_blank" rel="noopener">WhatsApp</a> · <a href={`mailto:${ORG.email}`} class="mail-link" data-src="closer">{ORG.email}</a></p>
 </section>
 </main>
-<PageScript page="fde" note="Forward deployed engineer" engaged={fromAd ? '' : 'fde_engaged'} variant={fromAd ? ad : ''} />
+<PageScript lang={lang} page={es ? 'fde-es' : 'fde'} note="Forward deployed engineer" engaged={fromAd || es ? '' : 'fde_engaged'} variant={fromAd ? ad : ''} />
 </Landing>
 
 <style>

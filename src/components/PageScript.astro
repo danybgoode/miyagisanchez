@@ -1,10 +1,10 @@
 ---
 // What the homepage and /fde share in the browser: the booking and contact buttons, the pinned button, and the A/B number.
 // `engaged`: the event sent once when someone clicks the hero's button or reaches #s02. Only sent when the page has a test.
-interface Props { page: string; note: string; engaged?: string; variant?: string }
-const { page, note, engaged = '', variant = '' } = Astro.props;
+interface Props { page: string; note: string; engaged?: string; variant?: string; lang?: 'en' | 'es' }
+const { page, note, engaged = '', variant = '', lang = 'en' } = Astro.props;
 ---
-<button type="button" class="pin book-link" data-src="sticky">Book a call</button>
+<button type="button" class="pin book-link" data-src="sticky">{lang === 'es' ? 'Agenda una llamada' : 'Book a call'}</button>
 <script is:inline define:vars={{ page, note, engaged, variant }}>
 (function () {
   var w = window, sent = false;

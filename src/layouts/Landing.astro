@@ -3,6 +3,8 @@
 // Every page uses it. Primary action site-wide: a booked call; WhatsApp and email are quiet alternatives. Analytics go through the existing GTM container;
 // pages push dataLayer events via window.dbTrack(). window.openBookingModal() is the one booking entry point.
 import { ORG, SOCIAL } from '../data/offer';
+import { ORG_ES } from '../data/offer.es';
+import { NAV, FOOT, LEGAL, OPEN_CALL, twinOf } from '../data/site';
 import '../styles/brand.css';
 import '../styles/material.css';
 
@@ -13,37 +15,34 @@ interface Props {
   noindex?: boolean;
   /** JSON-LD objects for this page. */
   schema?: object[];
-  /** 'es' for the Spanish /negocios page (Mexico City owner-operators); everything else is English. */
+  /** The page's language. The header, the footer and the logo's home follow it. */
   lang?: 'en' | 'es';
   /** Keep the old paper look instead of the concrete. */
   paper?: boolean;
   /** The hero this visitor got, when the page has an A/B test: tagged on every event. */
   home?: string;
-  /** The studio's English pages: the header offers /fde, /work and a call instead of the tally. */
-  studio?: boolean;
-  /** Header tag line override (the product engineering pages say "Product engineering on demand"). */
+  /** Header tag line override (Socios Bonsai, Automatización para negocios). */
   tag?: string;
   /** Site-relative OG image path (default: the studio card). /socios and /portfolio pass their own. */
   ogImage?: string;
-  /** The same page in the other language (/socios ↔ /portfolio): a small switch in the header. */
-  alt?: { href: string; label: string; hreflang: string };
-  /** Every language of this page, itself included, for search engines. */
+  /** The same page in the other language. Only for pages that aren't in TWINS (src/data/site.ts): /socios and /portfolio. */
+  alt?: string;
+  /** Every language of this page for search engines. Comes from TWINS unless given. */
   langs?: { hreflang: string; href: string }[];
-  /** A page with one job: the header keeps the language switch and drops the "get your tally" button. */
+  /** A page with one job: the header keeps the links and the language switch and drops the "book a call" button. */
   focus?: boolean;
   /** The footer's sentence, when the page is about something else than its language's default offer. */
   blurb?: string;
 }
-const { title, description, path = '/', noindex = false, schema = [], lang = 'en', home, tag, ogImage: ogPath, alt, langs = [], focus = false, blurb, paper = false, studio = false } = Astro.props;
-const T = lang === 'es'
-  ? { locale: 'es_MX', tag: 'Automatización para negocios', where: 'Ciudad de México', when: 'Vamos a verte', alt: 'Despacho Bonsai: automatización para negocios en la Ciudad de México.',
-      blurb: 'Despacho Bonsai automatiza lo que le quita el día a los negocios de la Ciudad de México: WhatsApp, agenda, cobros y seguimiento. Con una persona detrás.',
-      tally: 'Saca tu tally', tallyHref: '/tally', enter: 'Entrar a mi tally', enterHref: '/entrar' }
-  : { locale: 'en_US', tag: 'Product engineering studio', where: 'Mexico City', when: '', alt: 'Despacho Bonsai, product engineering studio. Mexico City, on US time.',
-      blurb: ORG.oneLiner,
-      tally: 'Get your tally', tallyHref: '/en/tally', enter: 'Open my tally', enterHref: '/en/entrar' };
-if (tag) T.tag = tag;
-if (blurb) T.blurb = blurb;
+const { title, description, path = '/', noindex = false, schema = [], lang = 'en', home, tag, ogImage: ogPath, alt, langs, focus = false, blurb, paper = false } = Astro.props;
+const N = NAV[lang], other = lang === 'es' ? 'en' : 'es';
+const T = { tag: tag ?? N.tag, blurb: blurb ?? (lang === 'es' ? ORG_ES.oneLiner : ORG.oneLiner), locale: lang === 'es' ? 'es_MX' : 'en_US',
+  alt: lang === 'es' ? 'Despacho Bonsai, estudio de ingeniería de producto. Ciudad de México.' : 'Despacho Bonsai, product engineering studio. Mexico City.' };
+const twin = twinOf(path);
+// The switch always lands on the same page in the other language. Only a page with no twin (the 404) goes home instead.
+const otherHref = alt ?? twin?.[other] ?? NAV[other].home;
+const alternates = langs ?? (twin ? [{ hreflang: 'en', href: twin.en }, { hreflang: 'es', href: twin.es }, { hreflang: 'x-default', href: twin.en }] : []);
+const here = (href: string) => (path === href || (href !== '/' && href !== '/es' && path.startsWith(href + '/')) ? 'page' : undefined);
 const canonical = ORG.url + (path === '/' ? '/' : path);
 const ogImage = `${ORG.url}${ogPath ?? '/assets/brand/og-studio-1200x630.png'}`;
 const CAL = { link: 'despachobonsai/bonsaidiscovery', ns: 'bonsaidiscovery', url: ORG.booking };
@@ -59,7 +58,7 @@ const CAL = { link: 'despachobonsai/bonsaidiscovery', ns: 'bonsaidiscovery', url
   <meta name="theme-color" content={paper ? '#ECEAE3' : '#B1AEA8'}>
   <meta name="facebook-domain-verification" content="fcqunu0nvrcwg5w994pg4p0yisq85t">
   <link rel="canonical" href={canonical}>
-  {langs.map(x => <link rel="alternate" hreflang={x.hreflang} href={ORG.url + x.href}>)}
+  {alternates.map(x => <link rel="alternate" hreflang={x.hreflang} href={ORG.url + x.href}>)}
   <meta property="og:site_name" content={ORG.name}>
   <meta property="og:type" content="website">
   <meta property="og:locale" content={T.locale}>
@@ -98,22 +97,24 @@ const CAL = { link: 'despachobonsai/bonsaidiscovery', ns: 'bonsaidiscovery', url
   {paper && <i class="paper-noise" aria-hidden="true"></i>}
   <div class="page">
     <header class="top">
-      <a class="wm" href="/" aria-label="Despacho Bonsai home"><span class="sq">DB</span><span>Despacho Bonsai ▲<small>{T.tag}</small></span></a>
-      <div class="top-right">
-        {alt && <a class="code lang-sw" href={alt.href} hreflang={alt.hreflang} lang={alt.hreflang}>{alt.label}</a>}
-        {studio && <nav class="code top-nav" aria-label="Main"><a href="/fde">Forward deployed</a><a href="/work">Work</a></nav>}
-        {studio ? <button type="button" class="tally-btn book-link" data-src="header">Book a call</button>
-          : !focus && <a class="tally-btn" href={T.tallyHref} data-tally-cta="header">{T.tally}</a>}
-        <div class="code top-code">{T.where}{T.when && <><br>{T.when}</>}</div>
-      </div>
+      <a class="wm" href={N.home} aria-label={lang === 'es' ? 'Despacho Bonsai, inicio' : 'Despacho Bonsai home'}><span class="sq">DB</span><span>Despacho Bonsai ▲<small>{T.tag}</small></span></a>
+      <button type="button" class="menu-btn" aria-expanded="false" aria-controls="site-nav">{N.menu}</button>
+      <nav class="top-nav" id="site-nav" aria-label={lang === 'es' ? 'Principal' : 'Main'}>
+        {N.links.map(x => <a href={x.href} aria-current={here(x.href)}>{x.open && OPEN_CALL && <em class="open-tag">{N.open}</em>}{x.t}</a>)}
+        <span class="langs">{(['en', 'es'] as const).map(l => l === lang
+          ? <b aria-current="true">{l.toUpperCase()}</b>
+          : <a class="lang-sw" href={otherHref} hreflang={l} lang={l} aria-label={l === 'es' ? 'Español' : 'English'}>{l.toUpperCase()}</a>)}</span>
+      </nav>
+      {!focus && <button type="button" class="tally-btn" data-book="header">{N.call}</button>}
     </header>
 
     <slot />
 
     <footer class="foot">
-      <div class="wm"><span class="sq">DB</span><span>Despacho Bonsai ▲<small>{T.tag}</small></span></div>
-      <p class="fine" style="max-width:360px">{T.blurb}</p>
-      <div class="code foot-links"><a href={`mailto:${ORG.email}`}>{ORG.email}</a><br>{SOCIAL.map(s => <><a href={s.url} rel="me noopener" target="_blank">{s.name}</a> · </>)}<br><a href={T.tallyHref} data-tally-cta="footer">{T.tally}</a> · <a href={T.enterHref} data-tally-cta="enter">{T.enter}</a> · {lang === 'en' && <><a href="/fde">Forward deployed engineers</a> · </>}<a href="/work">Work</a> · {lang === 'en' && <><a href="/negocios" lang="es">¿Negocio en CDMX?</a> · </>} <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/cookies">Cookies</a> · © 2026</div>
+      <div class="foot-id"><div class="wm"><span class="sq">DB</span><span>Despacho Bonsai ▲<small>{T.tag}</small></span></div><p>{T.blurb}</p></div>
+      {FOOT[lang].map(c => <div><h2 class="code">{c.h}</h2><ul>{c.links.map(x => <li><a href={x.href} data-tally-cta={x.tally}>{x.t}</a></li>)}</ul></div>)}
+      <div><h2 class="code">{lang === 'es' ? 'Contacto' : 'Contact'}</h2><ul><li><a href={`mailto:${ORG.email}`}>{ORG.email}</a></li>{SOCIAL.map(x => <li><a href={x.url} rel="me noopener" target="_blank">{x.name}</a></li>)}</ul></div>
+      <p class="foot-legal">{LEGAL[lang].map(x => <a href={x.href}>{x.t}</a>)}<a class="lang-sw" href={otherHref} hreflang={other} lang={other}>{other === 'es' ? 'Español' : 'English'}</a><span>© 2026 Despacho Bonsai</span></p>
     </footer>
   </div>
 
@@ -139,6 +140,18 @@ const CAL = { link: 'despachobonsai/bonsaidiscovery', ns: 'bonsaidiscovery', url
       // tally counts the same contacts against the campaign that brought the visit (tally.goldenfrijoles.com/campaigns).
       try { if (GF[event] && window.tally) window.tally(GF[event], { source: (props && props.source) || '', variant: variant, home: HOME || '' }); } catch (e) {}
     };
+    // The header is the same on every page: its button, the phone menu, and the language switch (keeps the ad's tags in the URL).
+    document.querySelectorAll('[data-book]').forEach(function (b) {
+      b.addEventListener('click', function () { var d = { source: b.dataset.book, page: location.pathname }; window.dbTrack('book_click', d); window.openBookingModal({ source: d.source, meta: { page: d.page } }); });
+    });
+    if (location.search) document.querySelectorAll('.lang-sw').forEach(function (a) { a.href = a.getAttribute('href').split('?')[0] + location.search; });
+    (function () {
+      var btn = document.querySelector('.menu-btn'), nav = document.getElementById('site-nav');
+      function set(open) { nav.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); }
+      btn.addEventListener('click', function () { set(!nav.classList.contains('open')); });
+      document.addEventListener('click', function (e) { if (!e.target.closest('header.top')) set(false); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && nav.classList.contains('open')) { set(false); btn.focus(); } });
+    })();
     window.dbAttribution = function () {
       var a = { v: variant };
       ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','msclkid','rdt_cid'].forEach(function (k) { var x = params.get(k); if (x) a[k] = x; });
@@ -193,15 +206,28 @@ a{color:inherit}
 .page{position:relative;max-width:1280px;margin:0 auto;padding:0 16px}
 @media(min-width:900px){.page{padding:0 40px}}
 .paper-noise{position:fixed}
-header.top{display:flex;justify-content:space-between;align-items:center;padding:20px 0 16px;border-bottom:2px solid var(--ink)}
-header.top .wm{text-decoration:none;color:var(--ink)}
-.top-code{text-align:right}
-.top-right{display:flex;align-items:center;gap:18px}
-.tally-btn{font:900 15px/1 var(--cond);font-stretch:62%;text-transform:uppercase;letter-spacing:.03em;background:var(--acid);color:var(--ink);border:1.5px solid var(--ink);padding:10px 12px 8px;text-decoration:none;white-space:nowrap}
-.tally-btn{cursor:pointer;border-radius:0}.top-nav{display:flex;gap:18px}.top-nav a{text-decoration:none;padding:8px 0}.top-nav a:hover{text-decoration:underline}
-@media(max-width:759px){.top-nav{display:none}}
-.tally-btn:hover{background:var(--ink);color:var(--acid)}
-.lang-sw{text-decoration:none;border-bottom:1.5px solid var(--ink);padding-bottom:2px}
+header.top{position:relative;z-index:50;display:flex;align-items:center;gap:12px;padding:16px 0 14px;border-bottom:2px solid var(--ink)}
+header.top .wm{text-decoration:none;color:var(--ink);margin-right:auto}
+.tally-btn,.menu-btn{font:900 16px/1 var(--cond);font-stretch:62%;text-transform:uppercase;letter-spacing:.03em;border:1.5px solid var(--ink);border-radius:0;padding:14px 12px 12px;white-space:nowrap;cursor:pointer;color:var(--ink)}
+.tally-btn{background:var(--acid)}.menu-btn{background:none}
+.tally-btn:hover,.menu-btn:hover,.menu-btn[aria-expanded=true]{background:var(--ink);color:var(--acid)}
+header.top :is(a,button):focus-visible,footer.foot a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.top-nav a{text-decoration:none;font:700 16px/1.2 var(--cond);font-stretch:85%}
+.top-nav a:hover,.top-nav a[aria-current]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px;text-decoration-color:var(--ink)}
+.open-tag{display:inline-block;font:800 12px/1 var(--cond);background:var(--ink);color:var(--acid);padding:5px 7px 4px;margin-right:8px;transform:rotate(-2deg);white-space:nowrap}
+.langs{display:inline-flex;align-items:center;font:700 14px/1 var(--cond)}
+.langs>*{display:grid;place-items:center;min-width:36px;min-height:36px;border:1.5px solid var(--ink)}
+.langs b{background:var(--ink);color:var(--acid);font:inherit}.langs>*+*{border-left:0}
+.top-nav .langs a{font:inherit}
+@media(max-width:1199px){
+  .top-nav{display:none;position:absolute;left:0;right:0;top:100%;background:var(--slab,#DDDAD2);border:2px solid var(--ink);border-top:0;padding:6px 16px 16px;box-shadow:0 14px 24px rgba(14,14,14,.3)}
+  .top-nav.open{display:block}
+  .top-nav>a{display:flex;justify-content:space-between;align-items:center;font-size:20px;padding:15px 0;border-bottom:1.5px solid rgba(14,14,14,.25)}
+  .open-tag{margin:0;order:2}.langs{margin-top:16px}.langs>*{min-width:56px;min-height:44px}
+}
+@media(min-width:1200px){.menu-btn{display:none}.top-nav{display:flex;align-items:center;gap:22px}.top-nav a,header.top .wm{white-space:nowrap}header.top{gap:22px}}
+@media(min-width:1200px) and (max-width:1279px){header.top .wm small{display:none}}
+@media(max-width:439px){header.top{gap:8px}header.top .wm{letter-spacing:.06em}header.top .wm small{display:none}.tally-btn,.menu-btn{font-size:15px;padding-left:9px;padding-right:9px}}
 .fine{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;color:var(--mute);line-height:1.5}
 .cta{font-family:var(--cond);font-stretch:62%;font-weight:900;text-transform:uppercase;font-size:28px;line-height:1;letter-spacing:.01em;background:var(--ink);color:var(--acid);border:0;padding:14px 22px 12px;cursor:pointer;display:inline-flex;gap:14px;align-items:center;text-decoration:none}
 .cta:hover{background:#000;transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--acid)}
@@ -209,8 +235,14 @@ header.top .wm{text-decoration:none;color:var(--ink)}
 section.band{border-top:2px solid var(--ink);padding:44px 0}
 @media(min-width:900px){section.band{padding:64px 0}}
 .bandhd{display:flex;justify-content:space-between;align-items:baseline;gap:20px;margin-bottom:24px}
-footer.foot{border-top:2px solid var(--ink);padding:26px 0 40px;display:grid;gap:18px}
-@media(min-width:800px){footer.foot{grid-template-columns:auto minmax(220px,1fr) minmax(0,1.5fr);gap:18px 40px;align-items:end}}
-.foot-links a{text-decoration:none;display:inline-block;padding:6px 0}.foot-links a:hover{text-decoration:underline}
-@media(max-width:599px){.top-code{display:none}}
+@media(max-width:359px){header.top .wm>span:last-child{display:none}}
+footer.foot{border-top:2px solid var(--ink);padding:34px 0 40px;display:grid;grid-template-columns:1fr 1fr;gap:30px 20px}
+.foot-id,.foot-legal{grid-column:1/-1}
+.foot-id p{font:450 16px/1.45 var(--cond);color:var(--ink2);max-width:32em;margin-top:12px}
+@media(min-width:900px){footer.foot{grid-template-columns:1.7fr 1fr 1fr 1fr;gap:34px 40px}.foot-id{grid-column:auto}}
+.foot h2{font-weight:700;font-size:12px;margin-bottom:6px}
+.foot ul{list-style:none}
+.foot li a,.foot-legal a{display:inline-block;padding:7px 0;font:500 16px/1.3 var(--cond);text-decoration:none;overflow-wrap:anywhere}.foot a:hover{text-decoration:underline}
+.foot-legal{display:flex;flex-wrap:wrap;gap:0 22px;align-items:center;border-top:1.5px solid rgba(14,14,14,.3);padding-top:12px;font:500 15px/1.3 var(--cond);color:var(--ink2)}
+.foot-legal span{margin-left:auto}
 </style>
