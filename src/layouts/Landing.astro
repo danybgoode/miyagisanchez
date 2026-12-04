@@ -15,7 +15,7 @@ interface Props {
   schema?: object[];
   /** 'es' for the Spanish /negocios page (Mexico City owner-operators); everything else is English. */
   lang?: 'en' | 'es';
-  /** Keep the old paper look instead of the concrete. Only the Socios v1 pages use it, while their campaigns run. */
+  /** Keep the old paper look instead of the concrete. */
   paper?: boolean;
   /** The hero this visitor got, when the page has an A/B test: tagged on every event. */
   home?: string;
@@ -27,8 +27,14 @@ interface Props {
   ogImage?: string;
   /** The same page in the other language (/socios ↔ /portfolio): a small switch in the header. */
   alt?: { href: string; label: string; hreflang: string };
+  /** Every language of this page, itself included, for search engines. */
+  langs?: { hreflang: string; href: string }[];
+  /** A page with one job: the header keeps the language switch and drops the "get your tally" button. */
+  focus?: boolean;
+  /** The footer's sentence, when the page is about something else than its language's default offer. */
+  blurb?: string;
 }
-const { title, description, path = '/', noindex = false, schema = [], lang = 'en', home, tag, ogImage: ogPath, alt, paper = false, studio = false } = Astro.props;
+const { title, description, path = '/', noindex = false, schema = [], lang = 'en', home, tag, ogImage: ogPath, alt, langs = [], focus = false, blurb, paper = false, studio = false } = Astro.props;
 const T = lang === 'es'
   ? { locale: 'es_MX', tag: 'Automatización para negocios', where: 'Ciudad de México', when: 'Vamos a verte', alt: 'Despacho Bonsai: automatización para negocios en la Ciudad de México.',
       blurb: 'Despacho Bonsai automatiza lo que le quita el día a los negocios de la Ciudad de México: WhatsApp, agenda, cobros y seguimiento. Con una persona detrás.',
@@ -37,6 +43,7 @@ const T = lang === 'es'
       blurb: ORG.oneLiner,
       tally: 'Get your tally', tallyHref: '/en/tally', enter: 'Open my tally', enterHref: '/en/entrar' };
 if (tag) T.tag = tag;
+if (blurb) T.blurb = blurb;
 const canonical = ORG.url + (path === '/' ? '/' : path);
 const ogImage = `${ORG.url}${ogPath ?? '/assets/brand/og-studio-1200x630.png'}`;
 const CAL = { link: 'despachobonsai/bonsaidiscovery', ns: 'bonsaidiscovery', url: ORG.booking };
@@ -52,6 +59,7 @@ const CAL = { link: 'despachobonsai/bonsaidiscovery', ns: 'bonsaidiscovery', url
   <meta name="theme-color" content={paper ? '#ECEAE3' : '#B1AEA8'}>
   <meta name="facebook-domain-verification" content="fcqunu0nvrcwg5w994pg4p0yisq85t">
   <link rel="canonical" href={canonical}>
+  {langs.map(x => <link rel="alternate" hreflang={x.hreflang} href={ORG.url + x.href}>)}
   <meta property="og:site_name" content={ORG.name}>
   <meta property="og:type" content="website">
   <meta property="og:locale" content={T.locale}>
@@ -95,7 +103,7 @@ const CAL = { link: 'despachobonsai/bonsaidiscovery', ns: 'bonsaidiscovery', url
         {alt && <a class="code lang-sw" href={alt.href} hreflang={alt.hreflang} lang={alt.hreflang}>{alt.label}</a>}
         {studio && <nav class="code top-nav" aria-label="Main"><a href="/fde">Forward deployed</a><a href="/work">Work</a></nav>}
         {studio ? <button type="button" class="tally-btn book-link" data-src="header">Book a call</button>
-          : <a class="tally-btn" href={T.tallyHref} data-tally-cta="header">{T.tally}</a>}
+          : !focus && <a class="tally-btn" href={T.tallyHref} data-tally-cta="header">{T.tally}</a>}
         <div class="code top-code">{T.where}{T.when && <><br>{T.when}</>}</div>
       </div>
     </header>

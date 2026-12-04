@@ -2,10 +2,12 @@
 // never drifts from the pages. Read by AI assistants and crawlers. No prices and no founder name, by design.
 import type { APIRoute } from 'astro';
 import { CASES } from '../data/work';
-import { SOCIOS } from '../data/socios';
+import { offer, pathOf } from '../data/apply';
+import { AUDIENCES, recipe } from '../data/audiences';
 import { ORG, WORK, SHIFT, INSIDE, STUDIO, FDE, NEGOCIOS, waLink } from '../data/offer';
 
 export const GET: APIRoute = () => {
+  const mx = offer('mx', 'es'), us = offer('us', 'en');
   const out = [
     `# ${ORG.name}`,
     '',
@@ -18,7 +20,7 @@ export const GET: APIRoute = () => {
     `- **Product engineering studio** (US teams): forward deployed engineers, products built end to end, and AI in your operations. ${ORG.url}/`,
     `- **Forward deployed product engineers, on demand** (US teams): a senior product engineer in your team, by the month. ${ORG.url}/fde`,
     `- **Automatización para negocios** (Ciudad de México, in Spanish): WhatsApp, agenda, cobros y seguimiento for clinics, doctors, training studios and accounting firms. ${ORG.url}/negocios`,
-    `- **Socios Bonsai / The Bonsai Portfolio**: we put technology into owner-run local businesses and earn up to 5% of the growth. ${ORG.url}/socios (Mexico) · ${ORG.url}/portfolio (USA)`,
+    `- **Socios Bonsai / The Bonsai Portfolio**: we put technology into owner-run businesses and earn up to 5% of the growth. ${ORG.url}/socios (Mexico) · ${ORG.url}/portfolio (USA)`,
     '',
     '## Ways to work with us',
     '',
@@ -69,21 +71,27 @@ export const GET: APIRoute = () => {
     '',
     '## Socios Bonsai (Ciudad de México, en español) and The Bonsai Portfolio (USA)',
     '',
-    'We invest technology, not cash, in a small number of owner-run local businesses, and earn a small share of the growth only if the business grows. Applications are always open and reviewed the day they arrive.',
+    'We invest technology, not cash, in a small number of owner-run businesses (local businesses, agencies and software companies with a live product), and earn a small share of the growth only if the business grows. Applications are always open and reviewed the day they arrive.',
     '',
-    `- **Socios Bonsai** (Mexico City, Spanish): ${SOCIOS.es.description} ${ORG.url}${SOCIOS.es.path}`,
-    `- **The Bonsai Portfolio** (USA, English): ${SOCIOS.en.description} ${ORG.url}${SOCIOS.en.path}`,
+    `- **Socios Bonsai** (Mexico City, Spanish): ${mx.description} ${ORG.url}${mx.path} (in English: ${ORG.url}/socios/en)`,
+    `- **The Bonsai Portfolio** (USA, English): ${us.description} ${ORG.url}${us.path} (en español: ${ORG.url}/portfolio/es)`,
+    '',
+    'By kind of business:', '',
+    ...Object.entries(AUDIENCES).map(([, a]) => `- **${a.l[1]}** / ${a.l[0]}: ${a.p[1]} Mexico: ${ORG.url}${pathOf('mx', 'es', a)} · USA: ${ORG.url}${pathOf('us', 'en', a)}`),
+    '',
+    '### Agencies: what the agreement adds', '',
+    ...recipe('agency').terms!.map(([h, p]) => `- **${h[1]}.** ${p[1]}`), `- **Who can apply.** ${recipe('agency').can![0][1]} ${recipe('agency').can![1][1]}`,
     '',
     '### Las bases (Socios Bonsai)',
     '',
-    ...SOCIOS.es.bases.rows.map(([h, p]) => `- **${h}.** ${p}`),
+    ...mx.terms.map(([h, p]) => `- **${h}.** ${p}`),
     '',
-    ...SOCIOS.es.faq.flatMap(f => [`### ${f.q}`, '', f.a, '']),
+    ...mx.faq.flatMap(f => [`### ${f.q}`, '', f.a, '']),
     '### The terms (The Bonsai Portfolio)',
     '',
-    ...SOCIOS.en.bases.rows.map(([h, p]) => `- **${h}.** ${p}`),
+    ...us.terms.map(([h, p]) => `- **${h}.** ${p}`),
     '',
-    ...SOCIOS.en.faq.flatMap(f => [`### ${f.q}`, '', f.a, '']),
+    ...us.faq.flatMap(f => [`### ${f.q}`, '', f.a, '']),
     '## Get in touch',
     '',
     `- Book a 20-minute call: ${ORG.booking}`,

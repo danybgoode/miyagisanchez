@@ -21,6 +21,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm test
       - run: npm run build
       - name: Check _redirects for duplicate sources (Cloudflare rejects them)
         run: |
@@ -34,12 +35,10 @@ jobs:
           command: deploy
       - name: Smoke the live site
         run: |
-          set -eu
-          for i in $(seq 1 12); do
-            code=$(curl -s -o /dev/null -w '%{http_code}' https://despachobonsai.com/ || true)
-            [ "$code" = 200 ] && break; sleep 10
-          done
-          echo "/ → $code"; [ "$code" = 200 ]
+          # Cloudflare keeps serving the previous version for a few seconds after a deploy, and the old page also
+          # answers 200: so the whole list is retried (up to 2 minutes) until the new version passes all of it.
+          cat > smoke.sh <<'SMOKE'
+          test "$(curl -s -o /dev/null -w '%{http_code}' https://despachobonsai.com/)" = 200
           curl -s https://despachobonsai.com/ | grep -q 'data-hero="business"'   # curl is treated as a bot: always the first hero
           curl -s 'https://despachobonsai.com/?h=products' | grep -q 'data-hero="products"'
           curl -s https://despachobonsai.com/fde | grep -q 'data-hero="standup"'
@@ -49,11 +48,16 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' https://despachobonsai.com/privacy)" = 200
           test "$(curl -s -o /dev/null -w '%{http_code}' https://despachobonsai.com/es)" = 301
           test "$(curl -s -o /dev/null -w '%{http_code}' https://despachobonsai.com/work)" = 200
-          curl -s https://despachobonsai.com/socios | grep -q 'id="appform"'
-          curl -s https://despachobonsai.com/portfolio | grep -q 'id="appform"'
+          for p in /socios /socios/en /portfolio /portfolio/es; do curl -s "https://despachobonsai.com$p" | grep -q 'id="apply"'; done   # four pages, server-rendered (curl is a bot: the poster)
+          for p in /socios/agencias /socios/en/agencies /portfolio/agencies /portfolio/es/agencias /socios/restaurantes /portfolio/contractors; do curl -s "https://despachobonsai.com$p" | grep -q 'id="kinds"'; done   # a page for each kind of business
+          test "$(curl -s -o /dev/null -w '%{http_code}' https://despachobonsai.com/socios/nada)" = 404
+          curl -s 'https://despachobonsai.com/socios?h=places' | grep -q 'data-hero="places"'
           test "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' https://despachobonsai.com/api/apply)" = 422   # route + KV binding live; empty form refused
           test "$(curl -s -o /dev/null -w '%{http_code}' https://despachobonsai.com/work/dineros)" = 200
           test "$(curl -s -o /dev/null -w '%{http_code}' https://despachobonsai.com/bonsai-os)" = 301
+          SMOKE
+          for i in $(seq 1 12); do bash -eu smoke.sh && { echo "smoke ✓ (try $i)"; exit 0; }; sleep 10; done
+          bash -eux smoke.sh   # the last try prints each check, so the failing one is visible
       - name: "Tell search engines what changed (IndexNow: Bing, Yandex, Seznam, Naver; ChatGPT search reads Bing)"
         continue-on-error: true
         run: |

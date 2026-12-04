@@ -2,7 +2,8 @@
 //   /     studio.own_products_enabled   off = "get the business", on = "we run our own products"   metric studio_engaged
 //   /fde  fde.start_today_enabled       off = "in your standup", on = "we start today" (each with its picture)   metric fde_engaged
 // "Engaged" = clicked the hero's button or reached section 02 (src/components/PageScript.astro). Contacts are the guardrail:
-// there are too few of them to decide a test. Until a test is started its flag is off, and everyone gets the first version.
+// there are too few of them to decide a test.
+//   /socios, /portfolio   socios.five_places_enabled   the wanted poster against the five places   (heroVersion, below) Until a test is started its flag is off, and everyone gets the first version.
 // Kept deliberately small: one flag read, one exposure event, one first-party visitor cookie. No keys reach the browser;
 // the browser reports through /api/e, which forwards to Golden Frijoles.
 //
@@ -98,4 +99,15 @@ export async function fdeHero(Astro: AstroLike): Promise<'standup' | 'today'> {
   if (h === 'standup' || h === 'today') return h;
   if (Object.hasOwn(FDE.ads, q.get('v') ?? '') || isTest(q) || !isPerson(Astro.request)) return 'standup';
   return await assign(Astro, FDE_FLAG) ? 'today' : 'standup';
+}
+
+/** Which hero /socios and /portfolio open with: A = the wanted poster, B = the five places (experiment on
+ *  `socios.five_places_enabled`, all four pages, every visitor including the ones from ads: both heroes name the
+ *  industry the ad named). ?h=poster|places shows one without counting anyone; test and smoke visits aren't counted. */
+export const HERO_FLAG = 'socios.five_places_enabled';
+export async function heroVersion(Astro: AstroLike): Promise<'poster' | 'places'> {
+  const q = Astro.url.searchParams, h = q.get('h');
+  if (h === 'poster' || h === 'places') return h;
+  if (/smoke|test/i.test(q.get('utm_source') ?? '') || q.get('tally') || !isPerson(Astro.request)) return 'poster';
+  return await assign(Astro, HERO_FLAG) ? 'places' : 'poster';
 }

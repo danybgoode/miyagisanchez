@@ -4,7 +4,7 @@ import type { APIRoute } from 'astro';
 import { growth, VID } from '../../lib/experiment';
 
 export const prerender = false;
-const ALLOWED = new Set(['contact_started', 'booking_completed', 'studio_engaged', 'fde_engaged']);
+const ALLOWED = new Set(['contact_started', 'booking_completed', 'application_started', 'studio_engaged', 'fde_engaged']);
 
 export const POST: APIRoute = async ({ request, cookies, locals }) => {
   const visitor = cookies.get(VID)?.value;

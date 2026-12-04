@@ -1,8 +1,12 @@
 // Every indexable page. English for US teams, plus /negocios (Spanish, Mexico City owner-operators). The old /es twin redirects home.
 import type { APIRoute } from 'astro';
 import { CASES } from '../data/work';
+import { AUDIENCES } from '../data/audiences';
+import { pathOf } from '../data/apply';
 
-const PATHS = ['/', '/fde', '/negocios', '/socios', '/portfolio', '/tally', '/en/tally', '/work', ...CASES.map(c => `/work/${c.slug}`), '/privacy', '/terms', '/cookies'];
+const KINDS = Object.values(AUDIENCES).flatMap(a => (['mx', 'us'] as const).flatMap(m => (['es', 'en'] as const).map(l => pathOf(m, l, a))));
+
+const PATHS = ['/', '/fde', '/negocios', '/socios', '/socios/en', '/portfolio', '/portfolio/es', ...KINDS, '/tally', '/en/tally', '/work', ...CASES.map(c => `/work/${c.slug}`), '/privacy', '/terms', '/cookies'];
 const SITE = 'https://despachobonsai.com';
 
 export const GET: APIRoute = () => {
