@@ -6,7 +6,7 @@ import Art from '../components/Art.astro';
 import PageScript from '../components/PageScript.astro';
 import PrintDefs from '../components/PrintDefs.astro';
 import TeamMap from '../components/TeamMap.astro';
-import { ORG, SOCIAL, WORK, SHIFT, STUDIO, waLink } from '../data/offer';
+import { ORG, SOCIAL, WORK, BUILT_AT, SHIFT, STUDIO, waLink } from '../data/offer';
 import '../styles/studio.css';
 
 interface Props { hero: keyof typeof STUDIO.heroes }
@@ -54,11 +54,11 @@ const schema = [
 
 <section class="band" aria-labelledby="s01h">
   <div class="bandhd"><span class="code">01 — What changed</span></div>
-  <h2 class="shift-was" id="s01h"><span>More and more clients abroad aren’t asking us for a</span> <s>{SHIFT.was}</s></h2>
+  <h2 class="shift-was" id="s01h"><span>More and more clients aren’t asking us for a</span> <s class="x-out">{SHIFT.was}<svg viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true"><path d="M-6 70C220 58 520 72 1006 50" stroke="#FF5A1F" stroke-width="18" fill="none" stroke-linecap="round" filter="url(#spray)" /><g fill="#FF5A1F" filter="url(#spray)"><path d="M170 66h7v34a6 7 0 1 1-7 0z" /><path d="M612 62h6v22a5 6 0 1 1-6 0z" /><path d="M880 56h5v40a5 6 0 1 1-5 0z" /></g></svg></s></h2>
   <div class="shift slab">
     <p>They’re asking for someone who can</p>
     <ol>{SHIFT.now.map(x => <li><Art name={x.icon} /><b>{x.h}</b></li>)}</ol>
-    <p>Abroad, they call it a <a href="/fde">forward deployed engineer</a>.</p>
+    <p>They call it a <a href="/fde">forward deployed engineer</a>.</p>
   </div>
 </section>
 
@@ -86,6 +86,7 @@ const schema = [
   <div class="posters">
     {WORK.map(x => <a class="poster-w" href={`/work/${x.slug}`} data-proj={x.name}><img src={`/assets/work/${x.slug}.webp`} alt="" width="640" height="370" loading="lazy" decoding="async" /><span class="code">{x.kind}</span><b>{x.name}</b><span>{x.p}</span></a>)}
   </div>
+  <div class="built"><h3 class="code">Our people have built products at</h3><ul>{BUILT_AT.map(x => <li>{x}</li>)}</ul></div>
 </section>
 
 <section class="band" aria-labelledby="mfh">
@@ -114,7 +115,8 @@ const schema = [
 <style>
 .shift-was{font:500 clamp(20px,2vw,26px)/1.3 var(--cond);margin:8px 0 30px}
 .shift-was span{display:block;margin-bottom:8px}
-.shift-was s{font:900 clamp(38px,6.6vw,92px)/.96 var(--head);text-transform:uppercase;text-decoration:line-through .1em var(--cross)}
+.shift-was s{font:900 clamp(38px,6.6vw,92px)/.96 var(--head);text-transform:uppercase;text-decoration:none;position:relative;display:inline-block}
+.x-out svg{position:absolute;left:-2%;top:2%;width:104%;height:100%;overflow:visible;pointer-events:none}
 .shift>p{font:750 clamp(19px,1.9vw,24px)/1.3 var(--cond)}
 .shift ol{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:26px 18px;margin:24px 0 28px}
 @media(min-width:900px){.shift ol{grid-template-columns:repeat(4,1fr)}}
@@ -131,6 +133,9 @@ const schema = [
 .poster-w b{font:900 33px/1 var(--head);text-transform:uppercase}
 .poster-w span:last-child{font:450 16px/1.4 var(--cond);color:var(--ink2)}
 .poster-w:hover b{background:var(--acid)}
+.built{margin-top:46px;border-top:1.5px solid var(--ink);padding-top:16px}
+.built ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px 30px;margin-top:12px}
+.built li{font:900 clamp(26px,3.2vw,42px)/1.1 var(--head);text-transform:uppercase;color:var(--ink2)}
 .term{background:var(--chalk);color:var(--ink);font:400 clamp(14px,1.7vw,20px)/1.4 var(--mono);padding:15px 18px;display:flex;justify-content:space-between;align-items:center;gap:14px;max-width:620px;margin-bottom:26px}
 .term i{width:9px;height:24px;background:var(--ink);flex:none;animation:bl 1.1s steps(1) infinite}
 @keyframes bl{50%{opacity:0}}

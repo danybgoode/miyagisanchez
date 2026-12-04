@@ -12,7 +12,7 @@ export const ORG = {
   url: 'https://despachobonsai.com',
   descriptor: 'product engineering studio',
   tagline: 'Product engineering studio',
-  oneLiner: 'A product engineering studio in Mexico City. Senior engineers who join your team, learn how the work actually gets done, and ship it with AI. On US Central time.',
+  oneLiner: 'A product engineering studio in Mexico City. Senior engineers who join your team, learn how the work actually gets done, and ship it with AI.',
   email: 'hola@despachobonsai.com',
   location: 'Mexico City, Mexico',
   serves: 'US and English-speaking startups and product teams',
@@ -33,6 +33,10 @@ export const waLink = (text: string) => `https://wa.me/${ORG.whatsapp}?text=${en
 /** A headline and the part of it that gets sprayed. `spray` must appear verbatim in h1. */
 export type Hero = { h1: string; spray: string; sub: string };
 
+/** Where our people have built products before: names only, set in type (no logos). From the founder's public CV;
+ *  add the engineers' companies as they join. */
+export const BUILT_AT = ['AB InBev', 'Linio · Falabella', 'Grupo Bimbo', 'Telmex', 'Wagento', 'Nolte', 'MagmaLabs'] as const;
+
 /** The four products we run. Facts and ship logs: src/data/work.ts. */
 export const WORK = [
   { slug: 'dineros', name: 'Dineros', kind: 'Data product', p: 'Mexico’s public spending in plain Spanish, built from official data.', url: 'https://dineros.despachobonsai.com' },
@@ -50,7 +54,7 @@ export const SHIFT = {
     { icon: 'agent', h: 'Solve it with AI' },
     { icon: 'week', h: 'That same week' },
   ],
-  text: 'More and more clients abroad aren’t asking us for a “senior backend” developer. They’re asking for someone who can sit down with the business, understand the process, and solve it with AI that same week. Abroad, they call it a forward deployed engineer.',
+  text: 'More and more clients aren’t asking us for a “senior backend” developer. They’re asking for someone who can sit down with the business, understand the process, and solve it with AI that same week. They call it a forward deployed engineer.',
   table: [
     ['The title', '“Senior backend” developer', 'Someone who gets the business'],
     ['Starts with', 'A ticket', 'Sitting down with the business'],
@@ -76,11 +80,11 @@ const HOURS_A = 'Mexico City, which is on US Central time all year. We work 9am�
 const REPLACE_A = 'No. We work next to them: their conventions, their code review, their release process. No engineers yet? We’ll be the first, and write it all down for the ones you hire.';
 
 export const STUDIO = {
-  eyebrow: 'Product engineering studio · Mexico City, on US time',
+  eyebrow: 'Product engineering studio · Mexico City',
   wa: 'Hi Despacho Bonsai, I’d like to talk about product engineering for my team.',
   /** Homepage A/B (src/lib/experiment.ts): understanding the business against running our own products. */
   heroes: {
-    business: { h1: 'Product engineers who get the business.', spray: 'get the business.', sub: 'A product engineering studio in Mexico City. Senior engineers who join your team, learn how the work actually gets done, and ship it with AI. On US Central time.' },
+    business: { h1: 'Product engineers who get the business.', spray: 'get the business.', sub: 'A product engineering studio in Mexico City. Senior engineers who join your team, learn how the work actually gets done, and ship it with AI.' },
     products: { h1: 'We run our own products. Then we help build yours.', spray: 'help build yours.', sub: 'A product engineering studio with four live products of its own. Our engineers join your team with the same habits: talk to users, ship small, check it worked.' },
   } satisfies Record<string, Hero>,
   ways: [
@@ -103,7 +107,7 @@ export const STUDIO = {
 export const FDE = {
   eyebrow: 'Forward deployed product engineers · on demand',
   wa: 'Hi Despacho Bonsai, we’re looking for a forward deployed engineer. Can we talk?',
-  sub: 'Senior product engineers who join your team: your standup, your repo, your customers. They learn how the work really gets done, then solve it with AI. By the month, on US Central time.',
+  sub: 'Senior product engineers who join your team: your standup, your repo, your customers. They learn how the work really gets done, then solve it with AI. By the month.',
   /** /fde A/B (src/lib/experiment.ts). Each headline comes with its own picture, so the test compares the pair. */
   heroes: {
     standup: { h1: 'In your standup this week.', spray: 'this week.', art: 'job' },
@@ -116,11 +120,18 @@ export const FDE = {
     f1: { h1: 'Your product engineering team, on demand.', spray: 'on demand.', sub: 'Sit with the business. Learn the process. Ship it with your team.' },
     p2: { h1: 'Have a product engineer shipping today.', spray: 'today.', sub: 'Forward deployed product engineers who join your team: your standup, your repo, your review.' },
   } as Record<string, Hero>,
-  what: 'A forward deployed engineer works inside the customer’s team, not behind a ticket queue. They sit down with the business, learn the process as it really runs, and solve it, often with AI, that same week. Palantir made the title famous. AI made every company want one.',
+  what: 'A forward deployed engineer works inside the customer’s team, not behind a ticket queue. They sit down with the business, learn the process as it really runs, and solve it, often with AI, that same week.',
   versus: [
     { art: 'hire', h: 'Hiring', p: ['Starts in two to three months', 'Inside your team, eventually', 'Recruiting, offers, notice periods'] },
     { art: 'agency', h: 'Agency', p: ['Starts in weeks', 'Outside your team, on what you hand over', 'What they learned leaves with them'] },
     { art: 'fde', h: 'Forward deployed', p: ['Starts in days', 'Inside your team: your standup, repo and review', 'Written down and handed over'] },
+  ],
+  /** Section 02, option B: the same comparison as a scorecard. Cells: hiring, agency, forward deployed. */
+  score: [
+    { k: 'Starts', v: [{ ok: false, t: 'In two to three months' }, { ok: true, t: 'In weeks' }, { ok: true, t: 'In days' }] },
+    { k: 'Where they sit', v: [{ ok: true, t: 'Inside your team, eventually' }, { ok: false, t: 'Outside, on what you hand over' }, { ok: true, t: 'Inside your team: standup, repo, review' }] },
+    { k: 'Learns your business', v: [{ ok: true, t: 'Over months' }, { ok: false, t: 'Only what the brief says' }, { ok: true, t: 'Week one: sits with the people who do the work' }] },
+    { k: 'When it ends', v: [{ ok: false, t: 'Notice periods, a new search' }, { ok: false, t: 'What they learned leaves with them' }, { ok: true, t: 'Written down and handed over' }] },
   ],
   week: [
     { d: 'Mon', h: 'Plug in', team: 'Your standup. Time with your lead: what’s on fire, and who to ask.', biz: '', code: 'Accounts, the repo running, your deploy pipeline read end to end.' },

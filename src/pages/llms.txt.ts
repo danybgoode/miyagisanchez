@@ -11,7 +11,7 @@ export const GET: APIRoute = () => {
     '',
     `> ${ORG.oneLiner}`,
     '',
-    `${ORG.name} is a product engineering studio based in ${ORG.location}, serving ${ORG.serves} on US Central time. Senior product engineers join the client's team, learn how the business runs, and build what helps it, with AI. The client's team sets the priorities and reviews every change. We speak as "we".`,
+    `${ORG.name} is a product engineering studio based in ${ORG.location}, serving ${ORG.serves}. Senior product engineers join the client's team, learn how the business runs, and build what helps it, with AI. The client's team sets the priorities and reviews every change. We speak as "we".`,
     '',
     'Four ways in:',
     '',
