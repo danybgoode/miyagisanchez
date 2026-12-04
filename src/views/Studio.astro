@@ -54,7 +54,7 @@ const schema = [
 
 <section class="band" aria-labelledby="s01h">
   <div class="bandhd"><span class="code">01 — What changed</span></div>
-  <h2 class="shift-was" id="s01h"><span>More and more clients aren’t asking us for a</span> <s class="x-out">{SHIFT.was}<svg viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true"><path d="M-6 70C220 58 520 72 1006 50" stroke="#FF5A1F" stroke-width="18" fill="none" stroke-linecap="round" filter="url(#spray)" /><g fill="#FF5A1F" filter="url(#spray)"><path d="M170 66h7v34a6 7 0 1 1-7 0z" /><path d="M612 62h6v22a5 6 0 1 1-6 0z" /><path d="M880 56h5v40a5 6 0 1 1-5 0z" /></g></svg></s></h2>
+  <h2 class="shift-was" id="s01h"><span>More and more clients aren’t asking us for a</span> <s class="x-out">{SHIFT.was}<svg viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true"><g filter="url(#spray)" fill="#FF5A1F"><path d="M-14 62C120 50 300 70 520 58S880 46 1014 40L1016 76C860 80 700 92 520 88S140 96-12 96Z" /><path d="M96 92h11v22a8 10 0 1 1-11 0z" /><path d="M318 90h8v14a6 7 0 1 1-8 0z" /><path d="M560 86h12v28a9 11 0 1 1-12 0z" /><path d="M760 82h7v12a5 6 0 1 1-7 0z" /><path d="M930 76h10v34a8 10 0 1 1-10 0z" /></g></svg></s></h2>
   <div class="shift slab">
     <p>They’re asking for someone who can</p>
     <ol>{SHIFT.now.map(x => <li><Art name={x.icon} /><b>{x.h}</b></li>)}</ol>
@@ -116,7 +116,7 @@ const schema = [
 .shift-was{font:500 clamp(20px,2vw,26px)/1.3 var(--cond);margin:8px 0 30px}
 .shift-was span{display:block;margin-bottom:8px}
 .shift-was s{font:900 clamp(38px,6.6vw,92px)/.96 var(--head);text-transform:uppercase;text-decoration:none;position:relative;display:inline-block}
-.x-out svg{position:absolute;left:-2%;top:2%;width:104%;height:100%;overflow:visible;pointer-events:none}
+.x-out svg{position:absolute;left:-2%;top:6%;width:104%;height:92%;overflow:visible;pointer-events:none;opacity:.94}
 .shift>p{font:750 clamp(19px,1.9vw,24px)/1.3 var(--cond)}
 .shift ol{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:26px 18px;margin:24px 0 28px}
 @media(min-width:900px){.shift ol{grid-template-columns:repeat(4,1fr)}}
