@@ -1,0 +1,134 @@
+---
+// The review page: Daniel reads one application and decides (invite, not a fit, hold). Opened from the link in the
+// new-application alert; the key in ?k= opens this application only (src/lib/sequence.ts). Not indexed, not linked.
+// Actions post to /api/review. Copy is Daniel's (Spanish); the emails go in the applicant's language.
+import { env } from 'cloudflare:workers';
+import { fit, BAND } from '../../lib/fit';
+import { getApp, messagesOf, reviewOk, firstSend, defaultSlots, render, zoneOf, calLink, DANIEL_TZ, REASONS, CAL, TALLY, type SeqEnv } from '../../lib/sequence';
+import { SIZE, SIZE_NONE, STAGE, KEEPER, knowOf, label, sectorOf } from '../../data/bank';
+
+export const prerender = false;
+const e = env as unknown as SeqEnv;
+const id = String(Astro.params.id ?? '').replace(/[^a-z0-9]/gi, '').slice(0, 16), k = Astro.url.searchParams.get('k') ?? '';
+const okKey = !!e.DB && await reviewOk(e, id, k);
+const a = okKey ? await getApp(e, id) : null;
+if (!a) return new Response('Not found', { status: 404, headers: { 'X-Robots-Tag': 'noindex' } });
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+Astro.response.headers.set('Cache-Control', 'no-store');
+
+const s = (v: unknown) => (v == null ? '' : String(v));
+const F = fit(a as never), msgs = await messagesOf(e, id), sec = sectorOf(s(a.sector));
+const [mk, size] = s(a.revenue).split('-'), many = (opts: readonly (readonly [string, string, string])[], ks: string) => ks.split(',').filter(Boolean).map(x => label(opts, x, 0)).join(', ') || '—';
+const tz = zoneOf(a.timezone), now = Date.now(), e1 = firstSend(now, tz), slots = defaultSlots(e1);
+const cdmx = (ms: number) => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: DANIEL_TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(ms).map(x => [x.type, x.value])); return `${p.year}-${p.month}-${p.day}T${p.hour === '24' ? '00' : p.hour}:${p.minute}`; };
+const show = (v: unknown) => { const t = Date.parse(s(v)); return Number.isFinite(t) ? new Intl.DateTimeFormat('es-MX', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: DANIEL_TZ }).format(t) : '—'; };
+const preview = render('e1', a, { slots }, e1, e.CAL_LINK || CAL, e.DANIEL_WHATSAPP || '');
+const rows: [string, string][] = [
+  ['Negocio', s(a.business) || '—'], ['Giro', [sec?.l[0], sec?.sub.length ? label(sec.sub, s(a.giro), 0) : s(a.giro_other)].filter(Boolean).join(' · ') || s(a.giro)],
+  [sec?.stageQ?.[0] ?? 'Etapa', label(sec?.stage ?? STAGE, s(a.years), 0)], ['Ventas al mes', label([SIZE_NONE, ...SIZE[mk === 'us' ? 'us' : 'mx']], size ?? '', 0)],
+  ['Resolver primero', sec ? many(sec.pains, s(a.pains)) : s(a.pains) || '—'], ['Quiere saber', many(knowOf(sec), s(a.know))], ['Lleva las cuentas', label(KEEPER, s(a.keeper), 0)],
+  ['Contacto', [s(a.name), s(a.email), s(a.phone)].filter(Boolean).join(' · ')], ['Desde', [s(a.city), s(a.region), s(a.country)].filter(Boolean).join(', ') + ` · ${tz}`],
+  ['Idioma · programa', `${a.lang === 'en' ? 'Inglés' : 'Español'} · ${a.program === 'portfolio-us' ? 'Bonsai Portfolio (US)' : 'Socios Bonsai (MX)'}`],
+  ['Llegó por', [s(a.utm_source), s(a.utm_campaign), s(a.variant)].filter(Boolean).join(' · ') || 'directo'], ['Aplicó', `${show(a.created_at)} · ${a.form_secs ? `${Math.floor(Number(a.form_secs) / 60)}m ${Number(a.form_secs) % 60}s` : '—'}`],
+];
+const links: [string, string][] = [
+  ...(a.website || a.instagram ? [[s(a.website || a.instagram), 'Sitio / Instagram'] as [string, string]] : []),
+  [`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([s(a.business), s(a.city)].filter(Boolean).join(' '))}`, 'Buscar en Maps'],
+  ...(a.tally_status === 'created' ? [[`${TALLY}/t/${id}`, 'Su tally'] as [string, string]] : []),
+  [calLink(a, e.CAL_LINK || CAL), 'Su enlace de Cal.com'],
+];
+const decided = s(a.decision), STEP: Record<string, string> = { e1: 'Correo 1 · invitación', e1b: 'Correo 2 · recordatorio', wa: 'WhatsApp de respaldo (a tu Telegram)', e2: 'Confirmación de la llamada', e2b: 'Recordatorio el día de la llamada', d1: 'Correo · no por ahora' };
+const STATUS: Record<string, string> = { scheduled: 'programado', sent: 'enviado', cancelled: 'cancelado', failed: 'falló' };
+const ctx = JSON.stringify({ id, k });
+---
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<title>{s(a.business) || id} · revisar</title>
+<style>
+:root{--ink:#0E0E0E;--paper:#FFFDF6;--bg:#ECEAE3;--line:#E1DED4;--mute:#6A685F;--acid:#CDE030;--ok:#CFEBD9;--warn:#FBE2B8;--bad:#F7C9BC}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,Segoe UI,Helvetica,Arial,sans-serif}
+.w{max-width:1040px;margin:0 auto;padding:20px 16px 60px}.k{font:600 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+h1{font:900 clamp(28px,5vw,44px)/1 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;text-transform:uppercase;margin:8px 0}h2{font:800 18px/1.2 inherit;margin:0 0 10px}
+.g{display:grid;gap:14px;grid-template-columns:1fr 1fr}@media(max-width:820px){.g{grid-template-columns:1fr}}
+.c{background:var(--paper);border:1.5px solid var(--ink);padding:16px}table{width:100%;border-collapse:collapse}td{padding:7px 8px 7px 0;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+td:first-child{font:600 11px/1.6 ui-monospace,Menlo,monospace;text-transform:uppercase;color:var(--mute);white-space:nowrap;width:1%}
+.score{display:flex;align-items:baseline;gap:12px}.score b{font:900 56px/1 inherit}.band{font:700 12px/1 ui-monospace,monospace;text-transform:uppercase;border:1.5px solid var(--ink);padding:6px 8px}
+.strong{background:var(--ok)}.review{background:var(--warn)}.weak{background:var(--bad)}
+.bar{height:8px;background:var(--line);margin-top:3px}.bar i{display:block;height:100%;background:var(--ink)}
+.flag{background:var(--warn);border:1.5px solid var(--ink);padding:6px 8px;font-size:14px;margin:6px 0 0}
+a{color:var(--ink)}.links a{display:inline-block;margin:0 10px 6px 0;font-size:14px}
+label{display:block;font:600 12px/1.4 ui-monospace,monospace;text-transform:uppercase;color:var(--mute);margin:10px 0 4px}
+textarea,input,select{width:100%;font:15px/1.4 inherit;border:1.5px solid var(--ink);padding:8px;background:#fff}textarea{min-height:64px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+pre{white-space:pre-wrap;font:14px/1.5 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;background:#fff;border:1.5px solid var(--ink);padding:12px;margin:8px 0 0;max-height:520px;overflow:auto}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}button{font:700 14px/1 inherit;text-transform:uppercase;letter-spacing:.03em;border:1.5px solid var(--ink);background:#fff;padding:12px 14px;cursor:pointer}
+button.go{background:var(--acid)}button.no{background:var(--bad)}button:disabled{opacity:.5}
+.msg{display:grid;grid-template-columns:1fr auto;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.msg span:last-child{font:600 12px ui-monospace,monospace}
+.st-sent{color:#2E7D4F}.st-cancelled,.st-failed{color:#B23A1E}#out{margin-top:10px;font-weight:700}
+details{margin-top:12px}summary{cursor:pointer;font-weight:700}
+</style>
+</head>
+<body><div class="w">
+<div class="k">Revisar aplicación · #{id.toUpperCase()} · {s(a.status)}{decided ? ` · decisión: ${decided}` : ''}</div>
+<h1>{s(a.business) || '(sin nombre)'}</h1>
+<div class="links">{links.map(([h, t]) => <a href={h} target="_blank" rel="noopener">{t} ↗</a>)}</div>
+
+<div class="g" style="margin-top:12px">
+  <div class="c">
+    <div class="score"><b>{F.score}</b><span class={`band ${F.band}`}>{BAND[F.band][0]}</span><span class="k">de 100 · determinista</span></div>
+    {F.lines.map(l => <div style="margin-top:10px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>{l.why[0]}</span><span class="k">{l.pts}/{l.max}</span></div><div class="bar"><i style={`width:${Math.round(100 * l.pts / l.max)}%`}></i></div></div>)}
+    {F.flags.map(f => <p class="flag">⚠ {f[0]}</p>)}
+  </div>
+  <div class="c"><h2>Lo que nos dijo</h2><table>{rows.map(([x, y]) => <tr><td>{x}</td><td>{y}</td></tr>)}</table></div>
+</div>
+
+{msgs.length > 0 && <div class="c" style="margin-top:14px"><h2>Secuencia</h2>
+  {msgs.map(m => <div class="msg"><span>{STEP[s(m.step)] ?? s(m.step)} · {show(m.sent_at || m.send_at)}{m.error ? ` · ${s(m.error)}` : ''}</span><span class={`st-${s(m.status)}`}>{STATUS[s(m.status)] ?? s(m.status)}</span></div>)}
+  <p class="k" style="margin-top:8px">{a.replied_at ? `Respondió ${show(a.replied_at)}` : 'Sin respuesta todavía'}{a.call_at ? ` · llamada ${show(a.call_at)} (CDMX)` : ''}</p>
+</div>}
+
+<div class="c" style="margin-top:14px" id="decide">
+  {!decided || decided === 'hold' ? <>
+    <h2>Invitar a la llamada</h2>
+    <label for="personal">Una línea tuya (opcional, va después del saludo)</label>
+    <textarea id="personal" placeholder={a.lang === 'en' ? 'e.g. Your reviews on Google are excellent.' : 'p. ej. Vi tus reseñas en Google: se nota que la gente regresa.'}></textarea>
+    <div class="two"><div><label for="s1">Horario 1 (tu hora, CDMX)</label><input id="s1" type="datetime-local" value={cdmx(slots[0])}></div><div><label for="s2">Horario 2 (tu hora, CDMX)</label><input id="s2" type="datetime-local" value={cdmx(slots[1])}></div></div>
+    <label>Así le llega (en su idioma y su hora · sale {show(e1)} CDMX, 10 min para deshacer)</label>
+    <pre id="pv"><b>{preview.subject}</b>{'\n\n'}{preview.text}</pre>
+    <div class="btns"><button class="go" data-a="invite">Invitar · programar secuencia</button><button data-a="hold">En espera</button></div>
+    <details><summary>No es para nosotros</summary>
+      <label for="reason">Razón</label><select id="reason">{Object.entries(REASONS).map(([key, r]) => <option value={key}>{r[0]}</option>)}</select>
+      <label for="rtext">Tu línea (para «Otra»)</label><input id="rtext" maxlength="300">
+      <pre id="pvd"></pre>
+      <div class="btns"><button class="no" data-a="decline">Mandar el «no por ahora» (mañana 10:00 su hora)</button></div>
+    </details>
+  </> : <>
+    <h2>Seguimiento</h2>
+    <div class="btns"><button data-a="replied">Ya respondió (detener recordatorios)</button><button data-a="undo">Deshacer lo programado</button></div>
+    <label for="call">Llamada agendada a mano (tu hora, CDMX)</label><input id="call" type="datetime-local">
+    <div class="btns"><button class="go" data-a="booked">Guardar llamada · confirmación + recordatorio</button></div>
+  </>}
+  <p id="out"></p>
+</div>
+<p class="k" style="margin-top:18px">Correos desde daniel@ con copia oculta para ti. Los recordatorios se detienen solos si contesta o agenda.</p>
+</div>
+<script define:vars={{ ctx }}>
+const C = JSON.parse(ctx), $ = id => document.getElementById(id);
+const body = x => JSON.stringify({ id: C.id, k: C.k, personal: $('personal')?.value || '', slots: [$('s1')?.value, $('s2')?.value].filter(Boolean), reason: $('reason')?.value, text: $('rtext')?.value || '', callAt: $('call')?.value, ...x });
+const post = x => fetch('/api/review', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body(x) }).then(r => r.json());
+let t; const pv = () => { clearTimeout(t); t = setTimeout(async () => {
+  if ($('pv')) { const r = await post({ action: 'preview' }); if (r.ok) $('pv').textContent = r.subject + '\n\n' + r.text; }
+  if ($('pvd')) { const r = await post({ action: 'preview', step: 'd1' }); if (r.ok) $('pvd').textContent = r.subject + '\n\n' + r.text; }
+}, 350); };
+['personal', 's1', 's2', 'reason', 'rtext'].forEach(i => $(i)?.addEventListener('input', pv)); $('reason')?.addEventListener('change', pv); pv();
+document.querySelectorAll('button[data-a]').forEach(b => b.addEventListener('click', async () => {
+  b.disabled = true; $('out').textContent = '…';
+  const r = await post({ action: b.dataset.a }).catch(() => ({ ok: false }));
+  $('out').textContent = r.ok ? (r.at ? 'Listo. El primer correo sale ' + new Date(r.at).toLocaleString('es-MX', { timeZone: 'America/Mexico_City' }) + ' (CDMX).' : 'Listo.') : 'No se pudo: ' + (r.error || 'error');
+  if (r.ok) setTimeout(() => location.reload(), 1200); else b.disabled = false;
+}));
+</script>
+</body>
+</html>
