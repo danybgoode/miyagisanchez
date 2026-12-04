@@ -122,7 +122,7 @@ function telegramText(a: App, t?: Tally, c?: Claim) {
     ...rows.slice(2, rows.findIndex(x => x[0] === W.website)).map(([k, v]) => `${k}: ${v}`),
     `${a.nombre} · ${a.phone || '—'} · ${a.email || '—'}`, a.website || a.instagram ? `${W.website}: ${a.website || a.instagram}` : '',
     `${W.where}: ${where || '—'} · ${a.device || '—'}`, `${W.source}: ${pick(W.source)} · ${a.hero} · #${a.id}`,
-    wa || (a.email ? `mailto:${a.email}` : ''), maps ? `Maps: ${maps}` : '', ...(c ? claimLines(a, c) : []),
+    a.email ? `mailto:${a.email}` : '', wa ? `WhatsApp (respaldo): ${wa}` : '', maps ? `Maps: ${maps}` : '', ...(c ? claimLines(a, c) : []),
   ].filter(Boolean).join('\n');
   return [
     `🌱 Despacho Bonsai · ${W.title} · ${W.program}`,
@@ -145,7 +145,7 @@ function emailHtml(a: App) {
   const { W, rows, wa, maps } = describe(a);
   const tr = rows.map(([k, v]) => `<tr><td style="padding:8px 12px 8px 0;border-bottom:1px solid #E1DED4;color:#6A685F;font:12px/1.4 ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;vertical-align:top">${esc(k)}</td><td style="padding:8px 0;border-bottom:1px solid #E1DED4;font:15px/1.45 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#0E0E0E">${esc(v)}</td></tr>`).join('');
   const btn = (href: string, label: string, bg: string) => `<a href="${esc(href)}" style="display:inline-block;background:${bg};color:#0E0E0E;font:700 14px/1 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;text-transform:uppercase;letter-spacing:.04em;text-decoration:none;padding:12px 16px;margin:0 8px 8px 0;border:1.5px solid #0E0E0E">${esc(label)}</a>`;
-  const buttons = [wa && btn(wa, W.reply, '#25D366'), a.email && btn(`mailto:${a.email}`, W.replyMail, '#CDE030'),
+  const buttons = [a.email && btn(`mailto:${a.email}`, W.replyMail, '#CDE030'), wa && btn(wa, W.reply, '#FFFFFF'),
     (a.website || a.instagram) && btn(a.website || a.instagram, W.site, '#FFFFFF'), maps && btn(maps, W.maps, '#FFFFFF')].filter(Boolean).join('');
   return `<!doctype html><html lang="${a.lang}"><body style="margin:0;background:#ECEAE3;padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#FFFDF6;border:1.5px solid #0E0E0E">
@@ -219,8 +219,9 @@ export const POST: APIRoute = async ({ request, locals, cookies }) => {
     if (s) Object.assign(a, { sector: s.k, giro: only(s.sub, b.sub) || s.k, otro: s.sub.length ? '' : str(b.free, 80), anos: only(s.stage ?? STAGE, b.stage), ventas: size && `${market}-${size}`,
       dolor: some(s.pains, b.pains), know: some(knowOf(s), b.know), keeper: only(KEEPER, b.keeper), hero: b.hero === 'places' ? 'places' : 'poster', treinta: true, wa_optin: false });
     if (a.email && !emailOk) a.email = '';
+    if (a.phone && !phoneOk) a.phone = '';            // optional now: a typo never blocks an application
   }
-  if (onlyTally ? !(a.giro && a.negocio && emailOk) : !(a.sector && a.anos && a.ventas && a.nombre && a.negocio && (market === 'mx' ? phoneOk : emailOk))) return Response.json({ ok: false, error: 'fields' }, { status: 422 });
+  if (onlyTally ? !(a.giro && a.negocio && emailOk) : !(a.sector && a.anos && a.ventas && a.nombre && a.negocio && emailOk)) return Response.json({ ok: false, error: 'fields' }, { status: 422 });
 
   const e = env as unknown as Env;
   if (!e.DB && !e.SOCIOS_APPLICATIONS) return Response.json({ ok: false, error: 'store' }, { status: 503 });
