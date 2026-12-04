@@ -2,7 +2,7 @@
 // /work: the ship logs, one card each. Data: src/data/work.ts.
 import Landing from '../../layouts/Landing.astro';
 import TallyCta from '../../components/TallyCta.astro';
-import { ORG } from '../../data/offer';
+import { ORG, BUILT_AT } from '../../data/offer';
 import { CASES } from '../../data/work';
 
 const schema = [{
@@ -14,11 +14,11 @@ const schema = [{
   hasPart: CASES.map(c => ({ '@type': 'Article', headline: c.name, url: `${ORG.url}/work/${c.slug}` })),
 }];
 ---
-<Landing title="Work · Products we run end to end · Despacho Bonsai" description="Ship logs from the products we run end to end: Dineros, Miyagi Sánchez, Golden Frijoles and tally. The problem, the bet, what shipped and how we know it worked." path="/work" schema={schema} tag="Product engineering on demand">
+<Landing title="Work · Products we run end to end · Despacho Bonsai" description="Ship logs from the products we run end to end: Dineros, Miyagi Sánchez, Golden Frijoles and tally. The problem, what shipped and how we know it worked." path="/work" schema={schema} studio>
   <main class="legal case">
     <div class="code">Work · Ship logs</div>
     <h1 class="cond grit">Shipped and running.</h1>
-    <p class="intro">Products we run end to end, told the way we work: the bet, what shipped, and how we know. Every one is live; click through and check.</p>
+    <p class="intro">Products we run end to end, told the way we work: the problem, what shipped, and how we know. Every one is live; click through and check.</p>
     {CASES.map((c, i) => (
       <section>
         <h2><span class="num">{String(i + 1).padStart(2, '0')}</span><a href={`/work/${c.slug}`}>{c.name}</a></h2>
@@ -26,9 +26,14 @@ const schema = [{
         <p class="fine"><a href={`/work/${c.slug}`}>Read the ship log →</a></p>
       </section>
     ))}
+    <div class="built"><h2 class="code">Before this, our people built products at</h2><ul>{BUILT_AT.map(x => <li>{x}</li>)}</ul></div>
   </main>
   <TallyCta src="work" />
 </Landing>
+
+<script is:inline>
+  document.querySelectorAll('.book-link').forEach(function (b) { b.addEventListener('click', function () { window.dbTrack('book_click', { source: b.dataset.src }); window.openBookingModal({ source: b.dataset.src }); }); });
+</script>
 
 <style is:global>
 .case{max-width:820px;padding:48px 0 64px}
@@ -40,4 +45,8 @@ const schema = [{
 .case p{font:450 17px/1.55 var(--cond);color:var(--ink2)}
 .case h2 a{text-decoration:none}.case h2 a:hover{background:var(--acid)}
 .case .fine a{text-decoration:underline}
+.case .built{border-top:1.5px solid var(--ink);padding-top:16px;margin-top:22px}
+.case .built h2{font:inherit;text-transform:uppercase;display:block}
+.case .built ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:12px}
+.case .built li{font:900 clamp(24px,3vw,38px)/1.1 var(--head);text-transform:uppercase;color:var(--ink2)}
 </style>

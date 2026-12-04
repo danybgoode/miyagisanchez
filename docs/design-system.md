@@ -41,3 +41,11 @@ Every page wears it through `Landing.astro`; `paper` opts a page out.
 - Illustrations are black, halftone and acid on chalk, through the `#brush` filter. The filter lives inside the SVG (Safari).
 - The texture's strength (0.40) and the light tone were picked by the owner. To change them, edit `concrete.py` and rebuild.
 - Nothing on the wall is fixed or animated.
+
+## Pieces
+
+| Piece | Where |
+|---|---|
+| Illustrations, by name | `src/components/Art.astro` (needs `PrintDefs.astro` once on the page) |
+| Team map with the habits | `src/components/TeamMap.astro` |
+| Cards, dark pours, questions, closer with splatter | `src/styles/studio.css` (homepage and /fde) |

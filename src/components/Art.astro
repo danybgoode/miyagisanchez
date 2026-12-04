@@ -1,0 +1,75 @@
+---
+// The studio's illustrations, by name. All of them need <PrintDefs /> once on the page. Decorative unless `label` is given.
+interface Props { name: 'bonsai' | 'job' | 'chat' | 'team' | 'build' | 'ops' | 'hire' | 'agency' | 'fde' | 'sit' | 'process' | 'agent' | 'week'; label?: string }
+const { name, label } = Astro.props;
+const a11y = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' };
+/** A drip of spray paint: where it starts, how wide, how long. */
+const drip = (x: number, y: number, w: number, len: number) =>
+  `<path fill="#CDE030" d="M${x - w / 2} ${y - 5}C${x - w / 2} ${y + len * .4} ${x - w * .3} ${y + len * .8} ${x - w * .3} ${y + len}a${w * .62} ${w * .8} 0 1 0 ${w * .6} 0C${x + w * .3} ${y + len * .8} ${x + w / 2} ${y + len * .4} ${x + w / 2} ${y - 5}z"/>`;
+const F = 'font-family="DB Fayre, Archivo" font-weight="900"', M = 'font-family="Space Mono"', A = 'font-family="Archivo"';
+const person = (x: number, y: number, fill = '#0E0E0E') => `<circle cx="${x}" cy="${y}" r="8" fill="${fill}"/>`;
+const ART: Record<Props['name'], [string, string]> = {
+  bonsai: ['0 0 420 480', `
+    <path d="M20 26H400M20 26v8M60 26v5M100 26v8M140 26v5M180 26v8M220 26v5M260 26v8M300 26v5M340 26v8M380 26v5" stroke="#0E0E0E" stroke-width="1.5" fill="none"/>
+    <rect x="24" y="392" width="130" height="60" fill="url(#half-l)" opacity=".5"/>
+    <g transform="translate(32 0)">
+      <circle cx="262" cy="196" r="112" fill="#CDE030" filter="url(#brush)"/>
+      <path d="M226 252C232 238 254 232 268 240C282 238 290 250 284 260C276 272 256 270 244 268C232 270 222 262 226 252Z" fill="url(#half)"/>
+      <g fill="#0E0E0E" filter="url(#brush)">
+        <path d="M196 402C186 352 222 330 212 286C204 252 168 248 160 214C152 186 176 160 206 150L214 160C190 172 178 190 186 210C196 236 236 248 236 290C238 330 214 350 222 402Z"/>
+        <path d="M214 282C246 270 280 252 300 222L308 230C292 262 258 284 220 296Z"/>
+        <path d="M170 218C146 210 120 198 102 176L110 170C128 188 150 198 176 204Z"/>
+        <path d="M150 140C150 112 186 96 214 102C236 88 274 98 280 120C300 126 300 150 280 156C262 170 232 162 214 168C190 176 154 166 150 140Z"/>
+        <path d="M272 214C276 196 302 188 320 196C340 192 354 206 346 220C340 236 316 238 300 234C284 238 268 228 272 214Z"/>
+        <path d="M62 170C60 152 82 144 98 150C114 142 132 152 128 166C126 180 106 184 92 182C76 186 62 182 62 170Z"/>
+        <path d="M116 398H312V410H300L286 452H142L128 410H116Z"/>
+      </g>
+    </g>
+    <path d="M388 330v24M376 342h24" stroke="#0E0E0E" stroke-width="2"/>
+    <g ${A} font-weight="800" font-size="13"><text x="24" y="66">PRODUCT ENGINEERING</text><text x="24" y="82">STUDIO.</text></g>
+    <rect x="24" y="92" width="40" height="5" fill="#CDE030"/>`],
+  job: ['0 0 420 330', `
+    <g transform="rotate(-3 210 160)"><rect x="62" y="28" width="296" height="250" fill="#fff" stroke="#0E0E0E" stroke-width="3" filter="url(#brush)"/>
+      <g ${M} font-size="11.5" letter-spacing=".6"><text x="84" y="64">JOBS · FULL-TIME · REMOTE US</text><text x="84" y="140">POSTED</text></g>
+      <g ${A} font-weight="800" font-size="25"><text x="84" y="96">Senior Product</text><text x="84" y="122" >Engineer</text></g>
+      <text x="84" y="184" font-family="DB Matriz" font-size="42">63 DAYS AGO</text></g>
+    <g transform="rotate(-6.8 211 216)"><rect x="20" y="190" width="382" height="52" rx="22" fill="#CDE030" filter="url(#spray)"/></g>
+    <g filter="url(#spray)">${drip(96, 254, 6, 46)}${drip(214, 240, 4, 26)}${drip(318, 228, 7, 72)}</g>
+    <text x="56" y="250" transform="rotate(-6.8 56 250)" ${F} font-size="45">WE START TODAY</text>`],
+  chat: ['0 0 420 330', `
+    <rect x="30" y="18" width="360" height="290" fill="#1B1A18" filter="url(#brush)"/>
+    <text x="54" y="54" ${M} font-size="14" fill="#B9B6AB"># product-eng</text>
+    <path d="M54 72H366" stroke="#55534D" stroke-width="1.5"/>
+    <g ${A} font-size="17" fill="#F1EFE8">
+      <rect x="54" y="90" width="32" height="32" fill="#8E8B84"/><text x="98" y="103" font-weight="800">Your eng lead</text><text x="98" y="123">Welcome! Standup in 5.</text>
+      <rect x="54" y="148" width="32" height="32" fill="#CDE030"/><text x="98" y="161" font-weight="800">Your new product engineer</text><text x="98" y="181">In. Reading the billing code.</text>
+      <rect x="54" y="206" width="32" height="32" fill="#8E8B84"/><text x="98" y="219" font-weight="800">Support</text><text x="98" y="239">Can you sit in on my 2pm?</text></g>
+    <rect x="18" y="258" width="384" height="40" rx="17" fill="#CDE030" filter="url(#spray)"/><g filter="url(#spray)">${drip(120, 290, 5, 22)}${drip(330, 290, 4, 16)}</g>
+    <text x="210" y="287" text-anchor="middle" ${F} font-size="25">JOINED TODAY, 9:02</text>`],
+  team: ['0 0 400 230', `
+    <g fill="#fff" stroke="#0E0E0E" stroke-width="3" filter="url(#brush)"><path d="M200 48V78M78 78H322M78 78v22M159 78v22M241 78v22M322 78v22" fill="none"/><rect x="138" y="16" width="124" height="34"/><rect x="42" y="100" width="72" height="32"/><rect x="123" y="100" width="72" height="32"/><rect x="205" y="100" width="72" height="32"/><rect x="286" y="100" width="72" height="32"/></g>
+    <g ${A} font-weight="800" font-size="13" text-anchor="middle"><text x="200" y="38">YOUR LEAD</text><text x="78" y="121">DEV</text><text x="159" y="121">DEV</text><text x="241" y="121">DESIGN</text><text x="322" y="121">SUPPORT</text></g>
+    <path d="M200 78V156" stroke="#0E0E0E" stroke-width="2.5" stroke-dasharray="5 4"/>
+    <rect x="118" y="152" width="164" height="44" fill="#CDE030" filter="url(#spray)"/><g filter="url(#spray)">${drip(146, 196, 5, 24)}${drip(256, 196, 4, 14)}</g>
+    <text x="200" y="185" text-anchor="middle" ${F} font-size="32">+1 TODAY</text>`],
+  build: ['0 0 400 230', `
+    <g fill="#0E0E0E" filter="url(#brush)"><rect x="50" y="150" width="84" height="46"/><rect x="134" y="112" width="84" height="84"/><rect x="218" y="74" width="84" height="122"/></g>
+    <rect x="302" y="36" width="60" height="160" fill="#CDE030" filter="url(#spray)"/>
+    <g ${F} font-size="34" fill="#CDE030" text-anchor="middle"><text x="92" y="185">1</text><text x="176" y="185">2</text><text x="260" y="185">3</text></g><text x="332" y="80" text-anchor="middle" ${F} font-size="27">LIVE</text>
+    <rect x="50" y="202" width="312" height="18" fill="url(#half-l)" opacity=".6"/><text x="50" y="40" ${M} font-size="12">FIRST CALL →</text>`],
+  ops: ['0 0 400 230', `
+    <g fill="none" stroke="#0E0E0E" stroke-width="5" filter="url(#brush)"><rect x="36" y="32" width="78" height="46" fill="#fff"/><rect x="286" y="32" width="78" height="46" fill="#fff"/><rect x="36" y="150" width="78" height="46" fill="#fff"/><rect x="286" y="150" width="78" height="46" fill="#fff"/><path d="M114 55H160M114 173H160M240 55H286M240 173H286"/></g>
+    <circle cx="200" cy="114" r="62" fill="#CDE030" filter="url(#spray)"/><g filter="url(#spray)">${drip(182, 172, 5, 36)}${drip(222, 168, 4, 20)}</g>
+    <g ${F} font-size="28" text-anchor="middle"><text x="200" y="110">YOUR</text><text x="200" y="138">WEEK</text></g>
+    <g ${M} font-size="11" text-anchor="middle"><text x="75" y="59">ORDERS</text><text x="325" y="59">BILLING</text><text x="75" y="177">SUPPORT</text><text x="325" y="177">REPORTS</text></g>`],
+  hire: ['0 0 300 150', `<path d="M20 122H272" stroke="#0E0E0E" stroke-width="4" stroke-dasharray="3 8"/><g ${M} font-size="11"><text x="14" y="106">POST</text><text x="76" y="106">SCREEN</text><text x="148" y="106">OFFER</text><text x="214" y="106">NOTICE</text></g><circle cx="274" cy="122" r="11" fill="#0E0E0E" filter="url(#brush)"/><text x="14" y="62" ${F} font-size="52">2–3 MONTHS</text>`],
+  agency: ['0 0 300 150', `<circle cx="96" cy="76" r="60" fill="none" stroke="#0E0E0E" stroke-width="5" filter="url(#brush)"/>${person(76, 58)}${person(114, 56)}${person(82, 98)}${person(118, 94)}<rect x="212" y="50" width="70" height="52" fill="#8E8B84" stroke="#0E0E0E" stroke-width="3" filter="url(#brush)"/><path d="M162 68H206M206 84H162" stroke="#0E0E0E" stroke-width="2.5" stroke-dasharray="4 4"/><g ${M} font-size="11"><text x="192" y="122">TICKETS IN,</text><text x="192" y="137">CODE OUT</text></g>`],
+  fde: ['0 0 300 150', `<circle cx="150" cy="76" r="64" fill="none" stroke="#0E0E0E" stroke-width="5" filter="url(#brush)"/><path d="M150 76L122 48M150 76L180 48M150 76L116 102M150 76L184 102" stroke="#0E0E0E" stroke-width="2.5"/>${person(122, 48)}${person(180, 48)}${person(116, 102)}${person(184, 102)}<circle cx="150" cy="76" r="17" fill="#CDE030" filter="url(#spray)"/>${drip(150, 92, 4, 22)}`],
+  sit: ['0 0 64 64', '<g filter="url(#brush)"><path d="M8 34h48v6H8z"/><circle cx="20" cy="17" r="7"/><circle cx="44" cy="17" r="7" fill="#CDE030"/><path d="M11 34q0-11 9-11q9 0 9 11z"/><path d="M35 34q0-11 9-11q9 0 9 11z" fill="#CDE030"/><path d="M12 40h5v17h-5zM47 40h5v17h-5z"/></g>'],
+  process: ['0 0 64 64', '<g fill="none" stroke="#0E0E0E" stroke-width="5" filter="url(#brush)"><rect x="5" y="8" width="16" height="14"/><rect x="43" y="8" width="16" height="14" fill="#CDE030"/><rect x="24" y="43" width="16" height="14"/><path d="M21 15h22M51 22v10H32v11"/></g>'],
+  agent: ['0 0 64 64', '<path d="M4 8h56v46H4z" filter="url(#brush)"/><path d="M14 21l10 9-10 9M30 41h17" stroke="#CDE030" stroke-width="5" fill="none"/>'],
+  week: ['0 0 64 64', '<circle cx="32" cy="32" r="25" fill="#CDE030" stroke="#0E0E0E" stroke-width="5" filter="url(#brush)"/><path d="M32 15v18l12 7" stroke="#0E0E0E" stroke-width="5" fill="none"/>'],
+};
+const [viewBox, body] = ART[name];
+---
+<svg class={`art art-${name}`} viewBox={viewBox} {...a11y} set:html={body} />

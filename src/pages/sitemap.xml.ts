@@ -2,7 +2,7 @@
 import type { APIRoute } from 'astro';
 import { CASES } from '../data/work';
 
-const PATHS = ['/', '/product-engineering', '/negocios', '/socios', '/portfolio', '/tally', '/en/tally', '/work', ...CASES.map(c => `/work/${c.slug}`), '/privacy', '/terms', '/cookies'];
+const PATHS = ['/', '/fde', '/negocios', '/socios', '/portfolio', '/tally', '/en/tally', '/work', ...CASES.map(c => `/work/${c.slug}`), '/privacy', '/terms', '/cookies'];
 const SITE = 'https://despachobonsai.com';
 
 export const GET: APIRoute = () => {
