@@ -6,7 +6,7 @@ import { pathOf } from '../data/apply';
 
 const KINDS = Object.values(AUDIENCES).flatMap(a => (['mx', 'us'] as const).flatMap(m => (['es', 'en'] as const).map(l => pathOf(m, l, a))));
 
-const PATHS = ['/', '/product-engineering', '/negocios', '/socios', '/socios/en', '/portfolio', '/portfolio/es', ...KINDS, '/tally', '/en/tally', '/work', ...CASES.map(c => `/work/${c.slug}`), '/privacy', '/terms', '/cookies'];
+const PATHS = ['/', '/fde', '/negocios', '/socios', '/socios/en', '/portfolio', '/portfolio/es', ...KINDS, '/tally', '/en/tally', '/work', ...CASES.map(c => `/work/${c.slug}`), '/privacy', '/terms', '/cookies'];
 const SITE = 'https://despachobonsai.com';
 
 export const GET: APIRoute = () => {

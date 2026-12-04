@@ -1,0 +1,166 @@
+---
+// /fde: forward deployed product engineers, on demand. One offer, and the pictures that explain it.
+// Copy: FDE, SHIFT, INSIDE in src/data/offer.ts. `ad` = a LinkedIn ad's id: the page opens on that ad's headline.
+import Landing from '../layouts/Landing.astro';
+import Art from '../components/Art.astro';
+import PageScript from '../components/PageScript.astro';
+import PrintDefs from '../components/PrintDefs.astro';
+import TeamMap from '../components/TeamMap.astro';
+import { ORG, SHIFT, FDE, waLink } from '../data/offer';
+import '../styles/studio.css';
+
+interface Props { hero: keyof typeof FDE.heroes; ad?: string; vs?: string }
+const { hero, ad, vs = 'a' } = Astro.props;
+const fromAd = ad && Object.hasOwn(FDE.ads, ad) ? FDE.ads[ad] : undefined;
+const H = fromAd ?? { ...FDE.heroes[hero], sub: FDE.sub };
+const art = FDE.heroes[hero].art;
+const [pre, post] = H.h1.split(H.spray);
+const alt = { job: 'A job post for a senior product engineer, open 63 days, sprayed over with: we start today', chat: 'A team chat: the eng lead says welcome, the new product engineer is already reading the billing code, and support asks them to sit in on a call' };
+const lanes = [['team', 'Your team'], ['biz', 'The business'], ['code', 'The code']] as const;
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'Service', name: 'Forward deployed product engineers, on demand', serviceType: 'Forward deployed engineering', description: FDE.sub, url: `${ORG.url}/fde`, provider: { '@id': `${ORG.url}/#org`, '@type': 'ProfessionalService', name: ORG.name, url: ORG.url }, areaServed: { '@type': 'Country', name: 'United States' } },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: [{ q: 'What is a forward deployed engineer?', a: FDE.what }, ...FDE.faq].map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+<Landing studio home={fromAd ? undefined : hero} path="/fde" title="Forward deployed product engineers, on demand · Despacho Bonsai" description={FDE.sub} schema={schema} ogImage="/assets/brand/og-fde-1200x630.png">
+<PrintDefs />
+<main class="st" data-hero={hero}>
+<section class="st-hero" aria-labelledby="hl">
+  <div>
+    <div class="code">{FDE.eyebrow}</div>
+    <h1 class="grit st-hl" id="hl">{pre}<span class="sprayed">{H.spray}</span>{post}</h1>
+    <p class="st-p">{H.sub}</p>
+    <div class="actions">
+      <button type="button" class="cta book-link" data-src="hero">Book a 20-min call <span aria-hidden="true">→</span></button>
+      <span class="fine alt-routes"><a class="wa-link" href={waLink(FDE.wa)} data-src="hero" target="_blank" rel="noopener">WhatsApp</a> · <a href={`mailto:${ORG.email}`} class="mail-link" data-src="hero">{ORG.email}</a></span>
+    </div>
+    <p>You tell us what’s stuck. We tell you who’d join, and when.</p>
+  </div>
+  <div class="sheet"><Art name={art} label={alt[art]} /></div>
+</section>
+
+<section class="band" aria-labelledby="s01h">
+  <div class="bandhd"><span class="code">01 — What it is</span></div>
+  <h2 class="grit st-h" id="s01h">What is a forward deployed engineer?</h2>
+  <div class="what">
+    <p class="st-p slab">{FDE.what}</p>
+    <table>
+      <thead><tr><td></td><th scope="col">What clients used to ask for</th><th scope="col">What they ask for now</th></tr></thead>
+      <tbody>{SHIFT.table.map(([k, a, b]) => <tr><th scope="row">{k}</th><td>{a}</td><td>{b}</td></tr>)}</tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band" id="s02" aria-labelledby="s02h">
+  <div class="bandhd"><span class="code">02 — Time to the first change</span><span class="code">Typical, in weeks</span></div>
+  <h2 class="grit st-h" id="s02h">Months, or this week.</h2>
+  <div class="race slab" role="img" aria-label="Hiring a senior product engineer: first change live after about two to three months. Forward deployed: in week one.">
+    <div><b>Hiring</b><i class="slow"><span>2–3 months</span></i></div>
+    <div><b>Forward deployed</b><i class="fast"></i><span>Week one</span></div>
+    <p class="code"><span>0</span><span>4</span><span>8</span><span>12 wks</span></p>
+  </div>
+  {vs === 'b' ? (
+    <div class="score" role="table" aria-label="Hiring, an agency and a forward deployed engineer, compared">
+      <div role="row" class="score-hd"><span role="columnheader"></span>{FDE.versus.map(x => <span role="columnheader" class:list={[x.art === 'fde' && 'us']}>{x.art === 'fde' && <em class="pick">Our pick</em>}{x.h}</span>)}</div>
+      {FDE.score.map(r => <div role="row"><span role="rowheader">{r.k}</span>{r.v.map((c, i) => <span role="cell" class:list={[i === 2 && 'us', c.ok ? 'ok' : 'no']}><b aria-label={c.ok ? 'Good' : 'Not good'}>{c.ok ? '✓' : '✕'}</b>{c.t}</span>)}</div>)}
+    </div>
+  ) : (
+    <div class:list={['cards', 'vs', vs === 'c' && 'vs-c']}>{FDE.versus.map(x => <article class:list={['card', x.art === 'fde' ? 'us' : 'other']}>{x.art === 'fde' && vs === 'c' && <em class="pick">Our pick</em>}<div class="vs-art"><Art name={x.art} />{x.art !== 'fde' && vs === 'c' && <svg class="vs-x" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M12 14L88 86M88 12L14 88" stroke="#FF5A1F" stroke-width="7" stroke-linecap="round" fill="none" filter="url(#spray)" /></svg>}</div><div><h3>{x.h}</h3><ul>{x.p.map(t => <li>{t}</li>)}</ul></div></article>)}</div>
+  )}
+</section>
+
+<section class="band" aria-labelledby="s03h">
+  <div class="bandhd"><span class="code">03 — Week one</span></div>
+  <h2 class="grit st-h" id="s03h">Week one, inside your team.</h2>
+  <p class="st-p wk-p">Monday we’re in your standup. Friday something’s live. In between, mostly listening.</p>
+  <ol class="wk">
+    {FDE.week.map(x => (
+      <li><h3><span>{x.d}</span>{x.h}</h3><dl>{lanes.map(([k, l]) => <div class:list={[k, !x[k] && 'none']}>{x[k] && <><dt class="code">{l}</dt><dd>{x[k]}</dd></>}</div>)}</dl></li>
+    ))}
+  </ol>
+</section>
+
+<section class="band" aria-labelledby="s04h">
+  <div class="bandhd"><span class="code">04 — How we work</span></div>
+  <h2 class="grit st-h" id="s04h">Inside your team, not next to it.</h2>
+  <TeamMap all />
+</section>
+
+<section class="band" aria-labelledby="s05h">
+  <div class="bandhd"><span class="code">05 — Ways to start</span></div>
+  <h2 class="grit st-h" id="s05h">Start with one.</h2>
+  <div class="cards">{FDE.engagements.map(x => <article class="card"><div><span class="code">{x.tag}</span><h3>{x.h}</h3><p>{x.p}</p></div></article>)}</div>
+  <div class="dark offer">
+    <span class="code">{FDE.offer.tag}</span>
+    <h3 class="grit st-h">{FDE.offer.h}</h3>
+    <p class="st-p">{FDE.offer.p}</p>
+    <div class="actions"><button type="button" class="cta book-link" data-src="offer" data-note="Forward deployed · founding-team spot">{FDE.offer.cta} <span aria-hidden="true">→</span></button></div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="s06h">
+  <div class="bandhd"><span class="code">06 — Questions</span></div>
+  <h2 class="grit st-h" id="s06h">Straight answers.</h2>
+  <div class="faq">{FDE.faq.map((f, i) => <details open={i === 0}><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
+</section>
+
+<section class="band closer" aria-labelledby="endh">
+  <h2 class="grit st-h" id="endh">Save us a seat at <span class="sprayed">standup.</span></h2>
+  <div class="actions"><button type="button" class="cta book-link" data-src="closer">Book a 20-min call <span aria-hidden="true">→</span></button></div>
+  <p class="fine alt-routes">{ORG.hours} · <a class="wa-link" href={waLink(FDE.wa)} data-src="closer" target="_blank" rel="noopener">WhatsApp</a> · <a href={`mailto:${ORG.email}`} class="mail-link" data-src="closer">{ORG.email}</a></p>
+</section>
+</main>
+<PageScript page="fde" note="Forward deployed engineer" engaged={fromAd ? '' : 'fde_engaged'} variant={fromAd ? ad : ''} />
+</Landing>
+
+<style>
+.what{display:grid;gap:24px}
+@media(min-width:1000px){.what{grid-template-columns:.8fr 1.2fr;align-items:start}}
+table{border-collapse:collapse;width:100%;background:var(--chalk);box-shadow:0 0 0 1.5px var(--joint)}
+th,td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1.5px solid var(--hair);font:450 17px/1.35 var(--cond)}
+thead th,thead td{background:var(--ink);color:var(--chalk);font-weight:700}
+tbody th{font-weight:800}tbody td:last-child{background:var(--acid);font-weight:700}
+@media(max-width:599px){th,td{padding:10px 8px;font-size:15.5px}}
+.race{display:grid;gap:16px;margin-bottom:26px}
+.race div{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center}
+.race b{grid-column:1/-1;font:800 18px/1.2 var(--cond)}
+@media(min-width:800px){.race div{grid-template-columns:190px auto 1fr}.race b{grid-column:auto}.race p{margin-left:202px}}
+.race i{display:flex;align-items:center;height:56px;font:900 26px/1 var(--head);font-style:normal;text-transform:uppercase}
+.race .slow{grid-column:1/-1;width:83%;background:var(--ink);color:var(--chalk);padding:4px 16px 0}
+@media(min-width:800px){.race .slow{grid-column:2/-1}}
+.race .fast{width:min(8.3vw,86px);background:var(--acid);position:relative;box-shadow:0 0 12px 3px rgba(205,224,48,.5)}
+.race .fast::after{content:"";position:absolute;left:24%;top:100%;width:5px;height:24px;background:var(--acid);border-radius:0 0 4px 4px}
+.race .fast+span{font:900 30px/1 var(--head);text-transform:uppercase;padding-top:4px}
+.race p{display:flex;justify-content:space-between;margin-top:14px}
+.wk-p{margin:-10px 0 26px}
+.wk{list-style:none;display:grid;gap:14px}
+.wk li{background:var(--slab);box-shadow:0 0 0 1.5px var(--joint)}
+.wk h3{background:var(--ink);color:var(--chalk);font:900 25px/1 var(--head);text-transform:uppercase;padding:13px 14px 9px}
+.wk h3 span{color:var(--acid);margin-right:.35em}
+.wk li:last-child h3{background:var(--acid);color:var(--ink)}.wk li:last-child h3 span{color:inherit}
+.wk dl div{padding:12px 14px;border-top:1.5px solid var(--hair);border-left:6px solid var(--ink)}
+.wk dl .biz{border-left-color:#8E8B84}.wk dl .code{border-left-color:var(--acid);font:inherit;letter-spacing:0;text-transform:none}
+.wk dt{color:var(--mute);margin-bottom:3px}.wk dd{font:450 16.5px/1.38 var(--cond)}
+@media(max-width:999px){.wk .none{display:none}}
+@media(min-width:1000px){.wk{grid-template-columns:repeat(5,1fr);gap:10px;grid-template-rows:auto repeat(3,auto)}.wk li{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:0}.wk dl{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0}.wk .none{border-left-color:transparent;background:repeating-linear-gradient(135deg,transparent 0 7px,rgba(14,14,14,.08) 7px 9px)}}
+.pick{position:absolute;z-index:2;font:900 24px/1 var(--head);font-style:normal;text-transform:uppercase;background:var(--acid);color:var(--ink);padding:7px 12px 4px;transform:rotate(-4deg);box-shadow:0 0 14px 4px rgba(205,224,48,.5)}
+/* C: the two others crossed out, ours bigger */
+.vs-c .card{position:relative}.vs-art{position:relative}
+.vs-x{position:absolute;inset:8% 22%;width:56%;height:84%;overflow:visible}
+.vs-c .other{opacity:.72}.vs-c .other h3{text-decoration:line-through .08em var(--cross)}
+.vs-c .us .pick{top:-16px;right:-8px}
+@media(min-width:900px){.vs-c{grid-template-columns:.85fr .85fr 1.3fr;align-items:end}.vs-c .us h3{font-size:44px}.vs-c .us li{font-size:19px}}
+/* B: a scorecard */
+.score{background:var(--chalk);box-shadow:0 0 0 1.5px var(--joint);display:grid}
+.score>div{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1.5px solid var(--hair)}
+.score>div>span:first-child{grid-column:1/-1;font:800 15px/1.2 var(--cond);text-transform:uppercase;letter-spacing:.02em;padding:12px 12px 0;color:var(--mute)}
+@media(min-width:800px){.score>div{grid-template-columns:200px 1fr 1fr 1.25fr}.score>div>span:first-child{grid-column:auto;padding:14px;color:var(--ink)}}
+.score span{padding:12px;font:450 16px/1.35 var(--cond)}
+.score .score-hd span{font:900 clamp(22px,2.4vw,32px)/1 var(--head);text-transform:uppercase;padding:18px 12px 12px;position:relative}
+.score .us{background:var(--acid);font-weight:650}
+.score .score-hd .us{background:var(--ink);color:var(--acid)}
+.score .score-hd .pick{top:-14px;left:10px;font-size:18px}
+.score b{display:inline-block;width:1.4em;font:900 18px/1 var(--cond)}.score .no{color:var(--mute)}.score .no b{color:var(--cross)}
+.offer{margin-top:28px}.offer .code{color:var(--acid)}.offer h3{color:var(--acid)}
+.offer .cta{background:var(--acid);color:var(--ink)}
+</style>

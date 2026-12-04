@@ -1,23 +1,22 @@
-// Homepage A/B (Golden Frijoles project `despachobonsai`, experiment `pe_home_copy_test`, flag `landing.pe_home_enabled`).
-// A = product management homepage (Studio), B = product engineering homepage (Engineering). Split 50/50 by the experiment.
-// A second one runs on /socios and /portfolio (heroVersion, below). Both share the visitor cookie and this code.
-// Kept deliberately small: one flag read on the server, one exposure event, one first-party visitor cookie. No keys reach
-// the browser; the browser reports contacts through /api/e, which forwards them here.
+// The site's A/B tests (Golden Frijoles project `despachobonsai`), rendered on the server so nobody sees a flicker.
+//   /     studio.own_products_enabled   off = "get the business", on = "we run our own products"   metric studio_engaged
+//   /fde  fde.start_today_enabled       off = "in your standup", on = "we start today" (each with its picture)   metric fde_engaged
+// "Engaged" = clicked the hero's button or reached section 02 (src/components/PageScript.astro). Contacts are the guardrail:
+// there are too few of them to decide a test.
+//   /socios, /portfolio   socios.five_places_enabled   the wanted poster against the five places   (heroVersion, below) Until a test is started its flag is off, and everyone gets the first version.
+// Kept deliberately small: one flag read, one exposure event, one first-party visitor cookie. No keys reach the browser;
+// the browser reports through /api/e, which forwards to Golden Frijoles.
 //
 // Who is NOT counted (they get a fixed version and no exposure):
-// - visitors who arrived through a LinkedIn ad page (/product-engineering sets `db_pe=1`): they keep B, so nobody is
-//   switched from "engineering" to "management" mid-visit
-// - links to the old product management ad variants (/?v=founder etc.): they keep A
-// - bots and uptime checks: A. Matched by user agent, and anything that is not a browser navigation
-//   (no `Sec-Fetch-Mode: navigate`) is not counted either: tally's own uptime probes (`tally-uptime/1`, one a minute
-//   from the VM and one from the edge) slipped past the user-agent list and were ~all of v1's exposures.
+// - ad visitors (/fde?v=a2…): they keep the ad's own headline
+// - previews (?h=…), and test or smoke visits (utm_source)
+// - bots and uptime checks, matched by user agent, and anything that is not a browser navigation (no `Sec-Fetch-Mode:
+//   navigate`): tally's own uptime probes slipped past the user-agent list once and were almost every exposure.
 import { env } from 'cloudflare:workers';
 import { createFlagProvider, createGrowthEngineClient, experimentForResolution, type FlagProvider } from '@golden-frijoles/sdk';
-import { VARIANTS } from '../data/offer';
+import { FDE } from '../data/offer';
 
-export const FLAG = 'landing.pe_home_enabled';
 export const VID = 'db_vid';
-export const AD_PAGE = 'db_pe';
 const ENVIRONMENT = 'production' as const;
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|linkedin|whatsapp|curl|wget|python|headless|lighthouse|monitor|uptime|tally|probe|check|http-client|okhttp|axios|node-fetch|undici|go-http|java\//i;
 
@@ -82,14 +81,24 @@ async function assign(Astro: AstroLike, flag: string): Promise<boolean> {
   }
 }
 
-/** Which homepage this visitor sees. */
-export async function homeVersion(Astro: AstroLike): Promise<'A' | 'B'> {
-  if (BOT.test(Astro.request.headers.get('user-agent') || '')) return 'A';
-  const v = Astro.url.searchParams.get('v');
-  if (v && v in VARIANTS && v !== 'default') return 'A';
-  if (Astro.cookies.get(AD_PAGE)?.value === '1') return 'B';
-  if (!isPerson(Astro.request)) return 'A';
-  return await assign(Astro, FLAG) ? 'B' : 'A';
+const isTest = (q: URLSearchParams) => /smoke|test/i.test(q.get('utm_source') ?? '');
+
+/** The homepage's hero. ?h=business|products shows one without counting anyone. */
+export const HOME_FLAG = 'studio.own_products_enabled';
+export async function homeHero(Astro: AstroLike): Promise<'business' | 'products'> {
+  const q = Astro.url.searchParams, h = q.get('h');
+  if (h === 'business' || h === 'products') return h;
+  if (isTest(q) || !isPerson(Astro.request)) return 'business';
+  return await assign(Astro, HOME_FLAG) ? 'products' : 'business';
+}
+
+/** The /fde hero. ?h=standup|today shows one without counting anyone. */
+export const FDE_FLAG = 'fde.start_today_enabled';
+export async function fdeHero(Astro: AstroLike): Promise<'standup' | 'today'> {
+  const q = Astro.url.searchParams, h = q.get('h');
+  if (h === 'standup' || h === 'today') return h;
+  if (Object.hasOwn(FDE.ads, q.get('v') ?? '') || isTest(q) || !isPerson(Astro.request)) return 'standup';
+  return await assign(Astro, FDE_FLAG) ? 'today' : 'standup';
 }
 
 /** Which hero /socios and /portfolio open with: A = the wanted poster, B = the five places (experiment on

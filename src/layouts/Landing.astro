@@ -17,8 +17,10 @@ interface Props {
   lang?: 'en' | 'es';
   /** Keep the old paper look instead of the concrete. */
   paper?: boolean;
-  /** Homepage A/B version this page belongs to (A = product management, B = product engineering), tagged on every event. */
-  home?: 'A' | 'B';
+  /** The hero this visitor got, when the page has an A/B test: tagged on every event. */
+  home?: string;
+  /** The studio's English pages: the header offers /fde, /work and a call instead of the tally. */
+  studio?: boolean;
   /** Header tag line override (the product engineering pages say "Product engineering on demand"). */
   tag?: string;
   /** Site-relative OG image path (default: the studio card). /socios and /portfolio pass their own. */
@@ -32,13 +34,13 @@ interface Props {
   /** The footer's sentence, when the page is about something else than its language's default offer. */
   blurb?: string;
 }
-const { title, description, path = '/', noindex = false, schema = [], lang = 'en', home, tag, ogImage: ogPath, alt, langs = [], focus = false, blurb, paper = false } = Astro.props;
+const { title, description, path = '/', noindex = false, schema = [], lang = 'en', home, tag, ogImage: ogPath, alt, langs = [], focus = false, blurb, paper = false, studio = false } = Astro.props;
 const T = lang === 'es'
   ? { locale: 'es_MX', tag: 'Automatización para negocios', where: 'Ciudad de México', when: 'Vamos a verte', alt: 'Despacho Bonsai: automatización para negocios en la Ciudad de México.',
       blurb: 'Despacho Bonsai automatiza lo que le quita el día a los negocios de la Ciudad de México: WhatsApp, agenda, cobros y seguimiento. Con una persona detrás.',
       tally: 'Saca tu tally', tallyHref: '/tally', enter: 'Entrar a mi tally', enterHref: '/entrar' }
-  : { locale: 'en_US', tag: 'Full-stack product managers', where: 'Mexico City', when: 'On US Central time', alt: 'Despacho Bonsai: product management that ships. Full-stack product managers, embedded in your team.',
-      blurb: 'Despacho Bonsai embeds full-stack product managers in US startups and product teams: from user feedback to shipped, measured releases. From Mexico City, on US time.',
+  : { locale: 'en_US', tag: 'Product engineering studio', where: 'Mexico City', when: '', alt: 'Despacho Bonsai, product engineering studio. Mexico City, on US time.',
+      blurb: ORG.oneLiner,
       tally: 'Get your tally', tallyHref: '/en/tally', enter: 'Open my tally', enterHref: '/en/entrar' };
 if (tag) T.tag = tag;
 if (blurb) T.blurb = blurb;
@@ -99,8 +101,10 @@ const CAL = { link: 'despachobonsai/bonsaidiscovery', ns: 'bonsaidiscovery', url
       <a class="wm" href="/" aria-label="Despacho Bonsai home"><span class="sq">DB</span><span>Despacho Bonsai ▲<small>{T.tag}</small></span></a>
       <div class="top-right">
         {alt && <a class="code lang-sw" href={alt.href} hreflang={alt.hreflang} lang={alt.hreflang}>{alt.label}</a>}
-        {!focus && <a class="tally-btn" href={T.tallyHref} data-tally-cta="header">{T.tally}</a>}
-        <div class="code top-code">{T.where}<br>{T.when}</div>
+        {studio && <nav class="code top-nav" aria-label="Main"><a href="/fde">Forward deployed</a><a href="/work">Work</a></nav>}
+        {studio ? <button type="button" class="tally-btn book-link" data-src="header">Book a call</button>
+          : !focus && <a class="tally-btn" href={T.tallyHref} data-tally-cta="header">{T.tally}</a>}
+        <div class="code top-code">{T.where}{T.when && <><br>{T.when}</>}</div>
       </div>
     </header>
 
@@ -109,8 +113,7 @@ const CAL = { link: 'despachobonsai/bonsaidiscovery', ns: 'bonsaidiscovery', url
     <footer class="foot">
       <div class="wm"><span class="sq">DB</span><span>Despacho Bonsai ▲<small>{T.tag}</small></span></div>
       <p class="fine" style="max-width:360px">{T.blurb}</p>
-      <div class="code foot-links"><a href={`mailto:${ORG.email}`}>{ORG.email}</a><br>{SOCIAL.map(s => <><a href={s.url} rel="me noopener" target="_blank">{s.name}</a> · </>)}<br><a href={T.tallyHref} data-tally-cta="footer">{T.tally}</a> · <a href={T.enterHref} data-tally-cta="enter">{T.enter}</a> · <a href="/work">Work</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/cookies">Cookies</a> · © 2026</div>
-      <p class="fine foot-legal">{lang === 'es' ? `${ORG.name} es el nombre comercial de ${ORG.legalName} · Ciudad de México` : `${ORG.name} is the trade name of ${ORG.legalName} · Mexico City`}</p>
+      <div class="code foot-links"><a href={`mailto:${ORG.email}`}>{ORG.email}</a><br>{SOCIAL.map(s => <><a href={s.url} rel="me noopener" target="_blank">{s.name}</a> · </>)}<br><a href={T.tallyHref} data-tally-cta="footer">{T.tally}</a> · <a href={T.enterHref} data-tally-cta="enter">{T.enter}</a> · {lang === 'en' && <><a href="/fde">Forward deployed engineers</a> · </>}<a href="/work">Work</a> · {lang === 'en' && <><a href="/negocios" lang="es">¿Negocio en CDMX?</a> · </>} <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/cookies">Cookies</a> · © 2026</div>
     </footer>
   </div>
 
@@ -118,8 +121,8 @@ const CAL = { link: 'despachobonsai/bonsaidiscovery', ns: 'bonsaidiscovery', url
     // Analytics: everything goes to GTM's dataLayer, tagged with the ad variant that brought the visitor.
     var params = new URLSearchParams(location.search);
     var variant = params.get('v') || 'default';
-    // Contacts also go to Golden Frijoles (homepage A/B metric) through /api/e; the worker knows the visitor from its cookie.
-    var GF = { book_click: 'contact_started', whatsapp_click: 'contact_started', email_click: 'contact_started', booking_completed: 'booking_completed' };
+    // Contacts and engagement also go to Golden Frijoles (the A/B tests' numbers) through /api/e; the worker knows the visitor from its cookie.
+    var GF = { book_click: 'contact_started', whatsapp_click: 'contact_started', email_click: 'contact_started', booking_completed: 'booking_completed', studio_engaged: 'studio_engaged', fde_engaged: 'fde_engaged' };
     document.addEventListener('click', function (ev) {
       var a = ev.target.closest && ev.target.closest('[data-tally-cta]'); if (!a) return;
       try { (window.dataLayer = window.dataLayer || []).push({ event: 'tally_cta_click', source: a.getAttribute('data-tally-cta'), variant: variant }); } catch (e) {}
@@ -195,6 +198,8 @@ header.top .wm{text-decoration:none;color:var(--ink)}
 .top-code{text-align:right}
 .top-right{display:flex;align-items:center;gap:18px}
 .tally-btn{font:900 15px/1 var(--cond);font-stretch:62%;text-transform:uppercase;letter-spacing:.03em;background:var(--acid);color:var(--ink);border:1.5px solid var(--ink);padding:10px 12px 8px;text-decoration:none;white-space:nowrap}
+.tally-btn{cursor:pointer;border-radius:0}.top-nav{display:flex;gap:18px}.top-nav a{text-decoration:none;padding:8px 0}.top-nav a:hover{text-decoration:underline}
+@media(max-width:759px){.top-nav{display:none}}
 .tally-btn:hover{background:var(--ink);color:var(--acid)}
 .lang-sw{text-decoration:none;border-bottom:1.5px solid var(--ink);padding-bottom:2px}
 .fine{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;color:var(--mute);line-height:1.5}
@@ -205,8 +210,7 @@ section.band{border-top:2px solid var(--ink);padding:44px 0}
 @media(min-width:900px){section.band{padding:64px 0}}
 .bandhd{display:flex;justify-content:space-between;align-items:baseline;gap:20px;margin-bottom:24px}
 footer.foot{border-top:2px solid var(--ink);padding:26px 0 40px;display:grid;gap:18px}
-@media(min-width:800px){footer.foot{grid-template-columns:1fr 1fr auto;align-items:end}}
-.foot-legal{grid-column:1/-1}
+@media(min-width:800px){footer.foot{grid-template-columns:auto minmax(220px,1fr) minmax(0,1.5fr);gap:18px 40px;align-items:end}}
 .foot-links a{text-decoration:none;display:inline-block;padding:6px 0}.foot-links a:hover{text-decoration:underline}
 @media(max-width:599px){.top-code{display:none}}
 </style>

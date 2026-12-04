@@ -260,15 +260,15 @@
   "privacy_body": [
     {
       "h": "Who we are",
-      "p": "Despacho Bonsai is a product management studio based in Mexico City. This policy covers this website."
+      "p": "Despacho Bonsai is a product engineering studio based in Mexico City. This policy covers this website."
     },
     {
       "h": "What we collect",
-      "p": "When you book a call, the booking form sends your name, email and anything you choose to tell us to Cal.com, which schedules the call. We also use Google Tag Manager and Google Analytics to understand which pages are useful, Microsoft Clarity to see how people use the page, and the Microsoft Advertising, Reddit, LinkedIn and Meta tags to measure whether our ads lead to booked calls. These set analytics and advertising cookies. The estimate tool runs in your browser; what you type in it is only sent to Cal.com if you choose to book."
+      "p": "When you book a call, the booking form sends your name, email and anything you choose to tell us to Cal.com, which schedules the call. We also use Google Tag Manager and Google Analytics to understand which pages are useful, Microsoft Clarity to see how people use the page, and the Microsoft Advertising, Reddit, LinkedIn and Meta tags to measure whether our ads lead to booked calls. These set analytics and advertising cookies."
     },
     {
-      "h": "WhatsApp, email and the brief builder",
-      "p": "When you message us on WhatsApp, your number and messages are handled by WhatsApp (Meta) and read by our team so we can reply. Emails you send us are read the same way. The brief builder on the homepage runs entirely in your browser: nothing you tap or type there is sent anywhere until you choose to send it by WhatsApp, email or the booking form. Please don't share passwords or other sensitive information in any of these channels."
+      "h": "WhatsApp and email",
+      "p": "When you message us on WhatsApp, your number and messages are handled by WhatsApp (Meta) and read by our team so we can reply. Emails you send us are read the same way. Please don't share passwords or other sensitive information in any of these channels."
     },
     {
       "h": "Socios Bonsai and Bonsai Portfolio applications",

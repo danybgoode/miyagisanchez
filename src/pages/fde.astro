@@ -1,0 +1,12 @@
+---
+// Forward deployed product engineers, on demand. ?v=a2|a3|f1|p2 keeps the LinkedIn ad's headline; everyone else is in the
+// hero A/B (src/lib/experiment.ts).
+import Fde from '../views/Fde.astro';
+import { fdeHero } from '../lib/experiment';
+
+export const prerender = false;
+const hero = await fdeHero(Astro);
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+Astro.response.headers.set('Vary', 'Cookie');
+---
+<Fde hero={hero} ad={Astro.url.searchParams.get('v') ?? undefined} vs={Astro.url.searchParams.get('vs') ?? undefined} />

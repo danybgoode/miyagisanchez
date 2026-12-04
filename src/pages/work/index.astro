@@ -14,7 +14,7 @@ const schema = [{
   hasPart: CASES.map(c => ({ '@type': 'Article', headline: c.name, url: `${ORG.url}/work/${c.slug}` })),
 }];
 ---
-<Landing title="Work · Products we run end to end · Despacho Bonsai" description="Ship logs from the products we run end to end: Dineros, Miyagi Sánchez, Golden Frijoles and tally. The problem, the bet, what shipped and how we know it worked." path="/work" schema={schema} tag="Product engineering on demand">
+<Landing title="Work · Products we run end to end · Despacho Bonsai" description="Ship logs from the products we run end to end: Dineros, Miyagi Sánchez, Golden Frijoles and tally. The problem, the bet, what shipped and how we know it worked." path="/work" schema={schema} studio>
   <main class="legal case">
     <div class="code">Work · Ship logs</div>
     <h1 class="cond grit">Shipped and running.</h1>
@@ -29,6 +29,10 @@ const schema = [{
   </main>
   <TallyCta src="work" />
 </Landing>
+
+<script is:inline>
+  document.querySelectorAll('.book-link').forEach(function (b) { b.addEventListener('click', function () { window.dbTrack('book_click', { source: b.dataset.src }); window.openBookingModal({ source: b.dataset.src }); }); });
+</script>
 
 <style is:global>
 .case{max-width:820px;padding:48px 0 64px}

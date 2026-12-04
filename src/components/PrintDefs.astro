@@ -1,0 +1,31 @@
+---
+// The inks every illustration is printed with: #brush (dry-brush black, after the tulip poster), #spray (a sprayed edge
+// with overspray) and two halftones. One per page, before the first illustration. Guide: docs/design-system.md.
+---
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="brush" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" result="fine" />
+      <feDisplacementMap in="SourceGraphic" in2="fine" scale="2.4" result="rough" />
+      <feTurbulence type="fractalNoise" baseFrequency=".012 .22" numOctaves="3" seed="8" result="streak" />
+      <feColorMatrix in="streak" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -9 0 0 0 5.2" result="sa" />
+      <feComposite in="rough" in2="sa" operator="in" result="dry" />
+      <feComponentTransfer in="rough" result="washed"><feFuncA type="linear" slope=".86" /></feComponentTransfer>
+      <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="2" result="sp" />
+      <feColorMatrix in="sp" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -40 0 0 0 28.7" result="holes" />
+      <feMerge result="m"><feMergeNode in="washed" /><feMergeNode in="dry" /></feMerge>
+      <feComposite in="m" in2="holes" operator="in" />
+    </filter>
+    <filter id="spray" x="-15%" y="-30%" width="130%" height="160%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" result="n" />
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" result="d" />
+      <feGaussianBlur in="d" stdDeviation="5" result="b" />
+      <feTurbulence type="fractalNoise" baseFrequency="1.9" numOctaves="1" seed="4" result="n2" />
+      <feColorMatrix in="n2" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -4 2.3" result="sp" />
+      <feComposite in="b" in2="sp" operator="in" result="halo" />
+      <feMerge><feMergeNode in="halo" /><feMergeNode in="d" /></feMerge>
+    </filter>
+    <pattern id="half" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.6" fill="#0E0E0E" /></pattern>
+    <pattern id="half-l" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="1.3" fill="#0E0E0E" /></pattern>
+  </defs>
+</svg>
