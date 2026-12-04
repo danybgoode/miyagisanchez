@@ -156,3 +156,32 @@ export async function syncClaims(e: TallyEnv & { DB?: D1Read }, now = Date.now()
   }
   return { asked: results.length, claimed };
 }
+
+// "Tu aplicación" (B7): the card on the applicant's tally shows where they are. D1 is the truth; every cron run sends
+// each live applicant's stage and tally writes only what changed (POST /api/applications/stage, tally api/tally.py).
+// none takes the card away (declined, on hold, a test). Times are UTC; the card shows them on the owner's phone clock.
+const CAL = 'https://cal.com/despachobonsai/socios-20';   // the same event as src/lib/sequence.ts CAL
+export type Stage = 'review' | 'invite' | 'call' | 'after_call' | 'measuring' | 'proposal' | 'partner' | 'none';
+type StageRow = { id: string; status?: string | null; decision?: string | null; call_at?: string | null };
+
+export function stageOf(a: StageRow, now = Date.now()): { stage: Stage; call_at?: string; book?: string } {
+  const st = a.status ?? '';
+  if (st === 'test' || st === 'declined' || st === 'hold' || a.decision === 'decline' || a.decision === 'hold') return { stage: 'none' };
+  if (st === 'measuring' || st === 'proposal' || st === 'partner') return { stage: st };
+  const at = Date.parse(a.call_at ?? '');
+  if (st === 'call' || Number.isFinite(at)) return Number.isFinite(at) && at > now ? { stage: 'call', call_at: new Date(at).toISOString() } : { stage: 'after_call' };
+  if (st === 'contacted') return { stage: 'invite', book: `${CAL}?metadata%5Bapplication%5D=${encodeURIComponent(a.id)}` };
+  return { stage: 'review' };    // new, or invited with the first email still in its undo window
+}
+
+export async function syncStages(e: TallyEnv & { DB?: D1Read }, now = Date.now()): Promise<{ sent: number; changed: number }> {
+  if (!e.DB || !e.TALLY_TENANTS_KEY) return { sent: 0, changed: 0 };
+  const { results = [] } = await e.DB.prepare(
+    "SELECT id, tenant, status, decision, call_at FROM applications WHERE tally_status = 'created' AND tenant IS NOT NULL AND created_at >= ? ORDER BY created_at DESC LIMIT 100",
+  ).bind(new Date(now - 180 * DAY).toISOString()).all();
+  if (!results.length) return { sent: 0, changed: 0 };
+  const stages = results.map(r => ({ application: String(r.tenant), ...stageOf(r as StageRow, now) }));
+  const r = await post<{ ok: boolean; changed?: number; error?: string }>(e, '/api/applications/stage', { stages });
+  if (!r.ok) { console.error('stage sync:', r.error ?? 'failed'); return { sent: stages.length, changed: 0 }; }
+  return { sent: stages.length, changed: r.changed ?? 0 };
+}

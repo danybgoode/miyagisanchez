@@ -1,7 +1,7 @@
 // The Worker entry: Astro serves every request (fetch); the cron (wrangler.jsonc triggers) re-posts applications that
-// reached D1 but not tally, sends the two reminders an applicant without a tally gets, copies claims from tally and sends the applicant sequence (src/lib/sequence.ts), every 10 minutes; email() reads replies to daniel@. The adapter honours a custom `main` (node_modules/@astrojs/cloudflare/dist/wrangler.js).
+// reached D1 but not tally, sends the two reminders an applicant without a tally gets, copies claims from tally, tells tally each applicant's stage (the card on their tally) and sends the applicant sequence (src/lib/sequence.ts), every 10 minutes; email() reads replies to daniel@. The adapter honours a custom `main` (node_modules/@astrojs/cloudflare/dist/wrangler.js).
 import { handle } from '@astrojs/cloudflare/handler';
-import { remind, retryPending, syncClaims } from './lib/tally';
+import { remind, retryPending, syncClaims, syncStages } from './lib/tally';
 import { inbound, runSequence, type SeqEnv } from './lib/sequence';
 
 type Ctx = { waitUntil(p: Promise<unknown>): void };
@@ -13,6 +13,8 @@ export default {
       .catch(err => console.error('tally retry failed:', String(err).slice(0, 200))));
     ctx.waitUntil(syncClaims(env).then(r => { if (r.claimed) console.log('claims synced', JSON.stringify(r)); })
       .catch(err => console.error('claim sync failed:', String(err).slice(0, 200))));
+    ctx.waitUntil(syncStages(env).then(r => { if (r.changed) console.log('stages synced', JSON.stringify(r)); })
+      .catch(err => console.error('stage sync failed:', String(err).slice(0, 200))));
     ctx.waitUntil(remind(env).then(r => { if (r.asked) console.log('reminders', JSON.stringify(r)); })
       .catch(err => console.error('reminders failed:', String(err).slice(0, 200))));
     ctx.waitUntil(runSequence(env as unknown as SeqEnv).then(r => { if (r.due) console.log('sequence', JSON.stringify(r)); })
