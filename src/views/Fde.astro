@@ -9,8 +9,8 @@ import TeamMap from '../components/TeamMap.astro';
 import { ORG, SHIFT, FDE, waLink } from '../data/offer';
 import '../styles/studio.css';
 
-interface Props { hero: keyof typeof FDE.heroes; ad?: string; vs?: string }
-const { hero, ad, vs = 'a' } = Astro.props;
+interface Props { hero: keyof typeof FDE.heroes; ad?: string }
+const { hero, ad } = Astro.props;
 const fromAd = ad && Object.hasOwn(FDE.ads, ad) ? FDE.ads[ad] : undefined;
 const H = fromAd ?? { ...FDE.heroes[hero], sub: FDE.sub };
 const art = FDE.heroes[hero].art;
@@ -59,14 +59,7 @@ const schema = [
     <div><b>Forward deployed</b><i class="fast"></i><span>Week one</span></div>
     <p class="code"><span>0</span><span>4</span><span>8</span><span>12 wks</span></p>
   </div>
-  {vs === 'b' ? (
-    <div class="score" role="table" aria-label="Hiring, an agency and a forward deployed engineer, compared">
-      <div role="row" class="score-hd"><span role="columnheader"></span>{FDE.versus.map(x => <span role="columnheader" class:list={[x.art === 'fde' && 'us']}>{x.art === 'fde' && <em class="pick">Our pick</em>}{x.h}</span>)}</div>
-      {FDE.score.map(r => <div role="row"><span role="rowheader">{r.k}</span>{r.v.map((c, i) => <span role="cell" class:list={[i === 2 && 'us', c.ok ? 'ok' : 'no']}><b aria-label={c.ok ? 'Good' : 'Not good'}>{c.ok ? '✓' : '✕'}</b>{c.t}</span>)}</div>)}
-    </div>
-  ) : (
-    <div class:list={['cards', 'vs', vs === 'c' && 'vs-c']}>{FDE.versus.map(x => <article class:list={['card', x.art === 'fde' ? 'us' : 'other']}>{x.art === 'fde' && vs === 'c' && <em class="pick">Our pick</em>}<div class="vs-art"><Art name={x.art} />{x.art !== 'fde' && vs === 'c' && <svg class="vs-x" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M12 14L88 86M88 12L14 88" stroke="#FF5A1F" stroke-width="7" stroke-linecap="round" fill="none" filter="url(#spray)" /></svg>}</div><div><h3>{x.h}</h3><ul>{x.p.map(t => <li>{t}</li>)}</ul></div></article>)}</div>
-  )}
+  <div class="cards vs vs-c">{FDE.versus.map(x => <article class:list={['card', x.art === 'fde' ? 'us' : 'other']}>{x.art === 'fde' && <em class="pick">Our pick</em>}<div class="vs-art"><Art name={x.art} />{x.art !== 'fde' && <svg class="vs-x" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M12 14L88 86M88 12L14 88" stroke="#FF5A1F" stroke-width="7" stroke-linecap="round" fill="none" filter="url(#spray)" /></svg>}</div><div><h3>{x.h}</h3><ul>{x.p.map(t => <li>{t}</li>)}</ul></div></article>)}</div>
 </section>
 
 <section class="band" aria-labelledby="s03h">
@@ -144,23 +137,12 @@ tbody th{font-weight:800}tbody td:last-child{background:var(--acid);font-weight:
 @media(max-width:999px){.wk .none{display:none}}
 @media(min-width:1000px){.wk{grid-template-columns:repeat(5,1fr);gap:10px;grid-template-rows:auto repeat(3,auto)}.wk li{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:0}.wk dl{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0}.wk .none{border-left-color:transparent;background:repeating-linear-gradient(135deg,transparent 0 7px,rgba(14,14,14,.08) 7px 9px)}}
 .pick{position:absolute;z-index:2;font:900 24px/1 var(--head);font-style:normal;text-transform:uppercase;background:var(--acid);color:var(--ink);padding:7px 12px 4px;transform:rotate(-4deg);box-shadow:0 0 14px 4px rgba(205,224,48,.5)}
-/* C: the two others crossed out, ours bigger */
+/* Section 02: the two others crossed out, ours bigger */
 .vs-c .card{position:relative}.vs-art{position:relative}
 .vs-x{position:absolute;inset:8% 22%;width:56%;height:84%;overflow:visible}
 .vs-c .other{opacity:.72}.vs-c .other h3{text-decoration:line-through .08em var(--cross)}
 .vs-c .us .pick{top:-16px;right:-8px}
 @media(min-width:900px){.vs-c{grid-template-columns:.85fr .85fr 1.3fr;align-items:end}.vs-c .us h3{font-size:44px}.vs-c .us li{font-size:19px}}
-/* B: a scorecard */
-.score{background:var(--chalk);box-shadow:0 0 0 1.5px var(--joint);display:grid}
-.score>div{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1.5px solid var(--hair)}
-.score>div>span:first-child{grid-column:1/-1;font:800 15px/1.2 var(--cond);text-transform:uppercase;letter-spacing:.02em;padding:12px 12px 0;color:var(--mute)}
-@media(min-width:800px){.score>div{grid-template-columns:200px 1fr 1fr 1.25fr}.score>div>span:first-child{grid-column:auto;padding:14px;color:var(--ink)}}
-.score span{padding:12px;font:450 16px/1.35 var(--cond)}
-.score .score-hd span{font:900 clamp(22px,2.4vw,32px)/1 var(--head);text-transform:uppercase;padding:18px 12px 12px;position:relative}
-.score .us{background:var(--acid);font-weight:650}
-.score .score-hd .us{background:var(--ink);color:var(--acid)}
-.score .score-hd .pick{top:-14px;left:10px;font-size:18px}
-.score b{display:inline-block;width:1.4em;font:900 18px/1 var(--cond)}.score .no{color:var(--mute)}.score .no b{color:var(--cross)}
 .offer{margin-top:28px}.offer .code{color:var(--acid)}.offer h3{color:var(--acid)}
 .offer .cta{background:var(--acid);color:var(--ink)}
 </style>
