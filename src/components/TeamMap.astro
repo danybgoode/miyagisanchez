@@ -1,0 +1,55 @@
+---
+// "Inside your team, not next to it": the engineer in the middle of the client's team, and the habits that connect them.
+// Pointing at (or focusing) a habit lights up the people it touches. `all` = the seven (/fde); without it, the four for the homepage.
+import { INSIDE } from '../data/offer';
+interface Props { all?: boolean }
+const { all = false } = Astro.props;
+const items = INSIDE.filter(x => all || x.home);
+const N: Record<string, [number, number, string, number]> = {
+  lead: [260, 56, 'Your lead', 130], devs: [92, 134, 'Devs', 96], design: [428, 134, 'Design', 106],
+  support: [96, 306, 'Support', 116], users: [428, 306, 'Users', 96], rituals: [260, 384, 'Standup · tracker', 196],
+};
+---
+<div class="tm">
+  <svg class="tm-map" viewBox="0 0 520 440" role="img" aria-label="A map of your company: our engineer in the middle, connected to your lead, devs, design, support, users, standup and tracker.">
+    <circle cx="260" cy="220" r="200" fill="none" stroke="#0E0E0E" stroke-width="3" stroke-dasharray="3 8" filter="url(#brush)" />
+    <text x="16" y="28" class="tm-c">YOUR COMPANY</text>
+    {Object.entries(N).map(([k, [x, y]]) => <line class="tm-e" data-k={k} x1="260" y1="220" x2={x} y2={y} />)}
+    {Object.entries(N).map(([k, [x, y, t, w]]) => <g class="tm-n" data-k={k}><rect x={x - w / 2} y={y - 22} width={w} height="44" /><text x={x} y={y + 6}>{t}</text></g>)}
+    <rect x="186" y="190" width="148" height="60" fill="#CDE030" filter="url(#spray)" />
+    <text x="260" y="231" class="tm-us">OUR ENGINEER</text>
+  </svg>
+  <ol class="tm-l">
+    {items.map((x, i) => <li tabindex="0" data-who={x.who.join(' ')} class={i === 0 ? 'on' : ''}><span class="num">{String(i + 1).padStart(2, '0')}</span><h3>{x.h}</h3><p>{x.p}</p></li>)}
+  </ol>
+</div>
+<script is:inline>
+  document.querySelectorAll('.tm').forEach(function (tm) {
+    var li = [].slice.call(tm.querySelectorAll('.tm-l li'));
+    function show(el) {
+      var who = el.dataset.who.split(' ');
+      li.forEach(function (x) { x.classList.toggle('on', x === el); });
+      tm.querySelectorAll('[data-k]').forEach(function (n) { n.classList.toggle('on', who.indexOf(n.dataset.k) > -1); });
+    }
+    li.forEach(function (x) { ['mouseenter', 'focus', 'click'].forEach(function (e) { x.addEventListener(e, function () { show(x); }); }); });
+    if (li[0]) show(li[0]);
+  });
+</script>
+<style>
+.tm{display:grid;gap:22px}
+@media(min-width:960px){.tm{grid-template-columns:1fr 1fr;gap:36px;align-items:start}}
+.tm-map{width:100%;height:auto;background:var(--chalk);box-shadow:0 0 0 1.5px var(--joint)}
+@media(min-width:960px){.tm-map{position:sticky;top:20px}}
+.tm-c{font:400 13px var(--mono);letter-spacing:.06em}
+.tm-e{stroke:var(--ink);stroke-width:2;opacity:.2;transition:opacity .2s,stroke-width .2s}.tm-e.on{opacity:1;stroke-width:5}
+.tm-n rect{fill:#fff;stroke:var(--ink);stroke-width:2.5;transition:fill .2s}.tm-n.on rect{fill:var(--ink)}
+.tm-n text{font:800 19px var(--cond);font-stretch:75%;text-anchor:middle;text-transform:uppercase}.tm-n.on text{fill:var(--acid)}
+.tm-us{font:900 25px var(--head);text-anchor:middle}
+.tm-l{list-style:none;display:grid;background:var(--slab);box-shadow:0 0 0 1.5px var(--joint)}
+.tm-l li{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;padding:16px 18px;border-top:1.5px solid var(--hair);cursor:default}.tm-l li:first-child{border-top:0}
+.tm-l .num{grid-row:span 2;width:42px;height:34px;font-size:20px;padding-top:3px;align-self:start}
+.tm-l h3{font:800 clamp(19px,1.8vw,22px)/1.2 var(--cond)}.tm-l p{font:450 17px/1.4 var(--cond);color:var(--ink2)}
+.tm-l li.on{box-shadow:inset 6px 0 0 var(--acid)}
+.tm-l li:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+@media(prefers-reduced-motion:reduce){.tm *{transition:none}}
+</style>

@@ -1,10 +1,10 @@
-// Contact beacon for the homepage A/B: the browser posts {"e":"contact_started"|"booking_completed"} here, and the worker
-// forwards it to Golden Frijoles as the visitor (the httpOnly db_vid cookie set by the homepage). Nothing else is accepted.
+// Beacon for the A/B tests: the browser posts {"e": one of ALLOWED} here, and the worker
+// forwards it to Golden Frijoles as the visitor (the httpOnly db_vid cookie set by the tested page). Nothing else is accepted.
 import type { APIRoute } from 'astro';
 import { growth, VID } from '../../lib/experiment';
 
 export const prerender = false;
-const ALLOWED = new Set(['contact_started', 'booking_completed']);
+const ALLOWED = new Set(['contact_started', 'booking_completed', 'studio_engaged', 'fde_engaged']);
 
 export const POST: APIRoute = async ({ request, cookies, locals }) => {
   const visitor = cookies.get(VID)?.value;

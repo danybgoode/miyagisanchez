@@ -1,0 +1,39 @@
+---
+// What the homepage and /fde share in the browser: the booking and contact buttons, the pinned button, and the A/B number.
+// `engaged`: the event sent once when someone clicks the hero's button or reaches #s02. Only sent when the page has a test.
+interface Props { page: string; note: string; engaged?: string; variant?: string }
+const { page, note, engaged = '', variant = '' } = Astro.props;
+---
+<button type="button" class="pin book-link" data-src="sticky">Book a call</button>
+<script is:inline define:vars={{ page, note, engaged, variant }}>
+(function () {
+  var w = window, sent = false;
+  var track = function (e, p) { if (w.dbTrack) w.dbTrack(e, Object.assign({ page: page }, p || {})); };
+  var engage = function (how) { if (!engaged || sent) return; sent = true; track(engaged, { source: how }); };
+  document.querySelectorAll('a.wa-link').forEach(function (a) {
+    if (variant) a.href = a.href + encodeURIComponent(' (' + variant + ')');
+    a.addEventListener('click', function () { track('whatsapp_click', { source: a.dataset.src }); });
+  });
+  document.querySelectorAll('.mail-link').forEach(function (a) { a.addEventListener('click', function () { track('email_click', { source: a.dataset.src }); }); });
+  document.querySelectorAll('[data-proj]').forEach(function (a) { a.addEventListener('click', function () { track('project_open', { project: a.dataset.proj }); }); });
+  document.querySelectorAll('.faq details').forEach(function (d, i) { d.querySelector('summary').addEventListener('click', function () { if (!d.open) track('faq_opened', { faq: i + 1 }); }); });
+  document.querySelectorAll('.book-link').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var src = b.dataset.src;
+      if (src === 'hero') engage('hero');
+      track('book_click', { source: src });
+      w.openBookingModal({ source: src, notes: (b.dataset.note || note) + (variant ? ' · came from ad ' + variant : ''), meta: { page: page } });
+    });
+  });
+  if (!('IntersectionObserver' in w)) return;
+  var mark = document.querySelector('#s02 .bandhd');
+  if (mark) { var m = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { m.disconnect(); engage('section-02'); } }); m.observe(mark); }
+  // The pinned button appears once the hero's button scrolls away, and steps aside where the page has its own.
+  var pin = document.querySelector('.pin'), vis = new Map();
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { vis.set(e.target, e.isIntersecting); });
+    pin.classList.toggle('on', ![].slice.call(vis.values()).some(Boolean) && w.scrollY > 300);
+  });
+  document.querySelectorAll('main .book-link').forEach(function (b) { io.observe(b); });
+})();
+</script>
