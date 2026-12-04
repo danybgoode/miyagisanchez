@@ -21,7 +21,7 @@ const F = fit(a as never), msgs = await messagesOf(e, id), sec = sectorOf(s(a.se
 const [mk, size] = s(a.revenue).split('-'), many = (opts: readonly (readonly [string, string, string])[], ks: string) => ks.split(',').filter(Boolean).map(x => label(opts, x, 0)).join(', ') || '—';
 const tz = zoneOf(a.timezone), now = Date.now(), e1 = firstSend(now, tz), slots = defaultSlots(e1);
 const cdmx = (ms: number) => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: DANIEL_TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(ms).map(x => [x.type, x.value])); return `${p.year}-${p.month}-${p.day}T${p.hour === '24' ? '00' : p.hour}:${p.minute}`; };
-const show = (v: unknown) => { const t = Date.parse(s(v)); return Number.isFinite(t) ? new Intl.DateTimeFormat('es-MX', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: DANIEL_TZ }).format(t) : '—'; };
+const show = (v: unknown) => { const t = typeof v === 'number' ? v : Date.parse(s(v)); return Number.isFinite(t) ? new Intl.DateTimeFormat('es-MX', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: DANIEL_TZ }).format(t) : '—'; };
 const preview = render('e1', a, { slots }, e1, e.CAL_LINK || CAL, e.DANIEL_WHATSAPP || '');
 const rows: [string, string][] = [
   ['Negocio', s(a.business) || '—'], ['Giro', [sec?.l[0], sec?.sub.length ? label(sec.sub, s(a.giro), 0) : s(a.giro_other)].filter(Boolean).join(' · ') || s(a.giro)],
