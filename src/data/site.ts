@@ -13,6 +13,7 @@ export const TWINS: Twin[] = [
   { en: '/', es: '/es' },
   { en: '/fde', es: '/es/fde' },
   { en: '/work', es: '/es/trabajo' },
+  { en: '/method', es: '/es/metodo' },
   ...CASES.map(c => ({ en: `/work/${c.slug}`, es: `/es/trabajo/${c.slug}` })),
   { en: '/en/businesses', es: '/negocios' },
   { en: '/en/tally', es: '/tally' },
@@ -43,12 +44,12 @@ export const NAV: Record<Lang, { home: string; tag: string; call: string; menu: 
 
 export const FOOT: Record<Lang, { h: string; links: Link[] }[]> = {
   en: [
-    { h: 'Studio', links: [{ href: '/', t: 'Product engineering' }, { href: '/fde', t: 'Forward deployed engineers' }, { href: '/work', t: 'Work' }, { href: '/en/businesses', t: 'For businesses in Mexico City' }] },
-    { h: 'Open call', links: [{ href: '/portfolio', t: 'The Bonsai Portfolio (USA)' }, { href: '/socios/en', t: 'Socios Bonsai (Mexico City)' }, { href: '/en/tally', t: 'Get your tally', tally: 'footer' }, { href: '/en/entrar', t: 'Open my tally', tally: 'enter' }] },
+    { h: 'Studio', links: [{ href: '/', t: 'Product engineering' }, { href: '/fde', t: 'Forward deployed engineers' }, { href: '/work', t: 'Work' }, { href: '/method', t: 'How we work' }, { href: '/en/businesses', t: 'For businesses in Mexico City' }] },
+    { h: 'Open call', links: [{ href: '/portfolio', t: 'The Bonsai Portfolio (USA)' }, { href: '/socios/en', t: 'Socios Bonsai (Mexico)' }, { href: '/en/tally', t: 'Get your tally', tally: 'footer' }, { href: '/en/entrar', t: 'Open my tally', tally: 'enter' }] },
   ],
   es: [
-    { h: 'Estudio', links: [{ href: '/es', t: 'Ingeniería de producto' }, { href: '/es/fde', t: 'Ingenieros en tu equipo' }, { href: '/es/trabajo', t: 'Trabajo' }, { href: '/negocios', t: 'Para negocios en CDMX' }] },
-    { h: 'Convocatoria', links: [{ href: '/socios', t: 'Socios Bonsai (CDMX)' }, { href: '/portfolio/es', t: 'The Bonsai Portfolio (EE. UU.)' }, { href: '/tally', t: 'Saca tu tally', tally: 'footer' }, { href: '/entrar', t: 'Entrar a mi tally', tally: 'enter' }] },
+    { h: 'Estudio', links: [{ href: '/es', t: 'Ingeniería de producto' }, { href: '/es/fde', t: 'Ingenieros en tu equipo' }, { href: '/es/trabajo', t: 'Trabajo' }, { href: '/es/metodo', t: 'Así trabajamos' }, { href: '/negocios', t: 'Para negocios en CDMX' }] },
+    { h: 'Convocatoria', links: [{ href: '/socios', t: 'Socios Bonsai (México)' }, { href: '/portfolio/es', t: 'The Bonsai Portfolio (EE. UU.)' }, { href: '/tally', t: 'Saca tu tally', tally: 'footer' }, { href: '/entrar', t: 'Entrar a mi tally', tally: 'enter' }] },
   ],
 };
 export const LEGAL: Record<Lang, Link[]> = {

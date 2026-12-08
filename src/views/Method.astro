@@ -1,0 +1,82 @@
+---
+// /method and /es/metodo: how we work, the page every How We Work post links to (campaign/how-we-work).
+// Rules: literal copy, every number checkable (git, the repositories, tally); our planning tools are "our tools".
+import Landing from '../layouts/Landing.astro';
+import { ORG } from '../data/offer';
+import { to, type Lang } from '../data/site';
+
+interface Props { lang?: Lang }
+const { lang = 'en' } = Astro.props;
+const es = lang === 'es', path = to(lang, '/method');
+const U = es ? {
+  title: 'Así trabajamos · Despacho Bonsai', d: 'Cómo construye software Despacho Bonsai con agentes de IA: qué anotamos antes de construir, cómo revisamos a los agentes, cómo prendemos los cambios y cómo sabemos si funcionaron.',
+  eyebrow: 'Método', h: 'Así trabajamos.',
+  p: 'Construimos software con agentes de IA. Los agentes escriben la mayor parte del código. Una persona decide qué construir, anota qué número debe cambiar y revisa en una fecha fija si cambió. Estas son las reglas que seguimos en todos nuestros proyectos.',
+  steps: [
+    ['Antes de construir, anotamos tres cosas', 'Qué número debe cambiar con este trabajo, de cuánto a cuánto, y en qué fecha lo vamos a revisar. Luego le damos un tamaño: chico, mediano o grande, medido en sesiones de trabajo de los agentes. Si el trabajo no cabe, hacemos el problema más chico.'],
+    ['Primero preguntamos si ya se puede hacer', 'Antes de construir algo nuevo revisamos si lo que ya existe lo resuelve. Muchas veces la respuesta es un ajuste o una función que ya teníamos.'],
+    ['Anotamos qué dejamos de hacer', 'Cada proyecto que aprobamos registra qué otros trabajos van a esperar por él. Así, al final, podemos preguntar si valió más que lo que desplazó.'],
+    ['Un agente construye y otro revisa', 'El agente que construye escribe un reporte de lo que hizo. Un segundo agente compara cada frase del reporte contra el código real. No puede publicar nada: solo puede decir qué no es cierto.'],
+    ['Lo nuevo se prende poco a poco', 'Primero para el 10% de las personas, luego para todas. Si algo falla, se apaga en segundos, sin publicar código nuevo. Con el mismo interruptor hacemos pruebas A/B.'],
+    ['Cada proyecto termina con un veredicto', 'En la fecha anotada comparamos el resultado contra la meta: funcionó, no funcionó o todavía no sabemos. Que algo esté terminado no dice si funcionó.'],
+    ['Publicamos los errores', 'Cada error que nos cuesta algo deja una regla escrita. Las compartimos cada semana, junto con los números reales.'],
+  ],
+  numsH: 'Los números', nums: [['Más de 3,800', 'cambios desde abril de 2026, en 10 proyectos'], ['7', 'proyectos funcionando en un solo servidor'], ['32 de 34', 'proyectos con resultado pendiente de leer: los estamos leyendo']],
+  workH: 'Lo que hemos construido así', work: 'Dineros, Miyagi Sánchez, tally, Panfleto, Horrorific-oh! y las herramientas con las que planeamos y revisamos cada cambio.', workLink: 'Ver el trabajo',
+  ownH: '¿Tienes un negocio?', own: 'Así trabajaríamos con el tuyo. Con Socios Bonsai ponemos hasta $200,000 en tecnología, tú pagas $0 y ganamos hasta el 5% de lo que crezcas, solo si creces. Convocatoria abierta hasta el 29 de enero.', ownLink: 'Conoce Socios Bonsai', ownHref: '/socios',
+  follow: 'Cada semana publicamos cómo trabajamos en Instagram, Facebook, TikTok, YouTube, LinkedIn y X.',
+} : {
+  title: 'How we work · Despacho Bonsai', d: 'How Despacho Bonsai builds software with AI agents: what we write down before building, how we check the agents, how we switch changes on, and how we know whether they worked.',
+  eyebrow: 'Method', h: 'How we work.',
+  p: 'We build software with AI agents. Agents write most of the code. A person decides what to build, writes down the number it should move, and checks on a set date whether it moved. These are the rules we follow on every project.',
+  steps: [
+    ['Before we build, we write down three things', 'The number the work should move, the target, and the date we will check it. Then we give it a size: small, medium or large, measured in agent working sessions. If the work does not fit, we make the problem smaller.'],
+    ['First we ask whether we can already do it', 'Before building something new we check whether what exists already solves it. Often the answer is a setting or a feature we already had.'],
+    ['We record what we chose not to do', 'Every project we approve records the work that will wait because of it. When it ends, we can ask whether it was worth more than what it displaced.'],
+    ['One agent builds, another checks', 'The building agent writes a report of what it did. A second agent checks every claim in that report against the real code. It cannot merge, push or deploy. It can only say which claims are not true.'],
+    ['New things are switched on gradually', 'First for 10% of people, then for everyone. If something goes wrong, it is switched off in seconds, with no new deploy. The same switch runs A/B tests.'],
+    ['Every project ends with a verdict', 'On the date we wrote down, we compare the result with the target: it worked, it did not, or we cannot tell yet. "It shipped" is not a result.'],
+    ['We publish our mistakes', 'Every mistake that costs us something leaves a written rule. We share them every week, together with the real numbers.'],
+  ],
+  numsH: 'The numbers', nums: [['3,800+', 'changes since April 2026, across 10 repositories'], ['7', 'projects running on one server'], ['32 of 34', 'projects whose result has not been read yet: we are reading them']],
+  workH: 'What we built this way', work: 'Dineros, Miyagi Sánchez, tally, Panfleto, Horrorific-oh!, and the tools we use to plan and check every change.', workLink: 'See the work',
+  ownH: 'Own a business in the US?', own: 'This is how we would work with yours. With The Bonsai Portfolio we put in up to $40,000 of engineering, you pay $0, and we earn up to 5% of new profit, only if you grow. Applications close on January 29.', ownLink: 'See The Bonsai Portfolio', ownHref: '/portfolio',
+  follow: 'Every week we post how we work on LinkedIn, X, YouTube, Instagram, Facebook and TikTok.',
+};
+const schema = [{ '@context': 'https://schema.org', '@type': 'Article', headline: U.h, description: U.d, inLanguage: es ? 'es-MX' : 'en', url: ORG.url + path, publisher: { '@id': `${ORG.url}/#org` } }];
+---
+<Landing lang={lang} title={U.title} description={U.d} path={path} schema={schema}>
+  <main class="legal case method">
+    <div class="code">{U.eyebrow}</div>
+    <h1 class="cond grit">{U.h}</h1>
+    <p class="intro">{U.p}</p>
+    {U.steps.map(([h, p], i) => (
+      <section>
+        <h2><span class="num">{String(i + 1).padStart(2, '0')}</span>{h}</h2>
+        <p>{p}</p>
+      </section>
+    ))}
+    <section class="nums">
+      <h2>{U.numsH}</h2>
+      <ul>{U.nums.map(([n, t]) => <li><b>{n}</b><span>{t}</span></li>)}</ul>
+    </section>
+    <section>
+      <h2>{U.workH}</h2>
+      <p>{U.work}</p>
+      <p class="fine"><a href={to(lang, '/work')}>{U.workLink} →</a></p>
+    </section>
+    <section>
+      <h2>{U.ownH}</h2>
+      <p>{U.own}</p>
+      <p class="fine"><a href={U.ownHref}>{U.ownLink} →</a></p>
+    </section>
+    <p class="intro" style="margin-top:22px">{U.follow}</p>
+  </main>
+</Landing>
+
+<style is:global>
+.method .nums ul{list-style:none;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:10px;padding:0}
+.method .nums li{display:flex;flex-direction:column;gap:4px}
+.method .nums b{font:900 clamp(34px,5vw,52px)/1 var(--head);text-transform:uppercase}
+.method .nums span{font:450 16px/1.4 var(--cond);color:var(--ink2)}
+</style>
