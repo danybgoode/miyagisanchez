@@ -1,6 +1,6 @@
 """DB Fayre, the headline face: Archivo Condensed Black with every outline resampled and pushed in or out by slow plus fine
 noise, so the stems get the uneven, inked edges of letterpress wood type. Archivo is SIL OFL; the output is renamed, as the OFL requires.
-Source: https://github.com/google/fonts/tree/main/ofl/archivo (gtm/agentic-pm/brand/tools/bastard.py downloads it to tools/fontsrc)
+Source: https://github.com/google/fonts/tree/main/ofl/archivo (scripts/brand/bastard.py downloads it to scripts/brand/fontsrc)
 Usage: python woodtype.py "Archivo[wdth,wght].ttf" ../../public/fonts/DBFayre.woff2 "DB Fayre" 62 900
 (needs: pip install fonttools brotli)"""
 import sys, math, random
