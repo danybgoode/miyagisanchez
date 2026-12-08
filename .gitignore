@@ -24,3 +24,5 @@ reports/
 # campaign working files and reference images (local only)
 campaign/
 references/
+# the project card's private half (admin URLs, contacts)
+project.private.json
