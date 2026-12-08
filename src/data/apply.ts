@@ -10,6 +10,7 @@ export type Market = 'mx' | 'us';
 export type Lang = 'es' | 'en';
 export type Hero = 'poster' | 'places';
 export const PLACES = 5;
+export const CLOSES = '2027-01-29';
 
 export const PATHS: Record<Market, Record<Lang, string>> = { mx: { es: '/socios', en: '/socios/en' }, us: { es: '/portfolio/es', en: '/portfolio' } };
 /** A market's page in a language, or its page for one kind of business. */
@@ -37,7 +38,10 @@ export function offer(market: Market, lang: Lang, left = PLACES, now = new Date(
   const cap = mx ? t(['$200,000', 'MX$200,000']) : t(['US$40,000', '$40,000']);
   const name = mx ? 'Socios Bonsai' : 'The Bonsai Portfolio', place = mx ? t(['México', 'Mexico']) : t(['Estados Unidos', 'United States']);
   const deal = t(['Ganamos hasta el 5% de lo que crezcas, y solo si creces.', 'We earn up to 5% of the growth, and only if you grow.']);
-  const leftT = left > 0 ? t([left === 1 ? `Queda 1 de ${PLACES} lugares` : `Quedan ${left} de ${PLACES} lugares`, `${left} of ${PLACES} places left`]) : t(['Los 5 lugares están tomados: aplica para la siguiente ronda', 'All 5 places are taken: apply for the next round']);
+  // Round 1 closes Fri 29 Jan 2027 (owner, 7 Dec 2026): the date shows beside the places until that day ends in Mexico City.
+  const ymd = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City' }).format(now), closeT = ymd <= CLOSES ? t(['Cierra el 29 de enero', 'Closes Jan 29']) : '';
+  const leftT0 = left > 0 ? t([left === 1 ? `Queda 1 de ${PLACES} lugares` : `Quedan ${left} de ${PLACES} lugares`, `${left} of ${PLACES} places left`]) : t(['Los 5 lugares están tomados: aplica para la siguiente ronda', 'All 5 places are taken: apply for the next round']);
+  const leftT = closeT && left > 0 ? `${leftT0} · ${closeT}` : leftT0;
   const path = pathOf(market, lang, R), word = R ? t(R.word).replace('|', ' ') : '', pays = t(['Tú pagas $0.', 'You pay $0.']);
   const share = `https://despachobonsai.com${path}?utm_source=${lang === 'es' ? 'whatsapp' : 'share'}&utm_medium=share&utm_campaign=pasalo`;
   return {
@@ -50,7 +54,7 @@ export function offer(market: Market, lang: Lang, left = PLACES, now = new Date(
     placesH: left === 1 ? t(['Queda un lugar. Puede ser tuyo.', 'One place left. It could be yours.']) : t([`${left === 5 ? 'Cinco' : left} lugares. Uno puede ser tuyo.`, `${left === 5 ? 'Five' : left} places. One could be yours.`]),
     placesP: R ? `${t(R.p)} ${t([`Hasta ${cap} en tecnología para cada negocio.`, `Up to ${cap} of technology for each business.`])} ${pays} ${deal}` : t([`Hasta ${cap} en tecnología para cada negocio. Tú pagas $0. ${deal}`, `Up to ${cap} of technology for each business. You pay $0. ${deal}`]),
     you: t(['¿Tú?', 'You?']), taken: t(['Tomado', 'Taken']),
-    q1: t(['¿Qué negocio tienes?', 'What’s your business?']), qk: R && t(R.q), others: t(['Tengo otro negocio', 'I have a different business']), q1p: t(['Tócalo y empiezas a aplicar. Son 2 minutos.', 'Tap it and you’ve started applying. It takes 2 minutes.']), apply: t(['Aplicar', 'Apply']),
+    q1: t(['¿Qué negocio tienes?', 'What’s your business?']), qk: R && t(R.q), others: t(['Tengo otro negocio', 'I have a different business']), q1p: t(['Tócalo y empiezas a aplicar. Son 2 minutos.', 'Tap it and you’ve started applying. It takes 2 minutes.']) + (closeT ? ` ${closeT}.` : ''), apply: t(['Aplicar', 'Apply']),
     putsH: t(['Lo que ponemos', 'What we put in']),
     puts: [
       { h: t(['Tu sistema', 'Your system']), v: v[0], p: t(R?.sys ?? ['Lo que más te estorba, resuelto y conectado a lo que ya usas. Se construye en 90 días.', 'The thing most in your way, fixed and connected to what you already use. Built in 90 days.']) },
