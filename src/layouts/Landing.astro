@@ -81,8 +81,9 @@ const CAL = { link: 'despachobonsai/bonsaidiscovery', ns: 'bonsaidiscovery', url
   <link rel="preload" href="/fonts/Archivo-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href={paper ? '/fonts/DBMatriz.woff2' : '/fonts/DBFayre.woff2'} as="font" type="font/woff2" crossorigin>
   {schema.map(s => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
-  <!-- Google Tag Manager -->
-  <script is:inline>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  <!-- Google Tag Manager (GA4, Clarity, UET, Meta Pixel). Skipped on a local dev server: localhost visits were showing
+       up as sessions in Clarity (2026-12-08 audit). -->
+  <script is:inline>if(!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
   new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
   j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
