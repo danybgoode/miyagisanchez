@@ -1,0 +1,36 @@
+{
+  "schema": "gf-project/1",
+  "id": "despachobonsai",
+  "name": "Despacho Bonsai",
+  "summary": "",
+  "folder": "landingdespacho",
+  "tenant": "despachobonsai",
+  "recipe": null,
+  "urls": {
+    "public": [
+      {
+        "label": "Site",
+        "url": "https://despachobonsai.com"
+      }
+    ],
+    "admin": []
+  },
+  "repos": [
+    {
+      "repo": "danybgoode/miyagisanchez",
+      "role": "app",
+      "url": "https://github.com/danybgoode/miyagisanchez"
+    }
+  ],
+  "contacts": [],
+  "env": [
+    {
+      "where": "Cloudflare",
+      "note": "wrangler secrets"
+    },
+    {
+      "where": "GitHub Actions",
+      "note": "repository secrets and variables"
+    }
+  ]
+}
