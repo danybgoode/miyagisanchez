@@ -12,8 +12,8 @@ dist/
 .wrangler/
 .dev.vars*
 
-# font sources downloaded by gtm/agentic-pm/brand/tools/bastard.py
-gtm/agentic-pm/brand/tools/fontsrc/
+# font sources downloaded by scripts/brand/bastard.py
+scripts/brand/fontsrc/
 # Strategy files are the maker's own. To commit them, change the next line to !Roadmap/00-strategy/
 Roadmap/00-strategy/
 
