@@ -1,0 +1,17 @@
+---
+// "Before the studio, our people built…": one sentence in wood type, companies set in black, the close sprayed.
+// Copy: BUILT in src/data/offer.ts, BUILT_ES in offer.es.ts ([x] = company or city, {x} = the sprayed close).
+import { BUILT } from '../data/offer';
+import { BUILT_ES } from '../data/offer.es';
+import type { Lang } from '../data/site';
+
+interface Props { lang?: Lang }
+const { lang = 'en' } = Astro.props;
+const parts = (lang === 'es' ? BUILT_ES : BUILT).split(/(\[[^\]]+\]|\{[^}]+\})/).filter(Boolean);
+---
+<p class="built-s grit">{parts.map(x => x.startsWith('[') ? <span class="co">{x.slice(1, -1)}</span> : x.startsWith('{') ? <span class="sprayed">{x.slice(1, -1)}</span> : x)}</p>
+
+<style>
+.built-s{font-size:clamp(27px,3.5vw,50px);line-height:1.1;max-width:1120px;margin-top:56px}
+.co{background:var(--ink);color:var(--chalk,#F1EFE8);padding:0 .12em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+</style>

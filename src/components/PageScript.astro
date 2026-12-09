@@ -16,6 +16,7 @@ const { page, note, engaged = '', variant = '', lang = 'en' } = Astro.props;
   });
   document.querySelectorAll('.mail-link').forEach(function (a) { a.addEventListener('click', function () { track('email_click', { source: a.dataset.src }); }); });
   document.querySelectorAll('[data-proj]').forEach(function (a) { a.addEventListener('click', function () { track('project_open', { project: a.dataset.proj }); }); });
+  document.querySelectorAll('[data-live]').forEach(function (a) { a.addEventListener('click', function () { track('project_live', { project: a.dataset.live }); }); });
   document.querySelectorAll('.faq details').forEach(function (d, i) { d.querySelector('summary').addEventListener('click', function () { if (!d.open) track('faq_opened', { faq: i + 1 }); }); });
   document.querySelectorAll('.book-link').forEach(function (b) {
     b.addEventListener('click', function () {

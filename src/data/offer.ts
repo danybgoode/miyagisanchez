@@ -35,14 +35,20 @@ export type Hero = { h1: string; spray: string; sub: string };
 
 /** Where our people have built products before: names only, set in type (no logos). From the founder's public CV;
  *  add the engineers' companies as they join. */
-export const BUILT_AT = ['AB InBev', 'Linio · Falabella', 'Grupo Bimbo', 'Telmex', 'Wagento', 'Nolte', 'MagmaLabs'] as const;
+/** Where our people built before the studio, told as one sentence (homepage section 04 and /work). [x] = a company or
+ *  city, set in black; {x} = the sprayed close. Facts: the founder's public CV; never name the person. Spanish: BUILT_ES. */
+export const BUILT = 'Before the studio, our people built the global rewards platform at [AB InBev], a reviews system used across [Falabella]’s e-commerce, bitcoin remittances at [Telmex] back in 2012, and ran product teams in [New York] and [Mexico City]. {Now we build our own.}';
 
-/** The four products we run. Facts and ship logs: src/data/work.ts. */
+/** The seven products we run. Facts and ship logs: src/data/work.ts. The homepage pastes them up in this order, the
+ *  `big` ones first and larger. `proof` = [the highlighted figure, the rest of the line]; every one is checkable. */
 export const WORK = [
-  { slug: 'dineros', name: 'Dineros', kind: 'Data product', p: 'Mexico’s public spending in plain Spanish, built from official data.', url: 'https://dineros.despachobonsai.com' },
-  { slug: 'miyagi-sanchez', name: 'Miyagi Sánchez', kind: 'Marketplace', p: 'Describe what you sell, get a shop. No commission.', url: 'https://miyagisanchez.com' },
-  { slug: 'golden-frijoles', name: 'Golden Frijoles', kind: 'AI product practice', p: 'Plan with agents, ship, and see whether it worked.', url: 'https://goldenfrijoles.com' },
-  { slug: 'tally', name: 'tally', kind: 'Analytics and reliability', p: 'Our own analytics and uptime, with no cookies.', url: 'https://tally.goldenfrijoles.com' },
+  { slug: 'miyagi-sanchez', name: 'Miyagi Sánchez', kind: 'Marketplace', p: 'Describe what you sell, get a shop. No commission.', proof: ['1,000+', 'changes shipped since June 2026'], url: 'https://miyagisanchez.com', big: true },
+  { slug: 'golden-frijoles', name: 'Golden Frijoles', kind: 'AI product practice', p: 'Plan with agents, ship, and see whether it worked.', proof: ['1,800+', 'changes since July 2026, public on GitHub'], url: 'https://goldenfrijoles.com', big: true },
+  { slug: 'panfleto', name: 'Panfleto', kind: 'News product', p: 'A daily newspaper for Mexico: the desk, its CMS, and a reader that builds your own edition.', proof: ['24 h', 'of news from sources the desk checks, ranked by how many outlets ran it'], url: 'https://panfleto.com.mx', big: true },
+  { slug: 'dineros', name: 'Dineros', kind: 'Data product', p: 'Mexico’s public spending in plain Spanish, built from official data.', proof: ['Every figure', 'links to the file it came from'], url: 'https://dineros.despachobonsai.com', big: false },
+  { slug: 'tally', name: 'tally', kind: 'Analytics and reliability', p: 'Our own analytics and uptime, with no cookies.', proof: ['A dozen', 'of our projects run on it'], url: 'https://tally.goldenfrijoles.com', big: false },
+  { slug: 'horrorificoh', name: 'Horrorific-oh!', kind: 'Browser horror game', p: 'Horror that lives on the internet: startup sites that seem real, until you sign up.', proof: ['10', 'made-up companies and a story mode, in English and Spanish'], url: 'https://horrorificoh.com', big: false },
+  { slug: 'battle-for-la-roma', name: 'Battle for La Roma', kind: 'Strategy game', p: 'Real-time strategy in a satirical Mexico City. The rent goes up on its own.', proof: ['5', 'maps, 3 campaign chapters and private online rooms'], url: 'https://battle-for-la-roma.pages.dev', big: false },
 ] as const;
 
 /** What clients ask for now. The homepage shows it as four pictures, /fde as a table. */
@@ -85,7 +91,7 @@ export const STUDIO = {
   /** Homepage A/B (src/lib/experiment.ts): understanding the business against running our own products. */
   heroes: {
     business: { h1: 'Product engineers who get the business.', spray: 'get the business.', sub: 'A product engineering studio in Mexico City. Senior engineers who join your team, learn how the work actually gets done, and ship it with AI.' },
-    products: { h1: 'We run our own products. Then we help build yours.', spray: 'help build yours.', sub: 'A product engineering studio with four live products of its own. Our engineers join your team with the same habits: talk to users, ship small, check it worked.' },
+    products: { h1: 'We run our own products. Then we help build yours.', spray: 'help build yours.', sub: 'A product engineering studio with seven live products of its own. Our engineers join your team with the same habits: talk to users, ship small, check it worked.' },
   } satisfies Record<string, Hero>,
   ways: [
     { art: 'team', h: 'Forward deployed, on demand', p: 'A senior product engineer in your team, by the month. Your standup, your repo, your review.', href: '/fde', cta: 'How it works' },
