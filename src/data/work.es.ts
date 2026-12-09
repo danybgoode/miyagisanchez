@@ -72,9 +72,62 @@ const ES: Record<string, Es> = {
     ],
     learned: 'La pregunta útil no es “cuántos visitantes”. Es “lo que pagamos, en dinero o en tiempo, ¿produjo el resultado para el que lo pagamos?”. Arma el libro de cuentas alrededor de eso y la mayoría de los tableros sobra.',
   },
+  'panfleto': {
+    kind: 'Producto de noticias',
+    answer: 'Panfleto es un periódico digital diario para México: una portada editorial hecha con las noticias de las últimas 24 horas, el CMS donde trabaja la redacción y un lector donde cualquiera arma su propia edición con las fuentes que elige.',
+    problem: 'Seguir las noticias en México son una docena de pestañas, un feed que decide por ti y anuncios entre cada párrafo. Las fuentes son buenas; leerlas no lo es.',
+    bet: 'Una portada que muestra lo que varios medios coinciden en que es noticia, y un lector que es tuyo: tus fuentes, en el orden en que pasaron, sin algoritmo y sin anuncios.',
+    shipped: [
+      'El periódico: la Edición Panfleto, las historias de las últimas 24 horas de fuentes que verifica la redacción, con las que publicaron varios medios hasta arriba y una línea que explica por qué está cada una.',
+      'La redacción: un CMS en Payload con roles, invitaciones al equipo, avisos de asignación, vista previa de borradores y almacenamiento de medios, para publicar sin tocar código.',
+      'El lector: una versión alojada del Miniflux de código abierto que acomoda los feeds nuevos por sección, deja fuera las publicaciones patrocinadas, trae el artículo completo, muestra los comentarios de Hacker News ahí mismo y empieza cada cuenta con 16 feeds seleccionados.',
+      'Un servidor MCP que lleva tus feeds a cualquier asistente de IA.',
+    ],
+    proof: [
+      'En vivo en panfleto.com.mx, actualizado al minuto.',
+      'La app editorial y el lector son públicos en GitHub.',
+      'El lector corre en un solo servidor ARM pequeño, con respaldo de la base de datos cada noche.',
+    ],
+    learned: 'Limpiar un artículo es trabajo de cada medio. Cada regla que quita elementos de la página lleva una prueba con un artículo real donde esas mismas palabras sí son contenido; si no, termina borrando la noticia.',
+  },
+  'horrorificoh': {
+    kind: 'Juego de terror en el navegador',
+    answer: 'Horrorific-oh! hace terror que vive en internet: un fondo de inversión familiar y sus diez startups, cada una un sitio que parece un producto real hasta que te registras, más un modo historia. Gratis en el navegador, en inglés y español.',
+    problem: 'Ya vivimos dentro de landing pages, tableros y pantallas de pago. Los juegos de terror casi nunca lo usan: te piden descargar algo y entrar a otro mundo, en vez de voltear el que usas todos los días.',
+    bet: 'Si los primeros diez minutos son simplemente un buen producto, el giro pega más fuerte. Cada empresa copia el lenguaje de diseño de una categoría de startups (nunca el de una empresa real), y luego el producto empieza a querer algo.',
+    shipped: [
+      'Mere Capital, Fondo I: un fondo fundado en 1897 y diez empresas (seguros, citas, investigación médica, predicciones y más), cada una con su historia, sus acertijos y sus finales.',
+      'Hale & Heirs, un modo historia que se juega del otro lado del vidrio.',
+      'Una sola credencial para todas las empresas con solo un nombre, el correo es opcional, y el avance guardado te sigue.',
+      'Seguridad desde el diseño: Escape dos veces para salir en cualquier momento, un modo calma, y cámara, micrófono y notificaciones solo si los activas, con un camino completo sin ellos.',
+    ],
+    proof: [
+      'En vivo en horrorificoh.com, con el juego en mere.horrorificoh.com.',
+      'El inglés y el español de México salen juntos, en cada empresa y cada pantalla.',
+    ],
+    learned: 'Empresas falsas que parecen reales pueden leerse como phishing. Por eso las partes abiertas a los buscadores se eligen una por una, y cada pantalla lleva el enlace a la credencial del juego y el cambio de idioma.',
+  },
+  'battle-for-la-roma': {
+    kind: 'Juego de estrategia',
+    answer: 'Battle for La Roma es un juego de estrategia en tiempo real en una Ciudad de México ficticia y satírica: arma un bando regional, haz crecer su economía, sube cuatro edades y pelea por las colonias de la ciudad. Gratis en el navegador y en macOS.',
+    problem: 'La estrategia en tiempo real clásica tiene un público fiel y casi ningún juego nuevo en un lugar que reconozca. La Ciudad de México, con sus rentas, sus azoteas y la gente que llega de cada estado, era un mapa que nadie había hecho.',
+    bet: 'La profundidad de un RTS clásico con personajes, bandos y escenario originales, hecho en un motor de código abierto y lanzado primero al navegador, para que cualquiera juegue desde un enlace.',
+    shipped: [
+      'Cinco mapas para un jugador, tres capítulos de campaña, victoria por Maravilla en cada mapa y dos contra dos en solitario.',
+      'Salas privadas en línea que los jugadores crean y comparten con un código.',
+      'Bandos regionales y cuatro edades, del cuarto de azotea a la colonia entera, en Godot.',
+      'Una sola versión pública para navegador y macOS en itch.io, y una página en inglés y español.',
+    ],
+    proof: [
+      'Se puede jugar hoy, gratis, en el navegador y en macOS.',
+      'El código es público en GitHub, con más de 400 cambios desde octubre de 2026.',
+      'La versión pública todavía no manda eventos de juego, así que no hay un número medido de jugadores; lo decimos en vez de adivinar.',
+    ],
+    learned: 'Un juego deja muy claro cuándo no has medido algo. Decir en público “todavía no hay cohorte” es mejor que un número sacado de nuestras propias pruebas.',
+  },
 };
 
-/** The four ship logs in `lang`. A product without its Spanish text fails the build. */
+/** The ship logs in `lang`. A product without its Spanish text fails the build. */
 export const casesIn = (lang: 'en' | 'es'): Case[] => lang === 'en' ? CASES : CASES.map(c => {
   if (!ES[c.slug]) throw new Error(`No Spanish ship log for ${c.slug}: add it to src/data/work.es.ts`);
   return { ...c, ...ES[c.slug] };

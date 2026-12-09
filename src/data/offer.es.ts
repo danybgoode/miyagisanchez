@@ -8,12 +8,18 @@ export const ORG_ES = {
   hours: 'Lunes a viernes, 9 a 18 h, Ciudad de México',
 } as const;
 
-export const WORK_ES: Record<string, { kind: string; p: string }> = {
-  'dineros': { kind: 'Producto de datos', p: 'El gasto público de México en español claro, hecho con datos oficiales.' },
-  'miyagi-sanchez': { kind: 'Marketplace', p: 'Describe lo que vendes y ten tu tienda. Sin comisión.' },
-  'golden-frijoles': { kind: 'Práctica de producto con IA', p: 'Planea con agentes, lanza y comprueba si funcionó.' },
-  'tally': { kind: 'Analítica y monitoreo', p: 'Nuestra propia analítica y monitoreo, sin cookies.' },
+export const WORK_ES: Record<string, { kind: string; p: string; proof: readonly [string, string] }> = {
+  'miyagi-sanchez': { kind: 'Marketplace', p: 'Describe lo que vendes y ten tu tienda. Sin comisión.', proof: ['1,000+', 'cambios lanzados desde junio de 2026'] },
+  'golden-frijoles': { kind: 'Práctica de producto con IA', p: 'Planea con agentes, lanza y comprueba si funcionó.', proof: ['1,800+', 'cambios desde julio de 2026, públicos en GitHub'] },
+  'panfleto': { kind: 'Producto de noticias', p: 'Un periódico diario para México: la redacción, su CMS y un lector que arma tu propia edición.', proof: ['24 h', 'de noticias de fuentes que verifica la redacción, ordenadas por cuántos medios las publicaron'] },
+  'dineros': { kind: 'Producto de datos', p: 'El gasto público de México en español claro, hecho con datos oficiales.', proof: ['Cada cifra', 'enlaza al archivo de donde salió'] },
+  'tally': { kind: 'Analítica y monitoreo', p: 'Nuestra propia analítica y monitoreo, sin cookies.', proof: ['Una docena', 'de nuestros proyectos corren en ella'] },
+  'horrorificoh': { kind: 'Juego de terror en el navegador', p: 'Terror que vive en internet: sitios que parecen startups reales, hasta que te registras.', proof: ['10', 'empresas inventadas y un modo historia, en inglés y español'] },
+  'battle-for-la-roma': { kind: 'Juego de estrategia', p: 'Estrategia en tiempo real en una Ciudad de México satírica. La renta sube sola.', proof: ['5', 'mapas, 3 capítulos de campaña y salas privadas en línea'] },
 };
+
+/** BUILT in Spanish: same markers. */
+export const BUILT_ES = 'Antes del estudio, nuestra gente construyó la plataforma global de recompensas de [AB InBev], un sistema de reseñas usado en todo el e-commerce de [Falabella], remesas con bitcoin en [Telmex] desde 2012, y dirigió equipos de producto en [Nueva York] y la [Ciudad de México]. {Ahora construimos los nuestros.}';
 
 export const SHIFT_ES = {
   was: 'Desarrollador “backend senior”',
@@ -50,7 +56,7 @@ export const STUDIO_ES = {
   wa: 'Hola, quiero platicar sobre ingeniería de producto para mi equipo.',
   heroes: {
     business: { h1: 'Ingenieros de producto que entienden el negocio.', spray: 'entienden el negocio.', sub: ORG_ES.oneLiner },
-    products: { h1: 'Operamos nuestros productos. Luego te ayudamos con el tuyo.', spray: 'con el tuyo.', sub: 'Un estudio de ingeniería de producto con cuatro productos propios en vivo. Nuestros ingenieros llegan a tu equipo con las mismas costumbres: hablar con usuarios, lanzar en chico, comprobar que funcionó.' },
+    products: { h1: 'Operamos nuestros productos. Luego te ayudamos con el tuyo.', spray: 'con el tuyo.', sub: 'Un estudio de ingeniería de producto con siete productos propios en vivo. Nuestros ingenieros llegan a tu equipo con las mismas costumbres: hablar con usuarios, lanzar en chico, comprobar que funcionó.' },
   } satisfies Record<string, Hero>,
   ways: [
     { art: 'team', h: 'Un ingeniero en tu equipo', p: 'Un ingeniero de producto senior en tu equipo, por mes. Tu daily, tu repo, tu revisión.', href: '/es/fde', cta: 'Cómo funciona' },

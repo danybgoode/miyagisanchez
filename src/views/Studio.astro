@@ -6,7 +6,8 @@ import Art from '../components/Art.astro';
 import PageScript from '../components/PageScript.astro';
 import PrintDefs from '../components/PrintDefs.astro';
 import TeamMap from '../components/TeamMap.astro';
-import { ORG, SOCIAL, WORK, BUILT_AT, SHIFT as SHIFT_EN, STUDIO as STUDIO_EN, waLink } from '../data/offer';
+import Built from '../components/Built.astro';
+import { ORG, SOCIAL, WORK, SHIFT as SHIFT_EN, STUDIO as STUDIO_EN, waLink } from '../data/offer';
 import { ORG_ES, WORK_ES, SHIFT_ES, STUDIO_ES } from '../data/offer.es';
 import { to, type Lang } from '../data/site';
 import '../styles/studio.css';
@@ -22,13 +23,13 @@ const U = es ? {
   title: 'Despacho Bonsai · Estudio de ingeniería de producto', book: 'Agenda 20 minutos', tell: 'Nos cuentas qué está atorado. Te decimos quién se sumaría, y cuándo.',
   art: 'Un bonsái impreso en tinta negra sobre un sol verde lima', s1: '01 — Qué cambió', was: 'Cada vez más clientes ya no nos piden un', ask: 'Nos piden a alguien que pueda', call: 'Le dicen',
   s2: '02 — Formas de trabajar con nosotros', h2: 'Tres formas de entrar.', talk: 'Platiquemos', s3: '03 — Cómo trabajamos', h3: 'Dentro de tu equipo, no al lado.', s4: '04 — En vivo · entra y revisa', h4: 'Operamos nuestros propios productos.',
-  built: 'Nuestra gente ha construido productos en', term: 'construye lo que sí van a pagar', m1: 'El código es barato. El', m2: 'criterio', m3: 'no.', mp: 'Los agentes escriben el código. Nuestros ingenieros ponen el criterio: aprenden cómo funciona tu negocio y construyen lo que le sirve.',
+  log: 'Bitácora', live: 'EN VIVO', term: 'construye lo que sí van a pagar', m1: 'El código es barato. El', m2: 'criterio', m3: 'no.', mp: 'Los agentes escriben el código. Nuestros ingenieros ponen el criterio: aprenden cómo funciona tu negocio y construyen lo que le sirve.',
   s5: '05 — Preguntas', h5: 'Respuestas directas.', e1: 'Cuéntanos qué está', e2: 'atorado.',
 } : {
   title: 'Despacho Bonsai · Product engineering studio', book: 'Book a 20-min call', tell: 'You tell us what’s stuck. We tell you who’d join, and when.',
   art: 'A bonsai printed in black ink over a lime green sun', s1: '01 — What changed', was: 'More and more clients aren’t asking us for a', ask: 'They’re asking for someone who can', call: 'They call it a',
   s2: '02 — Ways to work with us', h2: 'Three ways in.', talk: 'Talk about it', s3: '03 — How we work', h3: 'Inside your team, not next to it.', s4: '04 — Live · click through', h4: 'We run our own products.',
-  built: 'Our people have built products at', term: 'build the feature users will pay for', m1: 'Code is cheap.', m2: 'Judgment', m3: 'isn’t.', mp: 'Agents write the code. Our engineers bring the judgment: they learn how your business works, and build what helps it.',
+  log: 'Ship log', live: 'LIVE', term: 'build the feature users will pay for', m1: 'Code is cheap.', m2: 'Judgment', m3: 'isn’t.', mp: 'Agents write the code. Our engineers bring the judgment: they learn how your business works, and build what helps it.',
   s5: '05 — Questions', h5: 'Straight answers.', e1: 'Tell us what’s', e2: 'stuck.',
 };
 const H = STUDIO.heroes[hero];
@@ -104,10 +105,19 @@ const schema = [
 <section class="band" aria-labelledby="s04h">
   <div class="bandhd"><span class="code">{U.s4}</span></div>
   <h2 class="grit st-h" id="s04h">{U.h4}</h2>
-  <div class="posters">
-    {work.map(x => <a class="poster-w" href={to(lang, `/work/${x.slug}`)} data-proj={x.name}><img src={`/assets/work/${x.slug}.webp`} alt="" width="640" height="370" loading="lazy" decoding="async" /><span class="code">{x.kind}</span><b>{x.name}</b><span>{x.p}</span></a>)}
+  <div class="wall">
+    {work.map(x => (
+      <article class:list={['pw', { big: x.big }]}>
+        <span class="shot"><img src={`/assets/work/${x.slug}.webp`} alt="" width="800" height="463" loading="lazy" decoding="async" /><span class="stamp" aria-hidden="true">{U.live}</span></span>
+        <span class="code">{x.kind}</span>
+        <h3><a href={to(lang, `/work/${x.slug}`)} data-proj={x.name}>{x.name}</a></h3>
+        <p>{x.p}</p>
+        <p class="proof"><em>{x.proof[0]}</em> {x.proof[1]}</p>
+        <div class="row"><a class="live" href={x.url} target="_blank" rel="noopener" data-live={x.name}><i aria-hidden="true"></i>{x.url.replace('https://', '')}</a><span class="sl" aria-hidden="true">{U.log} →</span></div>
+      </article>
+    ))}
   </div>
-  <div class="built"><h3 class="code">{U.built}</h3><ul>{BUILT_AT.map(x => <li>{x}</li>)}</ul></div>
+  <Built lang={lang} />
 </section>
 
 <section class="band" aria-labelledby="mfh">
@@ -150,20 +160,36 @@ const schema = [
 .biz .go{justify-self:start;border-bottom:3px solid var(--acid);font-weight:750;color:var(--ink);padding:8px 0 3px}.biz:hover .go{background:var(--acid)}
 .biz:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 @media(min-width:900px){.biz{grid-template-columns:1fr auto;gap:6px 30px}.biz .go{grid-column:2;grid-row:1/3;align-self:center}}
-.posters{display:grid;gap:26px 22px}
-@media(min-width:640px){.posters{grid-template-columns:1fr 1fr}}
-@media(min-width:1080px){.posters{grid-template-columns:repeat(4,1fr)}}
-.poster-w{background:var(--chalk);padding:12px 12px 18px;display:grid;gap:6px;align-content:start;text-decoration:none;box-shadow:0 1px 0 rgba(255,255,255,.6),0 2px 7px rgba(14,14,14,.4);transition:transform .15s}
-.poster-w:nth-child(odd){transform:rotate(-1.1deg)}.poster-w:nth-child(even){transform:rotate(.8deg)}.poster-w:hover{transform:none}
-.poster-w img{width:100%;height:auto;display:block;mix-blend-mode:multiply;border:1.5px solid var(--ink);margin-bottom:8px}
-.poster-w b{font:900 33px/1 var(--head);text-transform:uppercase}
-.poster-w span:last-child{font:450 16px/1.4 var(--cond);color:var(--ink2)}
-.poster-w:hover b{background:var(--acid)}
-.built{margin-top:46px;border-top:1.5px solid var(--ink);padding-top:16px}
-.built ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px 30px;margin-top:12px}
-.built li{font:900 clamp(26px,3.2vw,42px)/1.1 var(--head);text-transform:uppercase;color:var(--ink2)}
+/* 04: the products, pasted on the wall. The big ones (x.big) first and larger; grey on the wall, colour on hover.
+   The name is the link to the ship log and covers the card; the address opens the live product. */
+.wall{display:grid;gap:30px 20px;margin-top:6px}
+@media(min-width:640px){.wall{grid-template-columns:1fr 1fr}.pw:last-child:nth-child(odd){grid-column:span 2}}
+@media(min-width:1080px){.wall{grid-template-columns:repeat(12,1fr)}.pw{grid-column:span 3}.pw.big{grid-column:span 4}.pw:last-child:nth-child(odd){grid-column:span 3}}
+.pw{position:relative;background:var(--chalk);padding:12px 12px 16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 1px 0 rgba(255,255,255,.6),0 3px 9px rgba(14,14,14,.4);transition:transform .15s}
+.pw:nth-child(3n+1){transform:rotate(-1deg)}.pw:nth-child(3n+2){transform:rotate(.7deg)}.pw:nth-child(3n){transform:rotate(-.4deg)}
+.pw:hover,.pw:focus-within{transform:none}
+.pw::before{content:"";position:absolute;top:-9px;left:50%;width:84px;height:20px;margin-left:-42px;background:rgba(236,234,227,.72);box-shadow:0 1px 2px rgba(0,0,0,.18);transform:rotate(-2deg)}
+.pw .shot{position:relative;display:block;border:1.5px solid var(--ink);overflow:hidden;aspect-ratio:800/463;background:var(--slab)}
+.pw .shot img{width:100%;height:100%;object-fit:cover;object-position:top;filter:grayscale(1) contrast(1.05);mix-blend-mode:multiply;transition:filter .25s}
+.pw:hover .shot img,.pw:focus-within .shot img{filter:none;mix-blend-mode:normal}
+.stamp{position:absolute;top:10px;right:-4px;background:var(--cross);color:#fff;font:700 11px/1 var(--mono);letter-spacing:.12em;padding:6px 9px 5px;transform:rotate(3deg);box-shadow:2px 2px 0 var(--ink)}
+.pw h3{font:900 clamp(30px,2.6vw,38px)/1 var(--head);text-transform:uppercase}
+.pw.big h3{font-size:clamp(32px,3.3vw,48px)}
+.pw h3 a{text-decoration:none}
+.pw h3 a::after{content:"";position:absolute;inset:0;z-index:1}
+.pw h3 a:focus-visible{outline:none}.pw:has(h3 a:focus-visible){outline:3px solid var(--ink);outline-offset:4px}
+.pw:hover h3 a{background:var(--acid)}
+.pw p{font:450 16px/1.4 var(--cond);color:var(--ink2)}
+.pw .proof{font:400 12px/1.5 var(--mono);color:var(--ink);border-top:1.5px dashed var(--hair);padding-top:8px;margin-top:auto}
+.pw .proof em{font-style:normal;background:var(--acid);padding:0 3px}
+.pw .row{display:flex;justify-content:space-between;align-items:center;gap:6px 12px;flex-wrap:wrap}
+.pw .live{position:relative;z-index:2;display:inline-flex;align-items:center;gap:6px;font:700 10.5px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;padding:6px 0}
+.pw .live:hover{text-decoration:underline}
+.pw .live i{width:8px;height:8px;border-radius:50%;background:#2FB24C;box-shadow:0 0 0 3px rgba(47,178,76,.25);flex:none}
+.pw .sl{border-bottom:3px solid var(--acid);font:750 16px/1.3 var(--cond);padding:4px 0 2px}
+.pw:hover .sl{background:var(--acid)}
 .term{background:var(--chalk);color:var(--ink);font:400 clamp(14px,1.7vw,20px)/1.4 var(--mono);padding:15px 18px;display:flex;justify-content:space-between;align-items:center;gap:14px;max-width:620px;margin-bottom:26px}
 .term i{width:9px;height:24px;background:var(--ink);flex:none;animation:bl 1.1s steps(1) infinite}
 @keyframes bl{50%{opacity:0}}
-@media(prefers-reduced-motion:reduce){.term i{animation:none}.poster-w{transition:none}}
+@media(prefers-reduced-motion:reduce){.term i{animation:none}.pw,.pw .shot img{transition:none}}
 </style>
