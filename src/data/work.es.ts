@@ -1,7 +1,7 @@
 // The ship logs in Spanish (/es/trabajo). Same facts as src/data/work.ts, keyed by slug: change one, change the other.
 import { CASES, type Case } from './work';
 
-type Es = Pick<Case, 'kind' | 'answer' | 'problem' | 'bet' | 'shipped' | 'proof' | 'learned'>;
+type Es = Pick<Case, 'kind' | 'answer' | 'problem' | 'bet' | 'shipped' | 'proof' | 'learned'> & Partial<Pick<Case, 'url' | 'card'>>;
 const ES: Record<string, Es> = {
   'dineros': {
     kind: 'Producto de datos',
@@ -109,21 +109,26 @@ const ES: Record<string, Es> = {
   },
   'battle-for-la-roma': {
     kind: 'Juego de estrategia',
-    answer: 'Battle for La Roma es un juego de estrategia en tiempo real en una Ciudad de México ficticia y satírica: arma un bando regional, haz crecer su economía, sube cuatro edades y pelea por las colonias de la ciudad. Gratis en el navegador y en macOS.',
-    problem: 'La estrategia en tiempo real clásica tiene un público fiel y casi ningún juego nuevo en un lugar que reconozca. La Ciudad de México, con sus rentas, sus azoteas y la gente que llega de cada estado, era un mapa que nadie había hecho.',
-    bet: 'La profundidad de un RTS clásico con personajes, bandos y escenario originales, hecho en un motor de código abierto y lanzado primero al navegador, para que cualquiera juegue desde un enlace.',
+    url: 'https://battle-for-la-roma.pages.dev/',
+    card: '/assets/work/battle-for-la-roma-card-es.jpg',
+    answer: 'Battle for La Roma es un juego gratis de estrategia en tiempo real sobre la gentrificación, en una Ciudad de México ficticia y satírica: junta recursos, levanta tu base, sube cuatro edades y pelea por la colonia. Se juega en Android, iPhone, navegador y macOS, en español y en inglés.',
+    problem: 'La estrategia en tiempo real clásica tiene un público fiel y casi ningún juego nuevo en un lugar que reconozca. En el celular es peor: botones chiquitos, partidas largas y una pantalla llena de paneles. La Ciudad de México, con sus rentas, sus azoteas y la gente que llega de cada estado, era un mapa que nadie había hecho.',
+    bet: 'La profundidad de un RTS clásico con personajes, bandos y escenario originales, hecho en un motor de código abierto y lanzado primero al navegador, para que cualquiera juegue desde un enlace. Si una partida cabe en cinco minutos y en dos pulgares, cabe en el día.',
     shipped: [
-      'Cinco mapas para un jugador, tres capítulos de campaña, victoria por Maravilla en cada mapa y dos contra dos en solitario.',
-      'Salas privadas en línea que los jugadores crean y comparten con un código.',
-      'Bandos regionales y cuatro edades, del cuarto de azotea a la colonia entera, en Godot.',
-      'Una sola versión pública para navegador y macOS en itch.io, y una página en inglés y español.',
+      'Ocho mapas. Tres salen de calles reales: la Glorieta de Insurgentes, el Estadio Universitario y el Castillo de Chapultepec.',
+      'Una campaña en cuatro actos, del cuarto de azotea al rooftop, con un desarrollador inmobiliario como jefe final.',
+      'Partidas cortas de unos cinco minutos, controles táctiles pensados para el celular, una app para Android y una versión para iPhone que se instala desde el navegador y abre sin internet.',
+      'Salas privadas en línea con un código, uno contra uno o dos contra dos. Sin cuentas.',
+      'Una pelea al día, igual para todo el mundo, y una tabla donde nuestro servidor vuelve a jugar cada partida antes de dar puntos.',
+      'La ciudad como regla y no como fondo: la renta sube con cada edad, la lluvia de las cinco acorta los ataques a distancia y un apagón le quita la mitad del daño a quien pelea con laptop.',
     ],
     proof: [
-      'Se puede jugar hoy, gratis, en el navegador y en macOS.',
-      'El código es público en GitHub, con más de 400 cambios desde octubre de 2026.',
-      'La versión pública todavía no manda eventos de juego, así que no hay un número medido de jugadores; lo decimos en vez de adivinar.',
+      'Se puede jugar hoy, gratis: en el navegador, en la app para Android y en macOS.',
+      'El código es público en GitHub, con más de 800 cambios desde octubre de 2026.',
+      'Más de 90 pruebas automáticas del juego, y una computadora que juega bando contra bando para revisar que ninguno gane por default.',
+      'Las versiones públicas mandan estadísticas anónimas de juego desde el 13 de diciembre. Es muy pronto para un número que podamos defender, así que aquí no hay uno.',
     ],
-    learned: 'Un juego deja muy claro cuándo no has medido algo. Decir en público “todavía no hay cohorte” es mejor que un número sacado de nuestras propias pruebas.',
+    learned: 'Todas las pruebas pasaban, y entonces dos amigos quisieron terminar una partida. Una orden llegó tarde y sacó a uno de los dos; otra noche, el juego se fue haciendo lento conforme se llenaba la calle. Las dos cosas quedaron en menos de un día, y ninguna habría salido en una prueba que se nos hubiera ocurrido escribir. Antes de agregar una función, mira a alguien intentar terminar lo que ya tienes.',
   },
 };
 

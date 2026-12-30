@@ -8,6 +8,8 @@ export type Case = {
   kind: string;
   url: string;
   repo?: string;
+  /** Share picture for this page (1200×630, site-relative). Without one it uses the studio card. */
+  card?: string;
   updated: string;
   /** One sentence that answers "what is it" (used as the meta description and the first line of the page). */
   answer: string;
@@ -155,23 +157,27 @@ export const CASES: Case[] = [
     slug: 'battle-for-la-roma',
     name: 'Battle for La Roma',
     kind: 'Strategy game',
-    url: 'https://battle-for-la-roma.pages.dev',
+    url: 'https://battle-for-la-roma.pages.dev/en/',
     repo: 'https://github.com/danybgoode/aomx',
-    updated: '2026-12-08',
-    answer: 'Battle for La Roma is a real-time strategy game set in a fictional, satirical Mexico City: build a regional faction, grow its economy, climb four ages and fight for the city’s neighbourhoods. Free in the browser and on macOS.',
-    problem: 'Classic real-time strategy has a loyal audience and almost no new games set somewhere they recognise. Mexico City, with its rents, its rooftops and its migrations from every state, is a map nobody had built.',
-    bet: 'The depth of a classic RTS with original characters, factions and setting, built in an open-source engine and shipped to the browser first, so anyone can play from a link.',
+    card: '/assets/work/battle-for-la-roma-card-en.jpg',
+    updated: '2026-12-30',
+    answer: 'Battle for La Roma is a free real-time strategy game about gentrification, set in a fictional, satirical Mexico City: gather resources, build a base, climb four ages and fight for the neighbourhood. It runs on Android, iPhone, web browsers and macOS, in English and Spanish.',
+    problem: 'Classic real-time strategy has a loyal audience and almost no new games set somewhere they recognise. On a phone it is worse: small buttons, long matches and a screen full of panels. Mexico City, with its rents, its rooftops and its migrations from every state, was a map nobody had built.',
+    bet: 'The depth of a classic RTS with original characters, factions and setting, built in an open-source engine and shipped to the browser first, so anyone can play from a link. If a match fits in five minutes and under two thumbs, it fits in a day.',
     shipped: [
-      'Five solo maps, three campaign chapters, a Wonder victory on every solo map and solo two-versus-two.',
-      'Private online rooms that players create and share by code.',
-      'Regional factions and four ages, from a shared rooftop room to the whole neighbourhood, in Godot.',
-      'One public build for the browser and macOS on itch.io, plus a landing page in English and Spanish.',
+      'Eight maps. Three are drawn from real streets: the Insurgentes roundabout, the University Stadium and Chapultepec Castle.',
+      'A campaign in four acts, from a rooftop room to a rooftop bar, with a property developer as the last boss.',
+      'Short matches of about five minutes, touch controls made for the phone, an Android app, and an iPhone version that installs from the browser and opens without internet.',
+      'Private online rooms by code, one on one or two on two. No accounts.',
+      'One fight a day that is the same for everyone, and a leaderboard where our server replays each match before it gives points.',
+      'The city as a rule, not a backdrop: rent rises with each age, five o’clock rain shortens every long-range attack, and a blackout halves the damage of anyone who fights with a laptop.',
     ],
     proof: [
-      'Playable now, free, in the browser and on macOS.',
-      'The code is public on GitHub, with more than 400 changes since October 2026.',
-      'The public build sends no play events yet, so there is no measured player number; we say so instead of guessing.',
+      'Playable now, free: in the browser, as an Android app and on macOS.',
+      'The code is public on GitHub, with more than 800 changes since October 2026.',
+      'More than 90 automated game tests, and a computer that plays club against club to check that no faction wins by default.',
+      'The public builds send anonymous play stats since 13 December. It is too early for a number we would defend, so there isn’t one here.',
     ],
-    learned: 'A game makes it obvious when you have not measured something. Saying “no cohort yet” in public is better than a number from our own test runs.',
+    learned: 'All the tests passed, and then two friends tried to finish a match. One order arrived late and threw a player out; another evening, the game slowed down as the street filled up. Both were fixed within a day, and neither would have shown up in a test we had thought to write. Before you add a feature, watch someone try to finish what you already have.',
   },
 ];
