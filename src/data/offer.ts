@@ -48,7 +48,7 @@ export const WORK = [
   { slug: 'dineros', name: 'Dineros', kind: 'Data product', p: 'Mexico’s public spending in plain Spanish, built from official data.', proof: ['Every figure', 'links to the file it came from'], url: 'https://dineros.despachobonsai.com', big: false },
   { slug: 'tally', name: 'tally', kind: 'Analytics and reliability', p: 'Our own analytics and uptime, with no cookies.', proof: ['A dozen', 'of our projects run on it'], url: 'https://tally.goldenfrijoles.com', big: false },
   { slug: 'horrorificoh', name: 'Horrorific-oh!', kind: 'Browser horror game', p: 'Horror that lives on the internet: startup sites that seem real, until you sign up.', proof: ['10', 'made-up companies and a story mode, in English and Spanish'], url: 'https://horrorificoh.com', big: false },
-  { slug: 'battle-for-la-roma', name: 'Battle for La Roma', kind: 'Strategy game', p: 'Real-time strategy in a satirical Mexico City. The rent goes up on its own.', proof: ['5', 'maps, 3 campaign chapters and private online rooms'], url: 'https://battle-for-la-roma.pages.dev', big: false },
+  { slug: 'battle-for-la-roma', name: 'Battle for La Roma', kind: 'Strategy game', p: 'Real-time strategy in a satirical Mexico City. The rent goes up on its own.', proof: ['8', 'maps, a four-act campaign and an Android app'], url: 'https://battle-for-la-roma.pages.dev/en/', big: false },
 ] as const;
 
 /** What clients ask for now. The homepage shows it as four pictures, /fde as a table. */

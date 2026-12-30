@@ -15,7 +15,7 @@ export const WORK_ES: Record<string, { kind: string; p: string; proof: readonly 
   'dineros': { kind: 'Producto de datos', p: 'El gasto público de México en español claro, hecho con datos oficiales.', proof: ['Cada cifra', 'enlaza al archivo de donde salió'] },
   'tally': { kind: 'Analítica y monitoreo', p: 'Nuestra propia analítica y monitoreo, sin cookies.', proof: ['Una docena', 'de nuestros proyectos corren en ella'] },
   'horrorificoh': { kind: 'Juego de terror en el navegador', p: 'Terror que vive en internet: sitios que parecen startups reales, hasta que te registras.', proof: ['10', 'empresas inventadas y un modo historia, en inglés y español'] },
-  'battle-for-la-roma': { kind: 'Juego de estrategia', p: 'Estrategia en tiempo real en una Ciudad de México satírica. La renta sube sola.', proof: ['5', 'mapas, 3 capítulos de campaña y salas privadas en línea'] },
+  'battle-for-la-roma': { kind: 'Juego de estrategia', p: 'Estrategia en tiempo real en una Ciudad de México satírica. La renta sube sola.', proof: ['8', 'mapas, campaña en cuatro actos y app para Android'] },
 };
 
 /** BUILT in Spanish: same markers. */
