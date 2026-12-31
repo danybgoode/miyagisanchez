@@ -109,7 +109,7 @@ const ES: Record<string, Es> = {
   },
   'battle-for-la-roma': {
     kind: 'Juego de estrategia',
-    url: 'https://battle-for-la-roma.pages.dev/',
+    url: 'https://battleforlaroma.com/',
     card: '/assets/work/battle-for-la-roma-card-es.jpg',
     answer: 'Battle for La Roma es un juego gratis de estrategia en tiempo real sobre la gentrificación, en una Ciudad de México ficticia y satírica: junta recursos, levanta tu base, sube cuatro edades y pelea por la colonia. Se juega en Android, iPhone, navegador y macOS, en español y en inglés.',
     problem: 'La estrategia en tiempo real clásica tiene un público fiel y casi ningún juego nuevo en un lugar que reconozca. En el celular es peor: botones chiquitos, partidas largas y una pantalla llena de paneles. La Ciudad de México, con sus rentas, sus azoteas y la gente que llega de cada estado, era un mapa que nadie había hecho.',

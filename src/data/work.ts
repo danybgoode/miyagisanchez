@@ -157,7 +157,7 @@ export const CASES: Case[] = [
     slug: 'battle-for-la-roma',
     name: 'Battle for La Roma',
     kind: 'Strategy game',
-    url: 'https://battle-for-la-roma.pages.dev/en/',
+    url: 'https://battleforlaroma.com/en/',
     repo: 'https://github.com/danybgoode/aomx',
     card: '/assets/work/battle-for-la-roma-card-en.jpg',
     updated: '2026-12-30',
