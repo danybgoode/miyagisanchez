@@ -1,0 +1,50 @@
+---
+// What Roots is, for people who are not signed in. Google's sign-in check reads this page too: it has to say what the product
+// does and what we use the Google account for, without a login. Both languages say the same.
+import Landing from '../layouts/Landing.astro';
+import { ORG } from '../data/offer';
+import { to, type Lang } from '../data/site';
+
+interface Props { lang?: Lang }
+const { lang = 'en' } = Astro.props;
+const t = {
+  en: {
+    title: "Roots: one place for your team's work", h1: "One place for your team's work",
+    intro: 'Roots keeps your clients, tasks, content and reports together, and links each piece of work to its client.',
+    points: ['See the same work as a table, a board or a calendar.', 'Bring your work from ClickUp or Monday.', 'Connect Claude. It never sees more than you do, and you decide whether it can make changes or only suggest them.', 'Export everything whenever you want.'],
+    by: 'Roots is made by Despacho Bonsai and is open by invitation. If you sign in with Google, we use only your name, email and profile picture, to know who you are.',
+    signIn: 'Sign in', terms: 'Terms', privacy: 'Privacy',
+  },
+  es: {
+    title: 'Roots: un solo lugar para el trabajo de tu equipo', h1: 'Un solo lugar para el trabajo de tu equipo',
+    intro: 'Roots reúne tus clientes, tareas, contenido e informes, y une cada trabajo con su cliente.',
+    points: ['Ve el mismo trabajo como tabla, tablero o calendario.', 'Trae tu trabajo de ClickUp o Monday.', 'Conecta Claude. Nunca ve más que tú, y tú decides si puede hacer cambios o solo sugerirlos.', 'Exporta todo cuando quieras.'],
+    by: 'Roots es de Despacho Bonsai y se abre por invitación. Si entras con Google, usamos solo tu nombre, tu correo y tu foto de perfil, para saber quién eres.',
+    signIn: 'Entrar', terms: 'Términos', privacy: 'Privacidad',
+  },
+}[lang];
+const APP = 'https://roots.despachobonsai.com';
+const schema = [{ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Roots', url: APP, description: t.intro, applicationCategory: 'BusinessApplication', operatingSystem: 'Web', inLanguage: ['en', 'es'], publisher: { '@type': 'Organization', name: ORG.name, url: ORG.url } }];
+---
+<Landing lang={lang} title={t.title} description={t.intro} path={to(lang, '/roots')} schema={schema} tag="Roots" focus>
+  <main class="roots">
+    <div class="code">Roots</div>
+    <h1 class="display grit">{t.h1}</h1>
+    <p class="intro">{t.intro}</p>
+    <ul>{t.points.map((x) => <li>{x}</li>)}</ul>
+    <p class="by">{t.by}</p>
+    <p class="go"><a class="cta" href={APP}>{t.signIn}</a><a href={to(lang, '/roots-terms')}>{t.terms}</a><a href={to(lang, '/privacy')}>{t.privacy}</a></p>
+  </main>
+</Landing>
+
+<style is:global>
+.roots{max-width:900px;padding:48px 0 64px}
+.roots h1{font-size:clamp(44px,8vw,104px);margin:14px 0 18px;text-wrap:balance}
+.roots .intro{font:450 22px/1.45 var(--cond);max-width:34em;margin-bottom:26px}
+.roots ul{list-style:none;padding:0;margin:0 0 26px;border-bottom:1.5px solid var(--ink)}
+.roots li{border-top:1.5px solid var(--ink);padding:14px 0;font:600 20px/1.4 var(--cond)}
+.roots .by{font:450 17px/1.55 var(--cond);color:var(--ink2);max-width:40em}
+.roots .go{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;margin-top:28px;font:600 17px/1.4 var(--cond)}
+.roots .go a:not(.cta){text-decoration:underline;text-underline-offset:3px}
+.roots .cta{text-decoration:none}
+</style>
