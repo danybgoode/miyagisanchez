@@ -257,10 +257,11 @@
     }
   ],
   "legal_updated": "Last updated: November 2026",
+  "privacy_updated": "Last updated: December 2026",
   "privacy_body": [
     {
       "h": "Who we are",
-      "p": "Despacho Bonsai is a product engineering studio based in Mexico City. This policy covers this website."
+      "p": "Despacho Bonsai is a product engineering studio based in Mexico City. This policy covers this website and Roots."
     },
     {
       "h": "What we collect",
@@ -273,6 +274,10 @@
     {
       "h": "Socios Bonsai and Bonsai Portfolio applications",
       "p": "When you apply at /socios or /portfolio, we keep what you send (your answers, name, business or website, phone and email) together with the context needed to review it: the ad or page you came from, your browser’s language and timezone, the kind of device, and the city and country our hosting provider (Cloudflare) infers from its network. Your IP address is not stored. We keep it for up to one year, only to review your application and contact you, and we delete it whenever you ask. Applying does not create an account. If you leave an email, we send you a receipt and at most two reminders that you can create your tally from what you told us; every reminder has a link to stop them."
+    },
+    {
+      "h": "Roots",
+      "p": "Roots is our workspace for teams, at roots.despachobonsai.com. We keep your name, your email and what your team puts in it, only to run the service. Clerk handles sign-in. If you use Google, we receive only your name, email and profile picture. If you connect Claude, it can read what you can see in Roots, and that content goes to Anthropic. Your team can export everything at any time, and you can ask us to delete your data at hola@despachobonsai.com."
     },
     {
       "h": "How we use it",

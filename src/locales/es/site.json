@@ -259,10 +259,11 @@
     }
   ],
   "legal_updated": "Última actualización: noviembre de 2026",
+  "privacy_updated": "Última actualización: diciembre de 2026",
   "privacy_body": [
     {
       "h": "Quiénes somos",
-      "p": "Despacho Bonsai es un estudio de ingeniería de producto con sede en la Ciudad de México. Esta política cubre este sitio web."
+      "p": "Despacho Bonsai es un estudio de ingeniería de producto con sede en la Ciudad de México. Esta política cubre este sitio web y Roots."
     },
     {
       "h": "Qué recopilamos",
@@ -275,6 +276,10 @@
     {
       "h": "Aplicaciones a Socios Bonsai y The Bonsai Portfolio",
       "p": "Cuando aplicas en /socios o /portfolio, guardamos lo que nos mandas (tus respuestas, nombre, negocio o sitio web, teléfono y correo) junto con el contexto necesario para revisarlo: el anuncio o la página de donde llegaste, el idioma y la zona horaria de tu navegador, el tipo de dispositivo, y la ciudad y el país que nuestro proveedor de hosting (Cloudflare) deduce de su red. No guardamos tu dirección IP. Lo conservamos hasta un año, solo para revisar tu aplicación y contactarte, y lo borramos cuando nos lo pidas. Aplicar no crea una cuenta. Si dejas un correo, te mandamos un comprobante y como máximo dos recordatorios de que puedes crear tu tally con lo que nos contaste; cada recordatorio trae un enlace para dejar de recibirlos."
+    },
+    {
+      "h": "Roots",
+      "p": "Roots es nuestro espacio de trabajo para equipos, en roots.despachobonsai.com. Guardamos tu nombre, tu correo y lo que tu equipo pone ahí, solo para dar el servicio. Clerk se encarga del inicio de sesión. Si usas Google, recibimos solo tu nombre, tu correo y tu foto de perfil. Si conectas Claude, puede leer lo que tú ves en Roots, y ese contenido llega a Anthropic. Tu equipo puede exportar todo cuando quiera, y puedes pedirnos que borremos tus datos en hola@despachobonsai.com."
     },
     {
       "h": "Cómo lo usamos",
