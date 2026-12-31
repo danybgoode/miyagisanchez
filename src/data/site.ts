@@ -20,6 +20,7 @@ export const TWINS: Twin[] = [
   { en: '/privacy', es: '/es/privacidad' },
   { en: '/terms', es: '/es/terminos' },
   { en: '/cookies', es: '/es/cookies' },
+  { en: '/roots-terms', es: '/es/terminos-de-roots' },
 ];
 export const twinOf = (path: string): Twin | undefined => TWINS.find(t => t.en === path || t.es === path);
 /** An English path in `lang`. Throws at build time when the page has no twin, so a link can't cross languages unnoticed. */

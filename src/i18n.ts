@@ -10,6 +10,8 @@ import enPrivacy from './locales/en/privacy.json';
 import esPrivacy from './locales/es/privacy.json';
 import enTerms from './locales/en/terms.json';
 import esTerms from './locales/es/terms.json';
+import enRootsTerms from './locales/en/roots-terms.json';
+import esRootsTerms from './locales/es/roots-terms.json';
 import enCookies from './locales/en/cookies.json';
 import esCookies from './locales/es/cookies.json';
 import enSite from './locales/en/site.json';
@@ -19,8 +21,8 @@ export const LANGS = ['en', 'es'] as const;
 export type Lang = (typeof LANGS)[number];
 
 const PAGES = {
-  en: { global: enGlobal, index: enIndex, academy: enAcademy, privacy: enPrivacy, terms: enTerms, cookies: enCookies },
-  es: { global: esGlobal, index: esIndex, academy: esAcademy, privacy: esPrivacy, terms: esTerms, cookies: esCookies },
+  en: { global: enGlobal, index: enIndex, academy: enAcademy, privacy: enPrivacy, terms: enTerms, cookies: enCookies, 'roots-terms': enRootsTerms },
+  es: { global: esGlobal, index: esIndex, academy: esAcademy, privacy: esPrivacy, terms: esTerms, cookies: esCookies, 'roots-terms': esRootsTerms },
 } as const;
 export type Page = keyof (typeof PAGES)['en'];
 
