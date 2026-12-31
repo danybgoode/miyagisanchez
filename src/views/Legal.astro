@@ -7,7 +7,7 @@ import { ORG } from '../data/offer';
 import { to, type Lang } from '../data/site';
 
 interface Props {
-  page: 'privacy' | 'terms' | 'cookies';
+  page: 'privacy' | 'terms' | 'cookies' | 'roots-terms';
   lang?: Lang;
 }
 const { page, lang = 'en' } = Astro.props;
@@ -19,10 +19,10 @@ const title = t(`${page}_title`);
 ---
 <Landing lang={lang} title={`${title} · Despacho Bonsai`} description={t('meta_description')} path={to(lang, `/${page}`)}>
   <main class="legal">
-    <div class="code">{page === 'privacy' ? s.privacy_updated : s.legal_updated}</div>
+    <div class="code">{page === 'privacy' ? s.privacy_updated : page === 'roots-terms' ? s['roots-terms_updated'] : s.legal_updated}</div>
     <h1 class="display grit">{title}</h1>
     <p class="intro">{t(`${page}_intro`)}</p>
-    <p class="intro">{lang === 'es' ? `Este sitio lo opera ${ORG.legalName}, con el nombre comercial ${ORG.name}.` : `This website is operated by ${ORG.legalName}, trading as ${ORG.name}.`}</p>
+    {page !== 'roots-terms' && <p class="intro">{lang === 'es' ? `Este sitio lo opera ${ORG.legalName}, con el nombre comercial ${ORG.name}.` : `This website is operated by ${ORG.legalName}, trading as ${ORG.name}.`}</p>}
     {body.map((section, i) => (
       <section>
         <h2><span class="num">{String(i + 1).padStart(2, '0')}</span>{section.h}</h2>
