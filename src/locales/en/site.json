@@ -257,7 +257,7 @@
     }
   ],
   "legal_updated": "Last updated: November 2026",
-  "privacy_updated": "Last updated: December 2026",
+  "privacy_updated": "Last updated: January 2027",
   "privacy_body": [
     {
       "h": "Who we are",
@@ -277,7 +277,7 @@
     },
     {
       "h": "Roots",
-      "p": "Roots is our workspace for teams, at roots.despachobonsai.com. We keep your name, your email and what your team puts in it, only to run the service. Clerk handles sign-in. If you use Google, we receive only your name, email and profile picture. If you connect Claude, it can read what you can see in Roots, and that content goes to Anthropic. Your team can export everything at any time, and you can ask us to delete your data at hola@despachobonsai.com."
+      "p": "Roots is our workspace for teams, at roots.despachobonsai.com. We keep your name, your email and what your team puts in it, only to run the service. Clerk handles sign-in. If you use Google, we receive only your name, email and profile picture. If you connect Claude, it can read what you can see in Roots, and that content goes to Anthropic. Your team can export everything at any time, and you can ask us to delete your data at hola@despachobonsai.com. If you visit a website whose owner counts visits with Roots, we keep the page, the site you came from, the kind of device, the language, the country and a random number kept in your browser. We don't set cookies or store your IP address, and only that owner sees the numbers."
     },
     {
       "h": "How we use it",
@@ -288,7 +288,7 @@
       "p": "You can ask us to see, correct or delete what we hold about you at any time, and you can block analytics cookies in your browser without losing access to anything on this site."
     }
   ],
-  "roots-terms_updated": "Last updated: December 2026",
+  "roots-terms_updated": "Last updated: January 2027",
   "roots-terms_body": [
     {
       "h": "What it is",
@@ -305,6 +305,10 @@
     {
       "h": "Claude and other agents",
       "p": "They act with the access you give them and can make mistakes. You are responsible for what you let them do."
+    },
+    {
+      "h": "Websites you add",
+      "p": "Add only websites you run or have permission to measure, and tell their visitors about it where the law asks for it. We count their visits for you, without cookies or IP addresses. When you remove a project, its numbers are erased about 20 days later."
     },
     {
       "h": "Fair use",
