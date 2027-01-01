@@ -1,7 +1,7 @@
 ---
-// What Roots is, for people who are not signed in. Google's sign-in check reads this page too: it has to say what the product
-// does and what we use the Google account for, without a login. Both languages say the same.
-import Landing from '../layouts/Landing.astro';
+// Roots on its own: the page people land on from an ad, a post or a friend. It wears the product's look, not the studio's, and has one job: sign up.
+// Google's sign-in check reads this page too: it has to say what the product does and what the Google account is used for, without a login.
+// Both languages say the same. Promise only what a new account gets on its first day.
 import { ORG } from '../data/offer';
 import { to, type Lang } from '../data/site';
 
@@ -9,42 +9,144 @@ interface Props { lang?: Lang }
 const { lang = 'en' } = Astro.props;
 const t = {
   en: {
-    title: "Roots: one place for your team's work", h1: "One place for your team's work",
-    intro: 'Roots keeps your clients, tasks, content and reports together, and links each piece of work to its client.',
-    points: ['See the same work as a table, a board or a calendar.', 'Bring your work from ClickUp or Monday.', 'Connect Claude. It never sees more than you do, and you decide whether it can make changes or only suggest them.', 'Export everything whenever you want.'],
-    by: 'Roots is made by Despacho Bonsai and anyone can sign up. If you sign in with Google, we use only your name, email and profile picture, to know who you are.',
-    signIn: 'Sign in', terms: 'Terms', privacy: 'Privacy',
+    title: 'Roots: your team’s work, run with Claude', description: 'Clients, tasks, content and reports in one place. Tell Claude what you manage: it suggests the next step, and nothing changes until you approve it.',
+    h1: ['Claude suggests.', 'You approve.', 'It gets done.'],
+    intro: 'Roots keeps your clients, tasks, content and reports in one place. Claude works in it with you, and nothing changes until you say yes.',
+    start: 'Create your workspace', signIn: 'Sign in', other: 'Español',
+    needs: 'Needs you', tryIt: 'Try it: this one is made up', approve: 'Approve', dismiss: 'Dismiss', undo: 'Undo', by: 'Claude suggests',
+    asks: [
+      { t: 'Call the client about the renewal', d: 'It ends in 12 days and nobody has written to them.', yes: 'Monthly work · Maya · Thursday' },
+      { t: 'Rewrite the page about electric bikes', d: 'Two pages say the same thing, so people find neither.', yes: 'Content · Priya · Next Tuesday' },
+      { t: 'Send the December report', d: 'The numbers are checked. Only the summary is missing.', yes: 'Reports · Tom · Tomorrow' },
+    ],
+    added: 'Added', no: 'Dismissed', nothing: 'Nothing was changed', clear: 'That is the whole idea.',
+    howH: 'Ready in three steps', how: [['Connect Claude', 'Copy one address into Claude. There is nothing to install.'], ['Tell it what you look after', 'Your clients, sites or projects, in your own words.'], ['Approve the plan', 'Claude suggests your lists and first tasks. You can also do it all by hand.']],
+    seeH: 'Everything your team is doing, on one page', seeP: 'See the same work as a table, a board or a calendar. Every task, article and report is linked to its client.', seeAlt: 'A list of monthly work in Roots: each task with its status, client, person and date.',
+    phoneH: 'Made for the phone too', phoneP: 'Put it on your home screen. It works without a connection, and tells you when someone needs you.', phoneAlt: 'My work in Roots on a phone.',
+    factsH: 'Before you move in', facts: [['Bring your work with you', 'Import from ClickUp or Monday, with comments and files.'], ['Claude sees what you see, never more', 'You decide whether it can only look, suggest, or make changes.'], ['Invite clients as guests', 'They see only the lists you share with them.'], ['Leave whenever you want', 'Export everything as files you can open anywhere, or delete it all yourself.']],
+    endH: 'Start with one client', google: 'You sign in with Google or your email. If you use Google, we only take your name, email and profile picture, to know who you are.',
+    made: 'Roots is made by', claude: 'Claude is made by Anthropic, which has no part in Roots.', terms: 'Terms', privacy: 'Privacy',
   },
   es: {
-    title: 'Roots: un solo lugar para el trabajo de tu equipo', h1: 'Un solo lugar para el trabajo de tu equipo',
-    intro: 'Roots reúne tus clientes, tareas, contenido e informes, y une cada trabajo con su cliente.',
-    points: ['Ve el mismo trabajo como tabla, tablero o calendario.', 'Trae tu trabajo de ClickUp o Monday.', 'Conecta Claude. Nunca ve más que tú, y tú decides si puede hacer cambios o solo sugerirlos.', 'Exporta todo cuando quieras.'],
-    by: 'Roots es de Despacho Bonsai y cualquiera puede crear su cuenta. Si entras con Google, usamos solo tu nombre, tu correo y tu foto de perfil, para saber quién eres.',
-    signIn: 'Entrar', terms: 'Términos', privacy: 'Privacidad',
+    title: 'Roots: el trabajo de tu equipo, con Claude', description: 'Clientes, tareas, contenido e informes en un solo lugar. Dile a Claude qué llevas: te sugiere el siguiente paso, y nada cambia hasta que lo apruebas.',
+    h1: ['Claude sugiere.', 'Tú apruebas.', 'Y se hace.'],
+    intro: 'Roots reúne tus clientes, tareas, contenido e informes en un solo lugar. Claude trabaja ahí contigo, y nada cambia hasta que dices que sí.',
+    start: 'Crea tu espacio', signIn: 'Entrar', other: 'English',
+    needs: 'Te esperan', tryIt: 'Pruébalo: es un ejemplo inventado', approve: 'Aprobar', dismiss: 'Descartar', undo: 'Deshacer', by: 'Claude sugiere',
+    asks: [
+      { t: 'Llamar al cliente por la renovación', d: 'Termina en 12 días y nadie le ha escrito.', yes: 'Trabajo del mes · Maya · Jueves' },
+      { t: 'Reescribir la página de bicis eléctricas', d: 'Dos páginas dicen lo mismo, y la gente no encuentra ninguna.', yes: 'Contenido · Priya · Próximo martes' },
+      { t: 'Enviar el informe de diciembre', d: 'Los números están revisados. Solo falta el resumen.', yes: 'Informes · Tom · Mañana' },
+    ],
+    added: 'Agregado', no: 'Descartado', nothing: 'No se cambió nada', clear: 'Esa es toda la idea.',
+    howH: 'Listo en tres pasos', how: [['Conecta Claude', 'Copia una dirección en Claude. No hay nada que instalar.'], ['Dile qué llevas', 'Tus clientes, sitios o proyectos, con tus palabras.'], ['Aprueba el plan', 'Claude te sugiere tus listas y primeras tareas. También puedes hacerlo todo a mano.']],
+    seeH: 'Todo lo que hace tu equipo, en una página', seeP: 'Ve el mismo trabajo como tabla, tablero o calendario. Cada tarea, artículo e informe está unido a su cliente.', seeAlt: 'Una lista de trabajo del mes en Roots: cada tarea con su estado, cliente, persona y fecha.',
+    phoneH: 'También en el teléfono', phoneP: 'Ponlo en tu pantalla de inicio. Funciona sin conexión y te avisa cuando alguien te necesita.', phoneAlt: 'Mi trabajo en Roots, en un teléfono.',
+    factsH: 'Antes de mudarte', facts: [['Trae tu trabajo', 'Importa de ClickUp o Monday, con comentarios y archivos.'], ['Claude ve lo que tú ves, nunca más', 'Tú decides si solo puede mirar, sugerir o hacer cambios.'], ['Invita a tus clientes', 'Ven solo las listas que compartes con ellos.'], ['Vete cuando quieras', 'Exporta todo en archivos que se abren donde sea, o elimínalo tú mismo.']],
+    endH: 'Empieza con un cliente', google: 'Entras con Google o con tu correo. Si usas Google, solo tomamos tu nombre, tu correo y tu foto de perfil, para saber quién eres.',
+    made: 'Roots es de', claude: 'Claude es de Anthropic, que no participa en Roots.', terms: 'Términos', privacy: 'Privacidad',
   },
 }[lang];
-const APP = 'https://roots.despachobonsai.com';
-const schema = [{ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Roots', url: APP, description: t.intro, applicationCategory: 'BusinessApplication', operatingSystem: 'Web', inLanguage: ['en', 'es'], publisher: { '@type': 'Organization', name: ORG.name, url: ORG.url } }];
+const APP = 'https://roots.despachobonsai.com', other = lang === 'es' ? 'en' : 'es', url = (l: Lang) => ORG.url + to(l, '/roots'), og = `${ORG.url}/assets/roots/og-${lang}.png`;
+const schema = { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Roots', url: APP, description: t.description, applicationCategory: 'BusinessApplication', operatingSystem: 'Web', inLanguage: ['en', 'es'], publisher: { '@type': 'Organization', name: ORG.name, url: ORG.url } };
+const demo = { asks: t.asks, added: t.added, no: t.no, nothing: t.nothing, undo: t.undo };
 ---
-<Landing lang={lang} title={t.title} description={t.intro} path={to(lang, '/roots')} schema={schema} tag="Roots" focus>
-  <main class="roots">
-    <div class="code">Roots</div>
-    <h1 class="display grit">{t.h1}</h1>
-    <p class="intro">{t.intro}</p>
-    <ul>{t.points.map((x) => <li>{x}</li>)}</ul>
-    <p class="by">{t.by}</p>
-    <p class="go"><a class="cta" href={APP}>{t.signIn}</a><a href={to(lang, '/roots-terms')}>{t.terms}</a><a href={to(lang, '/privacy')}>{t.privacy}</a></p>
+<!DOCTYPE html>
+<html lang={lang}>
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{t.title}</title><meta name="description" content={t.description}><meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="theme-color" content="#f4efe4"><link rel="canonical" href={url(lang)}>
+  {(['en', 'es'] as const).map((l) => <link rel="alternate" hreflang={l} href={url(l)}>)}<link rel="alternate" hreflang="x-default" href={url('en')}>
+  <meta property="og:site_name" content="Roots"><meta property="og:type" content="website"><meta property="og:locale" content={lang === 'es' ? 'es_MX' : 'en_US'}><meta property="og:title" content={t.title}><meta property="og:description" content={t.description}><meta property="og:url" content={url(lang)}>
+  <meta property="og:image" content={og}><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content={t.h1.join(' ')}><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content={og}>
+  <link rel="icon" type="image/svg+xml" href="/assets/roots/mark.svg"><link rel="apple-touch-icon" sizes="180x180" href="/assets/roots/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/TallyFunk.woff2" as="font" type="font/woff2" crossorigin>
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  <!-- The same counters as the rest of the site (layouts/Landing.astro). -->
+  <script is:inline>if(!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WNMX9KMS');</script>
+  <script is:inline defer crossorigin="anonymous" src="https://tally.goldenfrijoles.com/t.js" data-site="despachobonsai"></script>
+</head>
+<body>
+  <header><a class="logo" href={to(lang, '/roots')}><img src="/assets/roots/mark.svg" alt="" width="36" height="36"><span>roots</span></a>
+    <nav><a class="lang" href={to(other, '/roots')} hreflang={other} lang={other}>{t.other}</a><a class="btn ghost" href={APP} data-go="header">{t.signIn}</a></nav></header>
+  <main>
+    <section class="hero">
+      <div><h1>{t.h1.map((x) => <><span>{x}</span>{' '}</>)}</h1><p class="lead">{t.intro}</p><a class="btn big" href={APP} data-go="hero">{t.start}</a></div>
+      <div class="card" id="demo"><h2>{t.needs} <i id="left">{t.asks.length}</i></h2>
+        <ul>{t.asks.map((a, i) => <li data-i={i}><p><b>{t.by}: {a.t}</b><small>{a.d}</small></p><span><button type="button" class="btn sm" data-yes>{t.approve}</button><button type="button" class="btn ghost sm" data-no>{t.dismiss}</button></span></li>)}</ul>
+        <p class="note" id="note" aria-live="polite" data-clear={t.clear}>{t.tryIt}</p></div>
+    </section>
+    <section class="how"><h2>{t.howH}</h2><ol>{t.how.map(([h, p]) => <li><h3>{h}</h3><p>{p}</p></li>)}</ol></section>
+    <section class="see"><h2>{t.seeH}</h2><p class="lead">{t.seeP}</p><img class="shot" src="/assets/roots/table.webp" width="2000" height="1188" alt={t.seeAlt} loading="lazy"></section>
+    <section class="two"><img class="phone" src="/assets/roots/phone.webp" width="780" height="1317" alt={t.phoneAlt} loading="lazy">
+      <div><h2>{t.phoneH}</h2><p class="lead">{t.phoneP}</p><h2 class="next">{t.factsH}</h2><dl>{t.facts.map(([h, p]) => <div><dt>{h}</dt><dd>{p}</dd></div>)}</dl></div></section>
+    <section class="end"><h2>{t.endH}</h2><a class="btn big" href={APP} data-go="end">{t.start}</a><p>{t.google}</p></section>
   </main>
-</Landing>
+  <footer><p>{t.made} <a href={lang === 'es' ? '/es' : '/'}>{ORG.name}</a>. {t.claude}</p><p><a href={to(lang, '/roots-terms')}>{t.terms}</a><a href={to(lang, '/privacy')}>{t.privacy}</a><a href={`mailto:${ORG.email}`}>{ORG.email}</a></p></footer>
+  <script is:inline define:vars={{ T: demo }}>
+    (function () {
+      var say = function (name, p) { try { (window.dataLayer = window.dataLayer || []).push(Object.assign({ event: name }, p)); } catch (e) {} try { if (window.tally) window.tally(name, p); } catch (e) {} };
+      // The ad's tags go along to the other language.
+      if (location.search) document.querySelectorAll('.lang').forEach(function (a) { a.href += location.search; });
+      document.querySelectorAll('[data-go]').forEach(function (a) { a.addEventListener('click', function () { say('roots_start', { source: a.dataset.go }); }); });
+      var box = document.getElementById('demo'), note = document.getElementById('note'), hint = note.textContent, tried = false;
+      box.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        var li = b.closest('li'), a = T.asks[li.dataset.i];
+        if (b.hasAttribute('data-back')) { li.innerHTML = li.was; li.className = ''; li.querySelector('button').focus(); }
+        else {
+          var yes = b.hasAttribute('data-yes'); li.was = li.innerHTML; li.className = yes ? 'did yes' : 'did';
+          li.innerHTML = '<p role="status"><b></b><small></small></p><span><button type="button" class="btn ghost sm" data-back></button></span>';
+          li.querySelector('b').textContent = (yes ? '✓ ' + T.added : T.no) + ': ' + a.t; li.querySelector('small').textContent = yes ? a.yes : T.nothing;
+          b = li.querySelector('button'); b.textContent = T.undo; b.focus({ preventScroll: true });
+          if (!tried) { tried = true; say('roots_demo', { answer: yes ? 'approve' : 'dismiss' }); }
+        }
+        var n = box.querySelectorAll('li:not(.did)').length; document.getElementById('left').textContent = n; note.textContent = n ? hint : note.dataset.clear;
+      });
+    })();
+  </script>
+</body>
+</html>
 
 <style is:global>
-.roots{max-width:900px;padding:48px 0 64px}
-.roots h1{font-size:clamp(44px,8vw,104px);margin:14px 0 18px;text-wrap:balance}
-.roots .intro{font:450 22px/1.45 var(--cond);max-width:34em;margin-bottom:26px}
-.roots ul{list-style:none;padding:0;margin:0 0 26px;border-bottom:1.5px solid var(--ink)}
-.roots li{border-top:1.5px solid var(--ink);padding:14px 0;font:600 20px/1.4 var(--cond)}
-.roots .by{font:450 17px/1.55 var(--cond);color:var(--ink2);max-width:40em}
-.roots .go{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;margin-top:28px;font:600 17px/1.4 var(--cond)}
-.roots .go a:not(.cta){text-decoration:underline;text-underline-offset:3px}
-.roots .cta{text-decoration:none}
+@font-face{font-family:"Tally Funk";src:url("/fonts/TallyFunk.woff2") format("woff2");font-display:swap}
+:root{color-scheme:light;--bg:#f4efe4;--surface:#fffdf8;--ink:#16140f;--ink2:#4b463c;--muted:#6b6456;--line:#e0d8c7;--soft:#efe8da;--accent:#ff5a1f;--good:#1d7a46;--funk:"Tally Funk",ui-sans-serif,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{color:var(--ink);font:17px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;max-width:1200px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left))}
+a{color:inherit}img{display:block;max-width:100%;height:auto}ul,ol{list-style:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:8px}
+h1,h2{font-family:var(--funk);font-weight:400;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(26px,8.5vw,58px);line-height:1.04}h1 span{display:block}@media(min-width:960px){h1{font-size:clamp(42px,4.6vw,58px)}}
+section>h2,.two h2,.end h2{font-size:clamp(32px,4vw,50px);line-height:1.06}
+.lead{font-size:clamp(18px,1.6vw,21px);color:var(--ink2);max-width:34em;text-wrap:pretty}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:400 34px/1 var(--funk)}
+nav{display:flex;align-items:center;gap:18px}.lang{font-size:15px;color:var(--ink2);text-underline-offset:3px;padding:10px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--ink);border-radius:999px;background:var(--ink);color:var(--bg);font-family:inherit;font-weight:600;font-size:16px;line-height:1;padding:12px 20px;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn:hover{background:#39342a}.btn.ghost{background:none;color:var(--ink);border-color:#cfc5b0}.btn.ghost:hover{border-color:var(--ink)}
+.btn.big{font-size:19px;padding:18px 28px}.btn.sm{font-size:14px;padding:10px 15px}
+section{padding:clamp(44px,6.5vw,88px) 0}
+.hero{display:grid;gap:40px;align-items:center;padding-top:clamp(28px,5vw,72px)}.hero>*{min-width:0}
+.hero .lead{margin:20px 0 28px}
+@media(min-width:960px){.hero{grid-template-columns:1.1fr .9fr;gap:56px}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 24px 60px -34px rgb(22 20 15/.45)}
+.card h2{font-size:25px;line-height:1.1;display:flex;gap:10px;padding:2px 2px 14px}.card h2 i{font-style:normal;color:var(--muted)}
+.card ul{display:grid;gap:8px}.card li{display:grid;gap:12px;min-height:128px;align-content:space-between;border:1px solid var(--line);border-radius:12px;background:#fff;padding:13px 14px}
+.card li.did{background:var(--soft);border-color:transparent}.card b{display:block;font-weight:600;font-size:16px;line-height:1.35}.card li.yes b{color:var(--good)}
+.card small{display:block;font-size:14.5px;color:var(--muted);margin-top:2px}.card li span{display:flex;gap:8px}
+.note{font-size:14px;color:var(--muted);padding:12px 2px 0}
+.how ol{counter-reset:n;display:grid;gap:22px;margin-top:30px}.how li{counter-increment:n;border-top:2px solid var(--ink);padding-top:14px}
+.how h3{font-size:20px;line-height:1.3;font-weight:650}.how h3::before{content:counter(n) ". "}.how p{color:var(--ink2);margin-top:4px}
+@media(min-width:760px){.how ol{grid-template-columns:repeat(3,1fr);gap:32px}}
+.see .lead{margin:14px 0 30px}.shot{border-radius:16px;border:1px solid var(--line);box-shadow:0 30px 70px -40px rgb(22 20 15/.5);width:100%}
+@media(max-width:700px){.shot{width:auto;max-width:none;height:430px;object-fit:cover;object-position:left top;aspect-ratio:auto;width:calc(100vw - 40px)}}
+.two{display:grid;gap:44px;align-items:center}.phone{width:min(330px,78vw);border-radius:38px;border:9px solid var(--ink);justify-self:center;box-shadow:0 30px 60px -34px rgb(22 20 15/.6)}
+.two .lead{margin-top:12px}.two .next{margin-top:52px}
+@media(min-width:900px){.two{grid-template-columns:400px 1fr;gap:72px}}
+dl{display:grid;gap:18px 32px;margin-top:20px}dt{font-weight:650}dd{color:var(--ink2)}
+@media(min-width:620px){dl{grid-template-columns:1fr 1fr}}
+.end{display:grid;justify-items:center;text-align:center;gap:24px;border-top:1px solid var(--line)}.end p{font-size:15px;color:var(--muted);max-width:36em;text-wrap:balance}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;border-top:1px solid var(--line);padding:22px 0 calc(30px + env(safe-area-inset-bottom));font-size:15px;color:var(--ink2)}footer p{display:flex;flex-wrap:wrap;gap:4px 18px}footer p:first-child{display:block}footer a{text-underline-offset:3px}
 </style>
