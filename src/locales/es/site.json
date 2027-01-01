@@ -259,7 +259,7 @@
     }
   ],
   "legal_updated": "Última actualización: noviembre de 2026",
-  "privacy_updated": "Última actualización: diciembre de 2026",
+  "privacy_updated": "Última actualización: enero de 2027",
   "privacy_body": [
     {
       "h": "Quiénes somos",
@@ -279,7 +279,7 @@
     },
     {
       "h": "Roots",
-      "p": "Roots es nuestro espacio de trabajo para equipos, en roots.despachobonsai.com. Guardamos tu nombre, tu correo y lo que tu equipo pone ahí, solo para dar el servicio. Clerk se encarga del inicio de sesión. Si usas Google, recibimos solo tu nombre, tu correo y tu foto de perfil. Si conectas Claude, puede leer lo que tú ves en Roots, y ese contenido llega a Anthropic. Tu equipo puede exportar todo cuando quiera, y puedes pedirnos que borremos tus datos en hola@despachobonsai.com."
+      "p": "Roots es nuestro espacio de trabajo para equipos, en roots.despachobonsai.com. Guardamos tu nombre, tu correo y lo que tu equipo pone ahí, solo para dar el servicio. Clerk se encarga del inicio de sesión. Si usas Google, recibimos solo tu nombre, tu correo y tu foto de perfil. Si conectas Claude, puede leer lo que tú ves en Roots, y ese contenido llega a Anthropic. Tu equipo puede exportar todo cuando quiera, y puedes pedirnos que borremos tus datos en hola@despachobonsai.com. Si visitas un sitio web cuyo dueño cuenta las visitas con Roots, guardamos la página, el sitio de donde llegaste, el tipo de dispositivo, el idioma, el país y un número al azar que queda en tu navegador. No instalamos cookies ni guardamos tu dirección IP, y solo ese dueño ve los números."
     },
     {
       "h": "Cómo lo usamos",
@@ -290,7 +290,7 @@
       "p": "Puedes pedirnos ver, corregir o borrar lo que tenemos sobre ti en cualquier momento, y puedes bloquear las cookies de analítica en tu navegador sin perder acceso a nada de este sitio."
     }
   ],
-  "roots-terms_updated": "Última actualización: diciembre de 2026",
+  "roots-terms_updated": "Última actualización: enero de 2027",
   "roots-terms_body": [
     {
       "h": "Qué es",
@@ -307,6 +307,10 @@
     {
       "h": "Claude y otros agentes",
       "p": "Actúan con el acceso que les das y pueden equivocarse. Tú respondes por lo que les permites hacer."
+    },
+    {
+      "h": "Los sitios web que agregas",
+      "p": "Agrega solo sitios web que llevas o que tienes permiso de medir, y avisa a sus visitantes donde la ley lo pida. Contamos sus visitas para ti, sin cookies ni direcciones IP. Cuando quitas un proyecto, sus números se borran unos 20 días después."
     },
     {
       "h": "Uso correcto",

@@ -20,7 +20,8 @@ const t = {
       { t: 'Send the December report', d: 'The numbers are checked. Only the summary is missing.', yes: 'Reports · Tom · Tomorrow' },
     ],
     added: 'Added', no: 'Dismissed', nothing: 'Nothing was changed', clear: 'That is the whole idea.',
-    howH: 'Ready in three steps', how: [['Connect Claude', 'Copy one address into Claude. There is nothing to install.'], ['Tell it what you look after', 'Your clients, sites or projects, in your own words.'], ['Approve the plan', 'Claude suggests your lists and first tasks. You can also do it all by hand.']],
+    howH: 'Ready in three steps', how: [['Connect Claude', 'Copy one address into Claude. There is nothing to install.'], ['Tell it what you look after', 'Your clients, sites or projects, in your own words.'], ['Approve the plan', 'Claude suggests your projects and first tasks. You can also do it all by hand.']],
+    numH: 'How every project is doing', numP: 'Add one line to each website. Roots counts its visitors without cookies, checks that it is up once a minute, and shows what needs you first.', numAlt: 'Today in Roots: what needs you, the visitors of all projects, and a card for each one.',
     seeH: 'Everything your team is doing, on one page', seeP: 'See the same work as a table, a board or a calendar. Every task, article and report is linked to its client.', seeAlt: 'A list of monthly work in Roots: each task with its status, client, person and date.',
     phoneH: 'Made for the phone too', phoneP: 'Put it on your home screen. It works without a connection, and tells you when someone needs you.', phoneAlt: 'My work in Roots on a phone.',
     factsH: 'Before you move in', facts: [['Bring your work with you', 'Import from ClickUp or Monday, with comments and files.'], ['Claude sees what you see, never more', 'You decide whether it can only look, suggest, or make changes.'], ['Invite clients as guests', 'They see only the lists you share with them.'], ['Leave whenever you want', 'Export everything as files you can open anywhere, or delete it all yourself.']],
@@ -39,7 +40,8 @@ const t = {
       { t: 'Enviar el informe de diciembre', d: 'Los números están revisados. Solo falta el resumen.', yes: 'Informes · Tom · Mañana' },
     ],
     added: 'Agregado', no: 'Descartado', nothing: 'No se cambió nada', clear: 'Esa es toda la idea.',
-    howH: 'Listo en tres pasos', how: [['Conecta Claude', 'Copia una dirección en Claude. No hay nada que instalar.'], ['Dile qué llevas', 'Tus clientes, sitios o proyectos, con tus palabras.'], ['Aprueba el plan', 'Claude te sugiere tus listas y primeras tareas. También puedes hacerlo todo a mano.']],
+    howH: 'Listo en tres pasos', how: [['Conecta Claude', 'Copia una dirección en Claude. No hay nada que instalar.'], ['Dile qué llevas', 'Tus clientes, sitios o proyectos, con tus palabras.'], ['Aprueba el plan', 'Claude te sugiere tus proyectos y primeras tareas. También puedes hacerlo todo a mano.']],
+    numH: 'Cómo va cada proyecto', numP: 'Agrega una línea a cada sitio web. Roots cuenta sus visitas sin cookies, revisa cada minuto que esté en línea y te muestra primero lo que te necesita.', numAlt: 'La página Today de Roots: lo que te espera, las visitas de todos los proyectos y una tarjeta de cada uno.',
     seeH: 'Todo lo que hace tu equipo, en una página', seeP: 'Ve el mismo trabajo como tabla, tablero o calendario. Cada tarea, artículo e informe está unido a su cliente.', seeAlt: 'Una lista de trabajo del mes en Roots: cada tarea con su estado, cliente, persona y fecha.',
     phoneH: 'También en el teléfono', phoneP: 'Ponlo en tu pantalla de inicio. Funciona sin conexión y te avisa cuando alguien te necesita.', phoneAlt: 'Mi trabajo en Roots, en un teléfono.',
     factsH: 'Antes de mudarte', facts: [['Trae tu trabajo', 'Importa de ClickUp o Monday, con comentarios y archivos.'], ['Claude ve lo que tú ves, nunca más', 'Tú decides si solo puede mirar, sugerir o hacer cambios.'], ['Invita a tus clientes', 'Ven solo las listas que compartes con ellos.'], ['Vete cuando quieras', 'Exporta todo en archivos que se abren donde sea, o elimínalo tú mismo.']],
@@ -78,6 +80,7 @@ const demo = { asks: t.asks, added: t.added, no: t.no, nothing: t.nothing, undo:
         <p class="note" id="note" aria-live="polite" data-clear={t.clear}>{t.tryIt}</p></div>
     </section>
     <section class="how"><h2>{t.howH}</h2><ol>{t.how.map(([h, p]) => <li><h3>{h}</h3><p>{p}</p></li>)}</ol></section>
+    <section class="see"><h2>{t.numH}</h2><p class="lead">{t.numP}</p><img class="shot" src="/assets/roots/today.webp" width="2000" height="1188" alt={t.numAlt} loading="lazy"></section>
     <section class="see"><h2>{t.seeH}</h2><p class="lead">{t.seeP}</p><img class="shot" src="/assets/roots/table.webp" width="2000" height="1188" alt={t.seeAlt} loading="lazy"></section>
     <section class="two"><img class="phone" src="/assets/roots/phone.webp" width="780" height="1317" alt={t.phoneAlt} loading="lazy">
       <div><h2>{t.phoneH}</h2><p class="lead">{t.phoneP}</p><h2 class="next">{t.factsH}</h2><dl>{t.facts.map(([h, p]) => <div><dt>{h}</dt><dd>{p}</dd></div>)}</dl></div></section>
